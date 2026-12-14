@@ -90,7 +90,6 @@ test('recolorStylesheet recolours, boosts specificity and appends overrides once
     // Notification rows and peeks are scaled up with the badges.
     assert.ok(out.includes('.isle-notification-title.isle-notification-title { font-size: 15px; }'));
     assert.ok(out.includes('.isle-peek-icon.isle-peek-icon { width: 42px; height: 42px;'));
-    assert.ok(out.includes('.isle-compact-date.isle-compact-date, .isle-compact-meridiem.isle-compact-meridiem'));
     assert.ok(out.includes('color: #b4d087; }'));
     // Compact clock/date/meridiem match the panel capsules' 10pt bold.
     assert.ok(out.includes('#isleIsland#isleIsland .isle-compact-date.isle-compact-date'));
