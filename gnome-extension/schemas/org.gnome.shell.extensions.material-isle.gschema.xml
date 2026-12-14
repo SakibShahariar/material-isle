@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <schemalist>
-  <schema id="org.gnome.shell.extensions.isle" path="/org/gnome/shell/extensions/isle/">
+  <schema id="org.gnome.shell.extensions.material-isle" path="/org/gnome/shell/extensions/material-isle/">
     <key name="top-bar-style" type="s">
       <choices>
         <choice value="glass"/>

@@ -48,7 +48,7 @@ test('each shape has its own colours: its face\'s, and closed parts within reach
 });
 
 test('Settings may store every shape', () => {
-    const schema = readFileSync(resolve(root, 'schemas/org.gnome.shell.extensions.isle.gschema.xml'), 'utf8');
+    const schema = readFileSync(resolve(root, 'schemas/org.gnome.shell.extensions.material-isle.gschema.xml'), 'utf8');
     const choices = [...schema.match(/<key name="bot-shape"[\s\S]*?<\/choices>/)[0].matchAll(/<choice value="([^"]+)"/g)].map(m => m[1]);
     for (const name of Object.keys(MASCOTS))
         assert.ok(choices.includes(name), name);

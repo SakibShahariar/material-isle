@@ -14,7 +14,7 @@ import * as Theme from '../../gnome-extension/src/theme.js';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../gnome-extension');
 
 test('the schema offers Black, Glass and Clear Glass, Black by default', () => {
-    const schema = readFileSync(resolve(root, 'schemas/org.gnome.shell.extensions.isle.gschema.xml'), 'utf8');
+    const schema = readFileSync(resolve(root, 'schemas/org.gnome.shell.extensions.material-isle.gschema.xml'), 'utf8');
     const key = schema.match(/<key name="island-theme"[\s\S]*?<\/key>/)[0];
     assert.deepEqual([...key.matchAll(/<choice value="([^"]+)"\/>/g)].map(m => m[1]), ['black', 'glass', 'clear']);
     assert.match(key, /<default>'black'<\/default>/);
@@ -30,7 +30,7 @@ test('glass and clear show what is behind them; black, and any name it doesn\'t 
         Theme.setTheme(name);
         assert.equal(Theme.translucent(), false);
         assert.equal(Theme.blur(), null);
-        assert.deepEqual(Theme.fill(), [0, 0, 0, 1]);
+        assert.deepEqual(Theme.fill(), [0.11, 0.067, 0.051, 1]);
     }
 });
 
@@ -84,7 +84,7 @@ test('the glass tint runs from clear glass to dark smoked glass, still blurred',
     Theme.setTheme('glass', 100);
     assert.ok(mid < light && mid > tone());
     Theme.setTheme('black', 100);
-    assert.deepEqual(Theme.fill(), [0, 0, 0, 1]);
+    assert.deepEqual(Theme.fill(), [0.11, 0.067, 0.051, 1]);
     Theme.setTheme('glass', 0);
     assert.deepEqual(Theme.fill(), clear);
 });

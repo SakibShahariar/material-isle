@@ -24,8 +24,11 @@ test('an AI colour stays itself on glass, where Isle\'s own signal colours are l
         assert.deepEqual(Theme.toneColor('claude', colors), Palette.AI.claude);
         assert.deepEqual(Theme.toneColor('codex', colors), Palette.AI.codex);
         assert.notDeepEqual(Theme.toneColor('good', colors), Palette.GREEN);
-        assert.deepEqual(Theme.toneColor(undefined, colors), Palette.WHITE);
-        assert.deepEqual(Theme.toneColor('toString', colors), Palette.WHITE);
+        // Material Isle: WHITE is on_surface (#f5ded7), not pure white, so the
+        // glass lift toward white applies to the neutral tone too.
+        const lifted = Palette.WHITE.map(c => c + (1 - c) * 0.25);
+        assert.deepEqual(Theme.toneColor(undefined, colors), lifted);
+        assert.deepEqual(Theme.toneColor('toString', colors), lifted);
     } finally {
         Theme.setTheme('black');
     }
