@@ -62,8 +62,16 @@ export function setSurfaces(surface, container, primary) {
     DARK_GLASS.fill[3] = 0.94;
     put(DARK_GLASS.solid, scaled(container, 0.55));
     if (primary) {
+        // A visible primary rim like the theme's capsule borders (upstream's
+        // hairline is white at 0.16/0.1 alpha, nearly invisible on dark).
         put(LOOKS.glass.edge.color, rgb(primary));
         put(LOOKS.clear.edge.color, rgb(primary));
+        LOOKS.glass.edge.top = 0.45;
+        LOOKS.glass.edge.bottom = 0.35;
+        LOOKS.clear.edge.top = 0.45;
+        LOOKS.clear.edge.bottom = 0.35;
+        DARK_GLASS.edge.top = 0.4;
+        DARK_GLASS.edge.bottom = 0.32;
     }
 }
 

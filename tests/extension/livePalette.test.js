@@ -90,6 +90,8 @@ test('recolorStylesheet recolours, boosts specificity and appends overrides once
     // Notification rows and peeks are scaled up with the badges.
     assert.ok(out.includes('.isle-notification-title.isle-notification-title { font-size: 15px; }'));
     assert.ok(out.includes('.isle-peek-icon.isle-peek-icon { width: 42px; height: 42px;'));
+    assert.ok(out.includes('.isle-compact-date.isle-compact-date, .isle-compact-meridiem.isle-compact-meridiem'));
+    assert.ok(out.includes('color: #b4d087; }'));
 });
 
 test('setPalette recolours the signal arrays in place', () => {
@@ -122,6 +124,7 @@ test('setSurfaces recolours the drawn fills in place', () => {
     assert.deepEqual(Theme.solid().map(v => Math.round(v * 255)), [0x1e, 0x20, 0x19]);
     assert.equal(Theme.fill()[3], 0.88);
     assert.deepEqual(Theme.edge().color.map(v => Math.round(v * 255)), [0xab, 0xd0, 0xad]);
+    assert.deepEqual([Theme.edge().top, Theme.edge().bottom], [0.45, 0.35]);
     // Restore upstream's black fills.
     Theme.setSurfaces('#000000', '#000000', '#ffffff');
     Theme.setTheme('black');
