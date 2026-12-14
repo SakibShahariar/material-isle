@@ -146,6 +146,17 @@ export function overridesCss(p) {
 #isleIsland.isle-accent-system .isle-reminder-field { selection-background-color: rgba(${r}, ${g}, ${b}, 0.4); }
 #isleIsland.isle-accent-system .isle-cal-accounts { color: #${p.primaryHover}; }
 
+/* Calendar accents are primary, not danger red: month name, current day, today. */
+.isle-cal-month-name { color: #${p.primary}; }
+.isle-cal-day.current-day { color: #${p.primary}; }
+.isle-cal-day.today { background-color: #${p.primary}; color: #${p.onPrimary}; }
+.isle-cal-day.today:hover { background-color: #${p.primaryHover}; color: #${p.onPrimary}; }
+.isle-cal-day.today .isle-cal-dot { background-color: #${p.onPrimary}; }
+#isleIsland.isle-translucent .isle-cal-month-name { color: #${p.primary}; }
+#isleIsland.isle-translucent .isle-cal-day.current-day { color: #${p.primary}; }
+#isleIsland.isle-translucent .isle-cal-day.today { background-color: #${p.primary}; color: #${p.onPrimary}; }
+#isleIsland.isle-translucent .isle-cal-day.today:hover { background-color: #${p.primaryHover}; color: #${p.onPrimary}; }
+
 .isle-dnd-toggle:checked { color: #${p.onTertiary}; }
 .isle-dnd-toggle:checked:hover { color: #${p.onTertiary}; }
 #isleIsland.isle-translucent .isle-dnd-toggle:checked { color: #${p.onTertiary}; }
@@ -156,7 +167,8 @@ export function overridesCss(p) {
  * recoloured upstream sheet. Primary accent surfaces need on_primary text,
  * not on_surface; the system-accent rules above resolve to GNOME's accent
  * colour, so pin them to Material primary. The Do Not Disturb toggle is
- * tertiary, so its checked text is on_tertiary. */
+ * tertiary, so its checked text is on_tertiary. Calendar accents
+ * (month name, current day, today) are primary too, not danger red. */
 ${accent}`;
 }
 

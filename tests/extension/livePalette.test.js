@@ -83,6 +83,8 @@ test('recolorStylesheet recolours, boosts specificity and appends overrides once
     assert.ok(out.includes('.isle-pill-accent.isle-pill-accent'));
     assert.equal(out.split('Material Isle overrides').length - 1, 1);
     assert.ok(out.includes('#223600')); // on_primary text on accent surfaces
+    // Calendar accents are primary, not danger red (today's fill included).
+    assert.ok(out.includes('background-color: #b4d087; color: #223600'));
 });
 
 test('setPalette recolours the signal arrays in place', () => {
