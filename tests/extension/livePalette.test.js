@@ -92,6 +92,8 @@ test('recolorStylesheet recolours, boosts specificity and appends overrides once
     assert.ok(out.includes('.isle-peek-icon.isle-peek-icon { width: 42px; height: 42px;'));
     assert.ok(out.includes('.isle-compact-date.isle-compact-date, .isle-compact-meridiem.isle-compact-meridiem'));
     assert.ok(out.includes('color: #b4d087; }'));
+    // Compact clock/date/meridiem match the panel capsules' 10pt bold.
+    assert.ok(out.includes('.isle-compact-clock.isle-compact-clock, .isle-compact-date.isle-compact-date, .isle-compact-meridiem.isle-compact-meridiem { font-size: 10pt; font-weight: 700; }'));
 });
 
 test('setPalette recolours the signal arrays in place', () => {

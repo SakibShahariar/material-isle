@@ -148,7 +148,7 @@ export function overridesCss(p) {
 
 .isle-compact-clock, .isle-compact-date, .isle-compact-meridiem,
 .isle-header-time, .isle-header-meridiem { color: #${p.primary}; }
-.isle-compact-date, .isle-compact-meridiem { font-weight: 600; }
+.isle-compact-clock, .isle-compact-date, .isle-compact-meridiem { font-size: 10pt; font-weight: 700; }
 .isle-notification-glyph { width: 32px; height: 32px; border-radius: 8px; }
 .isle-notification { padding: 10px 12px; spacing: 12px; }
 .isle-notification-title { font-size: 15px; }
