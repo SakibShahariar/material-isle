@@ -36,10 +36,13 @@ const DARK_GLASS = {fill: [0.02, 0.025, 0.03, 0.3], solid: [0.06, 0.07, 0.07],
         lens: 0, band: 20, spread: 0, rim: 0, rimWidth: 1.1}};
 
 /** Material Isle fork: recolours the drawn fills in place from the live
- * palette's surface/container hexes (with `#`). The glass tint copy is
+ * palette's surface/container/primary hexes (with `#`). Glass and clear
+ * become mostly-opaque surface-container (like the theme's panel capsules
+ * at 0.9 alpha) with a primary-tinted rim, instead of showing the raw
+ * wallpaper through a white refractive edge. The glass tint copy is
  * recomputed by the next setTheme call, which the controller makes on a
  * palette change. */
-export function setSurfaces(surface, container) {
+export function setSurfaces(surface, container, primary) {
     const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
     const scaled = (hex, f) => rgb(hex).map(v => v * f);
     const put = (target, values) => {
@@ -49,12 +52,19 @@ export function setSurfaces(surface, container) {
     };
     put(LOOKS.black.fill, rgb(surface));
     put(LOOKS.black.solid, rgb(surface));
-    put(LOOKS.glass.fill, scaled(container, 0.45));
+    put(LOOKS.glass.fill, rgb(container));
+    LOOKS.glass.fill[3] = 0.88;
     put(LOOKS.glass.solid, rgb(container));
-    put(LOOKS.clear.fill, scaled(container, 0.3));
+    put(LOOKS.clear.fill, rgb(container));
+    LOOKS.clear.fill[3] = 0.55;
     put(LOOKS.clear.solid, rgb(container));
     put(DARK_GLASS.fill, scaled(surface, 0.45));
+    DARK_GLASS.fill[3] = 0.94;
     put(DARK_GLASS.solid, scaled(container, 0.55));
+    if (primary) {
+        put(LOOKS.glass.edge.color, rgb(primary));
+        put(LOOKS.clear.edge.color, rgb(primary));
+    }
 }
 
 let current = 'black';

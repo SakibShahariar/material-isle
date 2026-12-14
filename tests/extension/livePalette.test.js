@@ -107,14 +107,18 @@ test('setPalette recolours the signal arrays in place', () => {
 test('setSurfaces recolours the drawn fills in place', () => {
     Theme.setTheme('black');
     assert.deepEqual(Theme.fill(), [0, 0, 0, 1]);
-    Theme.setSurfaces('#12140e', '#1e2019');
+    Theme.setSurfaces('#12140e', '#1e2019', '#abd0ad');
     const [r, g, b, a] = Theme.fill();
     assert.equal(a, 1);
     assert.ok(Math.abs(r - 0x12 / 255) < 0.01 && Math.abs(g - 0x14 / 255) < 0.01 && Math.abs(b - 0x0e / 255) < 0.01);
+    // Glass is mostly-opaque surface-container with a primary rim, like the
+    // theme's panel capsules, not transparent wallpaper.
     Theme.setTheme('glass');
     assert.deepEqual(Theme.solid().map(v => Math.round(v * 255)), [0x1e, 0x20, 0x19]);
+    assert.equal(Theme.fill()[3], 0.88);
+    assert.deepEqual(Theme.edge().color.map(v => Math.round(v * 255)), [0xab, 0xd0, 0xad]);
     // Restore upstream's black fills.
-    Theme.setSurfaces('#000000', '#000000');
+    Theme.setSurfaces('#000000', '#000000', '#ffffff');
     Theme.setTheme('black');
     assert.deepEqual(Theme.fill(), [0, 0, 0, 1]);
 });

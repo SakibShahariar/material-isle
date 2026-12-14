@@ -125,7 +125,7 @@ export class LiveTheme {
         // JS-drawn colours (fills, signal rings, glows): mutate in place, then
         // let the controller restyle/repaint the islands with them.
         setPalette(palette);
-        Theme.setSurfaces('#' + palette.surface, '#' + palette.surfaceContainer);
+        Theme.setSurfaces('#' + palette.surface, '#' + palette.surfaceContainer, '#' + palette.primary);
         this._onChange?.();
     }
 
