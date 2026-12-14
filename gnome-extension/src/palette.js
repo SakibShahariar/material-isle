@@ -6,12 +6,12 @@
 // "rrggbb" as [r, g, b] in 0..1.
 const rgb = hex => [0, 2, 4].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
 
-export const WHITE = rgb('f5ded7');
-export const GREEN = rgb('6fce7e');
-export const RED = rgb('ff6f61');
-export const BLUE = rgb('64d5f5');
-export const ORANGE = rgb('ec683d');
-export const INDIGO = rgb('ffb59e');
+export const WHITE = rgb('e0e4d3');
+export const GREEN = rgb('69d38c');
+export const RED = rgb('f0624c');
+export const BLUE = rgb('41e59d');
+export const ORANGE = rgb('7fc125');
+export const INDIGO = rgb('99de42');
 
 // Each AI's own colour, as its mark has it (icons/isle-claude.svg, isle-agy.svg; OpenAI's green; Grok's white): its
 // plan's bars on the Usage page and its alerts' ring and badge. A brand's colour is shown as it is on every look,
