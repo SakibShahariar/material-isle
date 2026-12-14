@@ -148,6 +148,16 @@ export function overridesCss(p) {
 
 .isle-compact-clock, .isle-header-time { color: #${p.primary}; }
 .isle-notification-glyph { width: 32px; height: 32px; border-radius: 8px; }
+.isle-notification { padding: 10px 12px; spacing: 12px; }
+.isle-notification-title { font-size: 15px; }
+.isle-notification-body { font-size: 14px; }
+.isle-notification-time { font-size: 13px; }
+.isle-notification-action { font-size: 12px; padding: 4px 12px; }
+.isle-peek-icon { width: 42px; height: 42px; border-radius: 21px; }
+.isle-peek-ring-badge { width: 29px; height: 29px; border-radius: 15px; }
+.isle-peek-title { font-size: 16px; }
+.isle-peek-subtitle { font-size: 13px; }
+.isle-peek-status { font-size: 13px; }
 
 /* Calendar accents are primary, not danger red: month name, current day, today. */
 .isle-cal-month-name { color: #${p.primary}; }

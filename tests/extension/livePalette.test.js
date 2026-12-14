@@ -87,6 +87,9 @@ test('recolorStylesheet recolours, boosts specificity and appends overrides once
     assert.ok(out.includes('background-color: #b4d087; color: #223600'));
     // Notification glyph tile matches the enlarged badge icons (32px).
     assert.ok(out.includes('.isle-notification-glyph.isle-notification-glyph { width: 32px; height: 32px;'));
+    // Notification rows and peeks are scaled up with the badges.
+    assert.ok(out.includes('.isle-notification-title.isle-notification-title { font-size: 15px; }'));
+    assert.ok(out.includes('.isle-peek-icon.isle-peek-icon { width: 42px; height: 42px;'));
 });
 
 test('setPalette recolours the signal arrays in place', () => {

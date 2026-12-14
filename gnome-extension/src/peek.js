@@ -110,9 +110,9 @@ export const PeekView = GObject.registerClass({GTypeName: 'MaterialIsleSrcPeekPe
 
         // Leading: one of these sits in the badge bin.
         this._badge = new St.Bin({y_align: Clutter.ActorAlign.CENTER});
-        this._icon = new St.Icon({icon_size: iconSize(16)});
+        this._icon = new St.Icon({icon_size: iconSize(22)});
         // Cover art, with the playing app's icon on its corner.
-        this._art = new Art({size: 32, radius: 8});
+        this._art = new Art({size: 42, radius: 10});
         this._art.connect('shown', () => {
             this._syncArtBadge();
             // A cover come late for the song shown fades in, in place: its size never changes.
@@ -122,7 +122,7 @@ export const PeekView = GObject.registerClass({GTypeName: 'MaterialIsleSrcPeekPe
                 this._art.ease({opacity: 255, duration: ART_FADE_MS, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
             }
         });
-        this._artBadgeIcon = new St.Icon({icon_size: iconSize(12)});
+        this._artBadgeIcon = new St.Icon({icon_size: iconSize(16)});
         this._artBadge = new St.Bin({
             style_class: 'isle-app-badge',
             child: this._artBadgeIcon,
@@ -137,10 +137,10 @@ export const PeekView = GObject.registerClass({GTypeName: 'MaterialIsleSrcPeekPe
         this._artBox.add_child(this._art);
         this._artBox.add_child(this._artBadge);
         // A level as a ring around a lit badge, like the other alerts' badges.
-        this._ringIcon = new St.Icon({icon_size: iconSize(12)});
+        this._ringIcon = new St.Icon({icon_size: iconSize(17)});
         this._ringBadge = new St.Bin({style_class: 'isle-peek-ring-badge', child: this._ringIcon});
-        this._ring = new Ring({size: 32, lineWidth: 3, child: this._ringBadge});
-        this._volume = new VolumeGlyph();
+        this._ring = new Ring({size: 42, lineWidth: 4, child: this._ringBadge});
+        this._volume = new VolumeGlyph({size: 20});
         // The assistant, for what it or an AI agent asks or has done.
         this._bot = new BotIcon(BOT_SIZE, {}, {room: true});
         // The badge, with a × on its corner under the pointer; a fixed-size box, so the × moves nothing.
@@ -180,7 +180,7 @@ export const PeekView = GObject.registerClass({GTypeName: 'MaterialIsleSrcPeekPe
         onUiScale(this._actions, scale => (wrap.spacing = ACTIONS_SPACING * scale));
         texts.add_child(this._actions);
         this._answered = new St.BoxLayout({style_class: 'isle-peek-answered', visible: false});
-        this._answeredIcon = new St.Icon({icon_size: iconSize(12), y_align: Clutter.ActorAlign.CENTER});
+        this._answeredIcon = new St.Icon({icon_size: iconSize(16), y_align: Clutter.ActorAlign.CENTER});
         this._answeredText = new St.Label({style_class: 'isle-peek-answered-text', y_align: Clutter.ActorAlign.CENTER});
         this._answered.add_child(this._answeredIcon);
         this._answered.add_child(this._answeredText);
@@ -274,7 +274,7 @@ export const PeekView = GObject.registerClass({GTypeName: 'MaterialIsleSrcPeekPe
         } else if (hasRing) {
             this._ring.color = rgb;
             this._ringIcon.gicon = gicon;
-            this._ringIcon.icon_size = iconSize(alert.ringIconSize ?? 12);
+            this._ringIcon.icon_size = iconSize(alert.ringIconSize ?? 17);
             this._ringIcon.style = `color: ${color};`;
             this._ringBadge.style = badgeStyle(rgb, greyBadge);
             this._setChild(this._badge, this._ring);
@@ -296,7 +296,7 @@ export const PeekView = GObject.registerClass({GTypeName: 'MaterialIsleSrcPeekPe
             // An app's own colour icon stands alone; a symbolic one gets a badge.
             const appIcon = alert.appIcon && !isSymbolic(gicon);
             this._icon.gicon = gicon;
-            this._icon.icon_size = iconSize(appIcon ? 28 : 16);
+            this._icon.icon_size = iconSize(appIcon ? 38 : 22);
             this._icon.style = appIcon ? null : `color: ${color};`;
             this._setChild(this._badge, this._icon);
             this._badge.style_class = appIcon ? '' : 'isle-peek-icon';

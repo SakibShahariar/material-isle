@@ -115,7 +115,7 @@ export function system(event) {
             key: 'power',
             icon: event.plugged ? 'isle-bolt' : batteryIcon(event.percent),
             motion: event.plugged ? 'pulse' : undefined,
-            ringIconSize: event.plugged ? undefined : 14,
+            ringIconSize: event.plugged ? undefined : 19,
             ring: event.percent / 100,
             title: event.plugged ? 'Charging' : 'On battery',
             subtitle: event.plugged ? 'Charger connected' : 'Charger disconnected',
@@ -127,7 +127,7 @@ export function system(event) {
         return {
             key: 'power',
             icon: batteryIcon(event.percent),
-            ringIconSize: 14,
+            ringIconSize: 19,
             ring: event.percent / 100,
             title: 'Low battery',
             subtitle: 'Plug in your charger soon',
