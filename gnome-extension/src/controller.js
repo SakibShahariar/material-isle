@@ -25,6 +25,7 @@ import {HAS_ACCENT, cssLength, displayScale, grabsKeyboard, inhibitScanout, isWa
 import {Daemon} from './daemon.js';
 import {BOTTOM_PADDING, ExpandedView, PAGE_HEIGHT} from './expanded.js';
 import {Island} from './island.js';
+import {LiveTheme} from './liveTheme.js';
 import {MirrorIsland} from './mirror.js';
 import {AudioOutputs} from './audio.js';
 import {CallMonitor} from './call.js';
@@ -278,6 +279,16 @@ export class Controller {
          * there by a tap, which no pointer leaves, until it is closed again. */
         this._pointedMonitor = null;
         this._pointedByTap = false;
+
+        // Material Isle fork: follow the live Matugen palette (colors.css) as
+        // it changes, restyling the islands when it does. Before the island
+        // is built the callback is a no-op: the palette is already applied
+        // by the time the views paint.
+        this._liveTheme = new LiveTheme(extension.dir.get_path(), () => {
+            if (this._island)
+                this._syncTheme();
+        });
+        this._liveTheme.start();
 
         // Built a part at a time, frames drawn in between: all at once, it held the screen still for a tenth
         // of a second at every login and unlock. Nothing outside calls in before the last part.
@@ -3787,6 +3798,7 @@ export class Controller {
         if (this._activeWatch)
             monitor.remove_watch(this._activeWatch);
 
+        this._liveTheme?.destroy();
         this._settingsChanged.forEach(id => this._settings.disconnect(id));
         Main.layoutManager.disconnect(this._monitorsChanged);
         this._panelBoxesChanged.forEach(([box, id]) => box.disconnect(id));
@@ -3867,6 +3879,7 @@ export class Controller {
         const monitor = global.backend.get_core_idle_monitor();
         for (const watch of [this._idleWatch, this._batteryIdleWatch, this._activeWatch].filter(Boolean))
             monitor.remove_watch(watch);
+        this._liveTheme?.destroy();
         this._settingsChanged?.forEach(id => this._settings.disconnect(id));
         if (this._monitorsChanged)
             Main.layoutManager.disconnect(this._monitorsChanged);

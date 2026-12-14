@@ -13,7 +13,7 @@ Extension identity only — the `isled` daemon is untouched:
 - UUID: `material-isle@sakib.dev` (was `isle@zickrian.github.io`)
 - Settings schema: `org.gnome.shell.extensions.material-isle`
   (fresh settings; the original Isle's dconf values are not migrated)
-- `version-name`: `1.8.5+material.2` for the 1.8.5 base
+- `version-name`: `1.8.5+material.3` for the 1.8.5 base
 - Explicit `GTypeName`s on every registered class
   (`MaterialIsleSrcWidgetsLines`, `MaterialIsleSrcPagesAppsBar`, …
   plus `MaterialIsleShader*` effects, applied by
@@ -26,33 +26,38 @@ Extension identity only — the `isled` daemon is untouched:
   session where Isle already loaded. Running both at once is still
   not sensible (shared `#isleIsland` CSS and one daemon).
 
-Colour (full Material recolour, applied by `scripts/material-recolour.py`):
+Colour (runtime, following the live Matugen palette):
 
-The script reads the live Material-Gnome tokens from
-`~/.themes/Material-Gnome/gtk-4.0/colors.css` (override with
-`--colors PATH` or `$MATERIAL_COLORS_CSS`), so the fork follows
-wallpaper/Matugen palette changes instead of a baked-in snapshot.
-At the time of `1.8.5+material.2` that is the green palette
-(primary `#99de42` on `#1f3700`, surfaces `#11150b`/`#1d2117`/
-`#272b20`, on-surface `#e0e4d3`, tertiary `#41e59d`).
+Baked-in palettes drift within hours on a Matugen setup (the shell
+theme reloads in-session on every wallpaper change), so the fork
+recolours itself at runtime instead. `src/liveTheme.js` watches
+`~/.config/gtk-4.0/colors.css`, and on change (debounced) it:
 
-- `stylesheet.css`: Isle's iOS palette mapped to those tokens.
-  Semantic hues with no Material token are derived by hue anchoring
-  (success = tertiary rotated to green, danger = error pushed to a
-  saturated coral). A "Material Isle overrides" block at the end of
-  the stylesheet pins accent pills/carets to primary (instead of
-  GNOME's `-st-accent-color`) and gives the tertiary Do-Not-Disturb
-  toggle readable `on_tertiary` text.
-- `src/palette.js`: signal colours mapped the same way
-  (white→on-surface, blue→tertiary, orange→primary-container,
-  indigo→primary). AI brand colours are unchanged.
-- `src/theme.js`: the Cairo-drawn black/glass fills derive from the
-  surface/container tokens instead of neutral blue-grey/black.
-- Tests updated for the above: schema filename in `theme.test.js` /
-  `botMascots.test.js`, palette-independent solid-fill assertion in
-  `theme.test.js`, and the glass "neutral lift" expectation in
-  `palette.test.js` (WHITE is now on-surface, so the lift applies
-  to it too).
+- derives the palette from the live tokens (`src/livePalette.js`,
+  pure functions): surfaces/on-surface/primary/tertiary/error pass
+  through; success/danger hues with no Material token are derived
+  by hue anchoring (tertiary rotated to green, error pushed to a
+  saturated coral);
+- recolours the shipped upstream `stylesheet.css` text to that
+  palette, appends a generated "Material Isle overrides" block
+  (accent surfaces pinned to primary with on-primary text, instead
+  of GNOME's `-st-accent-color`; readable text on the tertiary
+  Do-Not-Disturb toggle), boosts specificity so the generated sheet
+  wins over the extension sheet at equal specificity (the sister
+  Notchbar fork's materialPalette.js trick, checked on GNOME 51),
+  and loads it via `St.Theme.load_stylesheet` from a cache file;
+- recolours the JS-drawn colours in place (`palette.js` signal
+  arrays mutated by `setPalette()`, `theme.js` fills by
+  `setSurfaces()`), then restyles via the controller's `_syncTheme`.
+
+Any failure (no colors.css, parse/load error) leaves the shipped
+upstream colours untouched. `stylesheet.css`, `src/palette.js` and
+`src/theme.js` are upstream's files plus those two hooks plus the
+GTypeNames below; AI brand colours are unchanged. When upstream
+adds colours to its stylesheet, add their hexes to
+`upstreamColorMap` in `livePalette.js` — `livePalette.test.js`
+fails until every shipped hex has a mapping.
+`scripts/material-recolour.py` now only assigns GTypeNames.
 
 ## What deliberately did not change
 
@@ -79,16 +84,14 @@ upstream UUID paths it defines.
 ## Updating from upstream
 
 ```bash
-git fetch upstream && git merge upstream/main   # resolve conflicts in
-                                                # stylesheet.css/palette.js/theme.js
-python3 scripts/material-recolour.py            # reapply GTypeNames/colours
-node --test tests/extension/theme.test.js \
-            tests/extension/palette.test.js \
-            tests/extension/botMascots.test.js
+git fetch upstream && git merge upstream/main   # resolve conflicts; keep the
+                                                # setPalette/setSurfaces hooks in
+                                                # palette.js/theme.js and the
+                                                # LiveTheme wiring in controller.js
+python3 scripts/material-recolour.py            # GTypeNames for new classes
+node --test tests/extension/*.test.js           # incl. livePalette's hex-map guard
 ```
 
-To regenerate in a new Matugen palette, reset the three recoloured
-files to upstream first (their mapped-from values are gone), then run
-the script — see its docstring. The script is otherwise idempotent:
-already-mapped values are not keys in its map, GTypeName sites are
-skipped, and the appended CSS block is marker-guarded.
+No palette step: colours follow `colors.css` at runtime. Note the
+running shell caches extension modules/metadata, so code changes to
+an enabled extension only take effect after re-login (Wayland).

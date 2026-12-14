@@ -1,0 +1,118 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Sakib Shahariar
+
+// Material Isle fork: the live Matugen palette derivation and stylesheet
+// recolour (livePalette.js), plus the in-place JS recolour hooks.
+
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {dirname, resolve} from 'node:path';
+import {test} from 'node:test';
+import {fileURLToPath} from 'node:url';
+
+import {derivePalette, parseTokens, recolorStylesheet, upstreamColorMap} from '../../gnome-extension/src/livePalette.js';
+import * as Palette from '../../gnome-extension/src/palette.js';
+import * as Theme from '../../gnome-extension/src/theme.js';
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../gnome-extension');
+
+// A colors.css in the shape Matugen writes today.
+const COLORS = `
+:root {
+  --primary: #b4d087;
+  --on_primary: #223600;
+  --primary_container: #374d13;
+  --tertiary: #a0d0ca;
+  --on_tertiary: #003733;
+  --error: #ffb4ab;
+  --error_container: #93000a;
+  --surface: #12140e;
+  --surface_container_lowest: #0c0e08;
+  --surface_container_low: #171a12;
+  --surface_container: #1e2019;
+  --surface_container_high: #292b23;
+  --surface_container_highest: #33362e;
+  --surface_variant: #45483d;
+  --on_surface: #e2e3d8;
+  --on_surface_variant: #c5c8b9;
+}
+`;
+
+test('parseTokens reads colors.css and rejects an incomplete palette', () => {
+    const tokens = parseTokens(COLORS);
+    assert.equal(tokens.primary, '#b4d087');
+    assert.equal(tokens.surface_container_high, '#292b23');
+    assert.equal(parseTokens(COLORS.replace('--primary_container: #374d13;', '')), null);
+    assert.equal(parseTokens(''), null);
+    assert.equal(parseTokens(null), null);
+});
+
+test('derivePalette passes tokens through and derives the semantic hues', () => {
+    const p = derivePalette(parseTokens(COLORS));
+    assert.equal(p.primary, 'b4d087');
+    assert.equal(p.onSurface, 'e2e3d8');
+    assert.equal(p.surfaceContainer, '1e2019');
+    // Success is tertiary rotated to green; danger is error pushed to coral:
+    // both fully saturated, neither equal to its token.
+    assert.notEqual(p.success, p.tertiary);
+    assert.notEqual(p.danger, p.error);
+    assert.match(p.success, /^[0-9a-f]{6}$/);
+    assert.match(p.danger, /^[0-9a-f]{6}$/);
+    assert.notEqual(p.primaryHover, p.primary);
+    assert.notEqual(p.primaryActive, p.primary);
+});
+
+test('every hex in the shipped stylesheet has a live mapping', () => {
+    const css = readFileSync(resolve(root, 'stylesheet.css'), 'utf8');
+    const map = upstreamColorMap(derivePalette(parseTokens(COLORS)));
+    const hexes = new Set([...css.matchAll(/#([0-9a-fA-F]{6})\b/g)].map(m => m[1].toLowerCase()));
+    for (const hex of hexes)
+        assert.ok(map.has(hex), `stylesheet hex #${hex} has no live-palette mapping`);
+});
+
+test('recolorStylesheet recolours, boosts specificity and appends overrides once', () => {
+    const palette = derivePalette(parseTokens(COLORS));
+    const css = '#isleIsland .isle-x { background-color: #1c1c1e; color: #ffffff; }\n' +
+        '.isle-pill-accent { background-color: #0a84ff; }\n';
+    const out = recolorStylesheet(css, palette);
+    assert.ok(out.includes('#12140e')); // surface
+    assert.ok(out.includes('#e2e3d8')); // on_surface
+    assert.ok(out.includes('#b4d087')); // primary
+    assert.ok(!out.includes('#1c1c1e'));
+    assert.ok(out.includes('#isleIsland#isleIsland .isle-x.isle-x'));
+    assert.ok(out.includes('.isle-pill-accent.isle-pill-accent'));
+    assert.equal(out.split('Material Isle overrides').length - 1, 1);
+    assert.ok(out.includes('#223600')); // on_primary text on accent surfaces
+});
+
+test('setPalette recolours the signal arrays in place', () => {
+    const green = Palette.GREEN;
+    const palette = derivePalette(parseTokens(COLORS));
+    Palette.setPalette(palette);
+    assert.equal(Palette.GREEN, green); // same array, holders see the new values
+    const expect = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
+    assert.deepEqual(Palette.WHITE, expect('#' + palette.onSurface));
+    assert.deepEqual(Palette.GREEN, expect('#' + palette.success));
+    assert.deepEqual(Palette.INDIGO, expect('#' + palette.primary));
+    // Restore upstream Isle's colours for later tests in this process.
+    Palette.setPalette({
+        onSurface: 'ffffff', success: '30d158', danger: 'ff453a',
+        tertiary: '0a84ff', primaryContainer: 'ff9f0a', primary: '5e5ce6',
+    });
+    assert.deepEqual(Palette.GREEN, expect('#30d158'));
+});
+
+test('setSurfaces recolours the drawn fills in place', () => {
+    Theme.setTheme('black');
+    assert.deepEqual(Theme.fill(), [0, 0, 0, 1]);
+    Theme.setSurfaces('#12140e', '#1e2019');
+    const [r, g, b, a] = Theme.fill();
+    assert.equal(a, 1);
+    assert.ok(Math.abs(r - 0x12 / 255) < 0.01 && Math.abs(g - 0x14 / 255) < 0.01 && Math.abs(b - 0x0e / 255) < 0.01);
+    Theme.setTheme('glass');
+    assert.deepEqual(Theme.solid().map(v => Math.round(v * 255)), [0x1e, 0x20, 0x19]);
+    // Restore upstream's black fills.
+    Theme.setSurfaces('#000000', '#000000');
+    Theme.setTheme('black');
+    assert.deepEqual(Theme.fill(), [0, 0, 0, 1]);
+});
