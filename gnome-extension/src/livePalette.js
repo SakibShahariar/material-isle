@@ -146,9 +146,9 @@ export function overridesCss(p) {
 #isleIsland.isle-accent-system .isle-reminder-field { selection-background-color: rgba(${r}, ${g}, ${b}, 0.4); }
 #isleIsland.isle-accent-system .isle-cal-accounts { color: #${p.primaryHover}; }
 
-.isle-compact-clock, .isle-compact-date, .isle-compact-meridiem,
-.isle-header-time, .isle-header-meridiem { color: #${p.primary}; }
-.isle-compact-clock, .isle-compact-date, .isle-compact-meridiem { font-size: 10pt; font-weight: 700; }
+#isleIsland .isle-compact-clock, #isleIsland .isle-compact-date, #isleIsland .isle-compact-meridiem,
+#isleIsland .isle-header-time, #isleIsland .isle-header-meridiem { color: #${p.primary}; }
+#isleIsland .isle-compact-clock, #isleIsland .isle-compact-date, #isleIsland .isle-compact-meridiem { font-size: 10pt; font-weight: 700; }
 .isle-notification-glyph { width: 32px; height: 32px; border-radius: 8px; }
 .isle-notification { padding: 10px 12px; spacing: 12px; }
 .isle-notification-title { font-size: 15px; }
