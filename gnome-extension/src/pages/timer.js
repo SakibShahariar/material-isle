@@ -43,7 +43,7 @@ const KNOB_MS = 150;
 
 // The Timer page: a ring with the time left, the lengths of work and break as steppers, "More", and Start. "More"
 // turns its right side over to every length and what starts on its own; ✓ turns it back.
-export const TimerPage = GObject.registerClass(
+export const TimerPage = GObject.registerClass({GTypeName: 'MaterialIsleSrcPagesTimerTimerPage'},
 class TimerPage extends Page {
     /** `height` is the expanded island's page height. */
     _init(daemon, {height}) {

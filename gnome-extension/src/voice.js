@@ -124,7 +124,7 @@ function fadeIn(actor) {
 }
 
 /** The character (see bot.js), on screen: it looks at the pointer, or reads along as you type. */
-const Face = GObject.registerClass(
+const Face = GObject.registerClass({GTypeName: 'MaterialIsleSrcVoiceFace'},
 class Face extends St.DrawingArea {
     /** Sized to the UI scale; the bot paints itself on each repaint. */
     _init(look) {
@@ -206,7 +206,7 @@ class Face extends St.DrawingArea {
 });
 
 /** The assistant's pill: the face, what was heard and answered, the field to type in, the conversation above. */
-export const VoiceView = GObject.registerClass({
+export const VoiceView = GObject.registerClass({GTypeName: 'MaterialIsleSrcVoiceVoiceView',
     Signals: {
         // Taps on the face: speak again, or finish speaking.
         'orb-clicked': {},

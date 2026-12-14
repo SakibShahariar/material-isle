@@ -89,7 +89,7 @@ function styleNow(actor) {
 }
 
 /** An alert's content inside the island: badge, texts, and the buttons that answer. */
-export const PeekView = GObject.registerClass({
+export const PeekView = GObject.registerClass({GTypeName: 'MaterialIsleSrcPeekPeekView',
     // The × on its icon (see `showClose`).
     Signals: {'close-requested': {}},
 }, class PeekView extends St.Widget {

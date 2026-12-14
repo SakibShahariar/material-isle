@@ -72,7 +72,7 @@ export function mark(id, size = 18) {
 }
 
 // A limit's bar: the fill is `share` (0..1) of the width, times `sweep` as it grows in.
-export const Bar = GObject.registerClass({
+export const Bar = GObject.registerClass({GTypeName: 'MaterialIsleSrcPagesUsageBar',
     Properties: {
         'sweep': GObject.ParamSpec.double('sweep', null, null, GObject.ParamFlags.READWRITE, 0, 1, 1),
     },
@@ -115,7 +115,7 @@ export const Bar = GObject.registerClass({
 });
 
 // The Usage page, a card per provider.
-export const UsagePage = GObject.registerClass(
+export const UsagePage = GObject.registerClass({GTypeName: 'MaterialIsleSrcPagesUsageUsagePage'},
 class UsagePage extends Page {
     /** `height` is the expanded island's page height. */
     _init(daemon, settings, {height}) {

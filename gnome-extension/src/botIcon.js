@@ -26,7 +26,7 @@ const SETTLE_S = 0.7;
 const ALIVE_MS = 2600;
 
 /** The bot drawn small, with an optional status badge. */
-export const BotIcon = GObject.registerClass(
+export const BotIcon = GObject.registerClass({GTypeName: 'MaterialIsleSrcBotIconBotIcon'},
 class BotIcon extends St.DrawingArea {
     /** `size` in CSS pixels; with `body` (CSS pixels) its body is that big, against the box's end. With `room`, it
      * draws past its box by ROOM, for its gestures. */

@@ -40,7 +40,7 @@ function roundedRect(cr, x, y, width, height, radius) {
 
 // A live copy of a window, drawn by the shell from what is on screen already: nothing is captured,
 // and the copy only exists while it is shown. Without one it shows the app's icon.
-const WindowPreview = GObject.registerClass(
+const WindowPreview = GObject.registerClass({GTypeName: 'MaterialIsleSrcPagesCallWindowPreview'},
 class WindowPreview extends St.Widget {
     /** Builds the stacked layers: copy, icon placeholder, corners and hover mark. */
     _init() {
@@ -217,7 +217,7 @@ class WindowPreview extends St.Widget {
 });
 
 /** The call page: preview on the left, app, duration and controls on the right. */
-export const CallPage = GObject.registerClass(
+export const CallPage = GObject.registerClass({GTypeName: 'MaterialIsleSrcPagesCallCallPage'},
 class CallPage extends Page {
     /** `call` is the call tracker; `privacy` says when the screen is shared or recorded. */
     _init(daemon, call, privacy, settings, {height}) {

@@ -121,7 +121,7 @@ const shown = new Set();
 // Signals: `event-soon` (json): an alarm due for an event with a time, {id, ownId, title, phase, start_ms, end_ms}:
 // `phase` 'advance' `alarmLead` minutes before it, 'start' as it starts; `id` is GNOME's (source, event and recurrence,
 // a line each), null for one of Isle's own, which has `ownId`.
-export const CalendarPage = GObject.registerClass({
+export const CalendarPage = GObject.registerClass({GTypeName: 'MaterialIsleSrcPagesCalendarCalendarPage',
     Signals: {'event-soon': {param_types: [GObject.TYPE_STRING]}},
 }, class CalendarPage extends Page {
     /** Month on the left, the day's events on the right; follows isled's own events. */

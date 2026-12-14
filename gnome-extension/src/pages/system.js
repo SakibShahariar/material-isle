@@ -31,7 +31,7 @@ const NET_WINDOW = 30;
 // A horizontal meter: the fill is `level` (0..1) of its width, amber when loaded and red when nearly full.
 // A new sample glides the fill to it (widgets.js LevelBar's pattern) instead of teleporting: the width is eased
 // while on screen, set at once off screen or with animations off.
-export const Meter = GObject.registerClass(
+export const Meter = GObject.registerClass({GTypeName: 'MaterialIsleSrcPagesSystemMeter'},
 class Meter extends St.Widget {
     _init() {
         super._init({style_class: 'isle-system-track', x_expand: true, y_align: Clutter.ActorAlign.CENTER});
@@ -114,7 +114,7 @@ class Meter extends St.Widget {
 // most of every interval (about 7 frames/s at 2 s) to say what one step says, and an idle line does not move at
 // all. Painted with Cairo on repaint, as the seekbar's wave is (widgets.js). It takes the meters' old place: the
 // same column, 24 px tall centred in the 30 px row.
-const NetGraph = GObject.registerClass(
+const NetGraph = GObject.registerClass({GTypeName: 'MaterialIsleSrcPagesSystemNetGraph'},
 class NetGraph extends St.DrawingArea {
     _init() {
         super._init({style_class: 'isle-system-graph', x_expand: true, y_align: Clutter.ActorAlign.CENTER});
@@ -204,7 +204,7 @@ class NetGraph extends St.DrawingArea {
 // One metric line: its name, a meter and a value — the figure itself, with any quieter detail (an amount, a
 // temperature) dimmer beside it. The network line instead has the two rates as its value: as words alone
 // ("↓ 1.2 MB/s   ↑ 40 KB/s"), or with Settings → Network graph after the graph, arrows dimmed.
-const SystemRow = GObject.registerClass(
+const SystemRow = GObject.registerClass({GTypeName: 'MaterialIsleSrcPagesSystemSystemRow'},
 class SystemRow extends St.BoxLayout {
     /** `network`: the network line, `graph` with its graph. */
     _init(name, {network = false, graph = false} = {}) {
@@ -324,7 +324,7 @@ class SystemRow extends St.BoxLayout {
     }
 });
 
-export const SystemPage = GObject.registerClass({
+export const SystemPage = GObject.registerClass({GTypeName: 'MaterialIsleSrcPagesSystemSystemPage',
     Signals: {
         // A sample arrived (see `reading`).
         'sampled': {},

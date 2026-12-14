@@ -39,7 +39,7 @@ function rowmates(index, count) {
 
 // The cards from the page's top, rows as tall as CARD_HEIGHT (three to the page take less; the rest scroll), each
 // row's cards sharing its width. On whole pixels, so their edges stay sharp.
-const DeviceGrid = GObject.registerClass(
+const DeviceGrid = GObject.registerClass({GTypeName: 'MaterialIsleSrcPagesDevicesDeviceGrid'},
 class DeviceGrid extends Clutter.LayoutManager {
     /** `height` is the page's content height, in CSS pixels. */
     _init(height) {
@@ -94,7 +94,7 @@ class DeviceGrid extends Clutter.LayoutManager {
 });
 
 // A battery on its side: a rounded outline, a nub at its end, filled from the left to the level.
-const BatteryBody = GObject.registerClass(
+const BatteryBody = GObject.registerClass({GTypeName: 'MaterialIsleSrcPagesDevicesBatteryBody'},
 class BatteryBody extends St.Widget {
     _init() {
         super._init({style_class: 'isle-device-battery-body', y_align: Clutter.ActorAlign.CENTER});
@@ -124,7 +124,7 @@ class BatteryBody extends St.Widget {
 // One device: its icon on a tile, its name and "Connected" under it ("Low battery" in red when low), then its battery
 // and level, red when low; "No battery info" for a device that reports none. The name gives way ("…"): the battery and
 // the level keep their room.
-const DeviceCard = GObject.registerClass(
+const DeviceCard = GObject.registerClass({GTypeName: 'MaterialIsleSrcPagesDevicesDeviceCard'},
 class DeviceCard extends St.BoxLayout {
     _init() {
         super._init({style_class: 'isle-device-card'});
@@ -183,7 +183,7 @@ class DeviceCard extends St.BoxLayout {
     }
 });
 
-export const DevicesPage = GObject.registerClass(
+export const DevicesPage = GObject.registerClass({GTypeName: 'MaterialIsleSrcPagesDevicesDevicesPage'},
 class DevicesPage extends Page {
     /** `height` is the expanded island's page height. */
     _init(daemon, {height}) {

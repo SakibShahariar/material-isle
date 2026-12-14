@@ -76,7 +76,7 @@ const WHEEL_REPEAT_MS = 200;
 const GESTURE_GAP_MS = 180;
 
 // Header and pager of the open island; the island itself sizes and tints around it.
-export const ExpandedView = GObject.registerClass({
+export const ExpandedView = GObject.registerClass({GTypeName: 'MaterialIsleSrcExpandedExpandedView',
     Signals: {
         'page-changed': {},
         // The page slide finished; the new page is in its final place.

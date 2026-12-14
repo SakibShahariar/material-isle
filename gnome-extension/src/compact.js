@@ -115,7 +115,7 @@ function reshape(art, size, radius) {
 
 /** Lays each child at its own size, centred, even past its box: a time fading out as a narrower one fades in
  * (the clock giving way to a recording's length) keeps its place, centred, rather than being pushed aside. */
-const CentreLayout = GObject.registerClass(
+const CentreLayout = GObject.registerClass({GTypeName: 'MaterialIsleSrcCompactCentreLayout'},
 class CentreLayout extends Clutter.LayoutManager {
     vfunc_get_preferred_width(container, _forHeight) {
         // No least width: given less (a wider time still fading out), it lets its child run past its edges.
@@ -140,7 +140,7 @@ class CentreLayout extends Clutter.LayoutManager {
 
 /** Lays its label at its own size at the box's end, its last stroke (its ink, not its advance) on the end: the
  * minutes left end as far in from the island's end as the ring opposite begins from its start. */
-const InkEndLayout = GObject.registerClass(
+const InkEndLayout = GObject.registerClass({GTypeName: 'MaterialIsleSrcCompactInkEndLayout'},
 class InkEndLayout extends CentreLayout {
     vfunc_allocate(container, box) {
         const label = container.get_first_child();
@@ -155,7 +155,7 @@ class InkEndLayout extends CentreLayout {
 });
 
 /** The closed island's contents; emits `width-changed` when it needs another width. */
-export const CompactView = GObject.registerClass({
+export const CompactView = GObject.registerClass({GTypeName: 'MaterialIsleSrcCompactCompactView',
     Signals: {'width-changed': {}},
 }, class CompactView extends St.Widget {
     /** `privacy` and `call` are the shell's recording and call watchers. */

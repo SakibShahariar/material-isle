@@ -53,7 +53,7 @@ function matches(item, query, found) {
 }
 
 /** Signals: `activated` (item, paste): a card was chosen; `paste` when by keyboard. */
-export const ClipsView = GObject.registerClass({
+export const ClipsView = GObject.registerClass({GTypeName: 'MaterialIsleSrcPagesClipsClipsView',
     Signals: {
         'activated': {param_types: [GObject.TYPE_JSOBJECT, GObject.TYPE_BOOLEAN]},
     },

@@ -124,7 +124,7 @@ export function label(text, styleClass, props = {}) {
 
 /** Its wrapping, ellipsizing label (aligned FILL) no taller than `lines` lines: given that height, Pango ends the last
  * in "…". */
-export const Lines = GObject.registerClass(
+export const Lines = GObject.registerClass({GTypeName: 'MaterialIsleSrcWidgetsLines'},
 class Lines extends St.Bin {
     _init(child, lines, props = {}) {
         super._init({child, x_expand: true, ...props});
@@ -346,7 +346,7 @@ export function pillButton(text, styleClass, onClick) {
 
 /** Lays its children out in a row at their natural sizes, going on to a line below where the next would not
  * fit, so none is ever cut. Sized from the width it is given each time, nothing kept between. */
-export const WrapLayout = GObject.registerClass(
+export const WrapLayout = GObject.registerClass({GTypeName: 'MaterialIsleSrcWidgetsWrapLayout'},
 class WrapLayout extends Clutter.LayoutManager {
     /** `spacing`: between children and between lines, in stage pixels. */
     _init(spacing = 0) {
@@ -455,7 +455,7 @@ export function scrollSideways(scroll, event) {
 }
 
 /** A circular progress ring, optionally with a child centred inside; `progress` can be eased. */
-export const Ring = GObject.registerClass({
+export const Ring = GObject.registerClass({GTypeName: 'MaterialIsleSrcWidgetsRing',
     Properties: {
         'progress': GObject.ParamSpec.double('progress', null, null,
             GObject.ParamFlags.READWRITE, 0, 1, 0),
@@ -621,7 +621,7 @@ export const Ring = GObject.registerClass({
 
 /** One equaliser bar. It tells Clutter it draws across its whole row, so the bars' redraws make one rectangle a
  * frame: four small ones apart cost the shell half as much again to paint. */
-const Bar = GObject.registerClass(
+const Bar = GObject.registerClass({GTypeName: 'MaterialIsleSrcWidgetsBar'},
 class Bar extends St.Widget {
     vfunc_get_paint_volume(volume) {
         const row = this.get_parent();
@@ -638,7 +638,7 @@ class Bar extends St.Widget {
 const BAR_WIDTH = 3;
 
 /** Equaliser bars that dance while music plays. */
-export const Bars = GObject.registerClass(
+export const Bars = GObject.registerClass({GTypeName: 'MaterialIsleSrcWidgetsBars'},
 class Bars extends St.BoxLayout {
     /** `height` is the tallest bar, in CSS pixels. */
     _init({height = 14, count = 4} = {}) {
@@ -982,7 +982,7 @@ export const smallCover = memoByFile(async path => {
  * '<w>px' or 'auto <h>px', in CSS px), centred, filling the frame's rounded box. St keeps every picture file it
  * loads for a background, and a GLib source watching it, until GNOME Shell ends (about 140 KB each on GNOME 50):
  * a cover per song and a card per copied picture added up. This keeps one surface, let go with the picture. */
-export const Picture = GObject.registerClass(
+export const Picture = GObject.registerClass({GTypeName: 'MaterialIsleSrcWidgetsPicture'},
 class Picture extends St.DrawingArea {
     _init(frame) {
         // Not expanding: the frame's layout stays as it was with a background image.
@@ -1081,7 +1081,7 @@ function roundedBox(cr, width, height, [topLeft, topRight, bottomRight, bottomLe
 }
 
 /** Square cover art with rounded corners and a placeholder. */
-export const Art = GObject.registerClass({
+export const Art = GObject.registerClass({GTypeName: 'MaterialIsleSrcWidgetsArt',
     // The image changed; `showsIcon` may have too.
     Signals: {'shown': {}},
 }, class Art extends St.Bin {
@@ -1317,7 +1317,7 @@ const WAVE_MS = 180;
 const WAVE_STAGGER_MS = 70;
 
 /** A speaker whose waves come one by one as the volume rises and go as it falls. */
-export const VolumeGlyph = GObject.registerClass(
+export const VolumeGlyph = GObject.registerClass({GTypeName: 'MaterialIsleSrcWidgetsVolumeGlyph'},
 class VolumeGlyph extends St.Widget {
     /** The speaker, its slashed form and three waves, stacked; `size` in CSS pixels. */
     _init({size = 16} = {}) {
@@ -1397,7 +1397,7 @@ class VolumeGlyph extends St.Widget {
 });
 
 /** A thin horizontal level meter. */
-export const LevelBar = GObject.registerClass(
+export const LevelBar = GObject.registerClass({GTypeName: 'MaterialIsleSrcWidgetsLevelBar'},
 class LevelBar extends St.Widget {
     /** As wide as `width` CSS pixels at any scale. */
     _init({width, styleClass = ''}) {
@@ -1497,7 +1497,7 @@ const WAVE_EASE = 0.25;
  * about three seconds). */
 const WAVE_STEP = 0.035;
 
-export const Slider = GObject.registerClass({
+export const Slider = GObject.registerClass({GTypeName: 'MaterialIsleSrcWidgetsSlider',
     Signals: {
         'value-changed': {param_types: [GObject.TYPE_DOUBLE]},
         'released': {param_types: [GObject.TYPE_DOUBLE]},
@@ -1714,7 +1714,7 @@ export const Slider = GObject.registerClass({
 });
 
 /** Coloured dots for what is in use: green camera, orange microphone, blue screen sharing. */
-export const PrivacyDots = GObject.registerClass(
+export const PrivacyDots = GObject.registerClass({GTypeName: 'MaterialIsleSrcWidgetsPrivacyDots'},
 class PrivacyDots extends St.BoxLayout {
     /** A hidden dot per kind, always in the same order. */
     _init() {
@@ -1749,7 +1749,7 @@ class PrivacyDots extends St.BoxLayout {
 });
 
 /** A red dot that breathes slowly while a screen recording runs. */
-export const RecordingDot = GObject.registerClass(
+export const RecordingDot = GObject.registerClass({GTypeName: 'MaterialIsleSrcWidgetsRecordingDot'},
 class RecordingDot extends St.Widget {
     /** Breathes again each time it is shown. */
     _init() {

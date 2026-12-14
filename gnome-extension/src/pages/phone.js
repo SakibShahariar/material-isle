@@ -37,7 +37,7 @@ const NETWORK_NOTES = {
 const STEPS = ['Same Wi-Fi as this computer, or its hotspot', 'Scan the code with the camera', 'Allow it here with the code it shows'];
 
 /** The QR code, black on white, each module whole device pixels so it is sharp at any scale. */
-export const PhoneCode = GObject.registerClass(
+export const PhoneCode = GObject.registerClass({GTypeName: 'MaterialIsleSrcPagesPhonePhoneCode'},
 class PhoneCode extends St.DrawingArea {
     _init() {
         super._init({
@@ -96,7 +96,7 @@ class PhoneCode extends St.DrawingArea {
 
 // Signals: `answer` (id, allow) for a phone asking to connect; `remove` (id) for one let in.
 // Everything starts at the top, under the tab bar, on its left edge; blocks and rows 6 px apart.
-export const PhoneView = GObject.registerClass({
+export const PhoneView = GObject.registerClass({GTypeName: 'MaterialIsleSrcPagesPhonePhoneView',
     Signals: {
         'answer': {param_types: [GObject.TYPE_STRING, GObject.TYPE_BOOLEAN]},
         'remove': {param_types: [GObject.TYPE_STRING]},

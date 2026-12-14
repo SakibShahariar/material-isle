@@ -97,7 +97,7 @@ function quiet(gicon, text) {
 
 /** The calendar card's month: as wide as its card, but no wider than MONTH_WIDEST, centred. Asks for that much,
  * so a narrower card gives it all it has and a wider one centres it. */
-const MonthColumn = GObject.registerClass(
+const MonthColumn = GObject.registerClass({GTypeName: 'MaterialIsleSrcPagesHomeMonthColumn'},
 class MonthColumn extends St.BoxLayout {
     vfunc_get_preferred_width(forHeight) {
         const [least, natural] = super.vfunc_get_preferred_width(forHeight);
@@ -106,7 +106,7 @@ class MonthColumn extends St.BoxLayout {
 });
 
 /** Lays the cards side by side on whole pixels, in one row or more (see `homeLayout`), the rows GAP apart. */
-const HomeRow = GObject.registerClass(
+const HomeRow = GObject.registerClass({GTypeName: 'MaterialIsleSrcPagesHomeHomeRow'},
 class HomeRow extends St.Widget {
     _init() {
         super._init({x_expand: true, y_expand: true});
@@ -141,7 +141,7 @@ class HomeRow extends St.Widget {
     }
 });
 
-export const HomePage = GObject.registerClass({
+export const HomePage = GObject.registerClass({GTypeName: 'MaterialIsleSrcPagesHomeHomePage',
     Signals: {
         // A card's body was clicked: show that page.
         'open-page': {param_types: [GObject.TYPE_STRING]},

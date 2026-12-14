@@ -127,7 +127,7 @@ function copyButton(child, command, copied) {
 export const elapsed = seconds => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
 
 // A box no wider than `max` (CSS px), as tall as its text wrapped at that width (St would measure one line).
-const Bubble = GObject.registerClass(
+const Bubble = GObject.registerClass({GTypeName: 'MaterialIsleSrcChatBubble'},
 class Bubble extends St.BoxLayout {
     /** `max` in CSS pixels. */
     _init(params, max) {
@@ -153,7 +153,7 @@ class Bubble extends St.BoxLayout {
 
 // A thin line with light sweeping along it: a command runs, for however long it takes. Moved by the
 // assistant's own frame clock (`tick`), so it costs nothing of its own.
-const Sweep = GObject.registerClass(
+const Sweep = GObject.registerClass({GTypeName: 'MaterialIsleSrcChatSweep'},
 class Sweep extends St.DrawingArea {
     /** Three pixels tall at any scale. */
     _init() {
@@ -271,7 +271,7 @@ function keyButton(text, key, styleClass, onClick) {
 
 // The card for one command, set straight on the pill. Waiting: why, the coloured command, one risk, Deny and Run;
 // running: how long, its last lines and Stop; ended: one line saying how it went.
-export const CommandCard = GObject.registerClass({
+export const CommandCard = GObject.registerClass({GTypeName: 'MaterialIsleSrcChatCommandCard',
     Signals: {
         // Run (true) or Deny (false), pressed.
         'decided': {param_types: [GObject.TYPE_BOOLEAN]},
@@ -492,7 +492,7 @@ export const CommandCard = GObject.registerClass({
 // The conversation so far: your words right, in bubbles (a mic for spoken ones), its answers left, the
 // commands it ran as short lines; + starts a new one. It scrolls, newest at the bottom. Only the newest messages are
 // made and laid out, about twice what shows; older ones are made as it is scrolled up to them.
-export const ChatView = GObject.registerClass({
+export const ChatView = GObject.registerClass({GTypeName: 'MaterialIsleSrcChatChatView',
     // `settled`: a press on its text is over (a selection copied, or a plain click), so the keys go back.
     Signals: {'new-chat': {}, 'close': {}, 'settled': {}},
 }, class ChatView extends St.BoxLayout {

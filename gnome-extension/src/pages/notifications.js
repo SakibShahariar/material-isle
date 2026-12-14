@@ -35,7 +35,7 @@ export function notificationBadge(gicon) {
 }
 
 /** The page over `center`, which keeps the notifications and Do Not Disturb. */
-export const NotificationsPage = GObject.registerClass(
+export const NotificationsPage = GObject.registerClass({GTypeName: 'MaterialIsleSrcPagesNotificationsNotificationsPage'},
 class NotificationsPage extends Page {
     /** The list itself is built late, on the first warm-up or showing. */
     _init(daemon, center, {height}) {

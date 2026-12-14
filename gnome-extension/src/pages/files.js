@@ -68,7 +68,7 @@ const SAVE_FADE_MS = 120;
 
 // The tiles and drop zone St draws itself, seen whenever the helper window isn't over them. Signals:
 // `save` (uri) for ↓ on a file the Shelf keeps itself.
-export const FilesView = GObject.registerClass({
+export const FilesView = GObject.registerClass({GTypeName: 'MaterialIsleSrcPagesFilesFilesView',
     Signals: {'save': {param_types: [GObject.TYPE_STRING]}},
 }, class FilesView extends St.Widget {
     /** `thumbnails` loads the previews and keeps them while the files stay. */

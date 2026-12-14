@@ -14,6 +14,17 @@ Extension identity only — the `isled` daemon is untouched:
 - Settings schema: `org.gnome.shell.extensions.material-isle`
   (fresh settings; the original Isle's dconf values are not migrated)
 - `version-name`: `1.8.5+material.1` for the 1.8.5 base
+- Explicit `GTypeName`s on every registered class
+  (`MaterialIsleSrcWidgetsLines`, `MaterialIsleSrcPagesAppsBar`, …
+  plus `MaterialIsleShader*` effects, applied by
+  `scripts/material-recolour.py`). Without them GJS auto-names types
+  from the module path (`Gjs_src_widgets_Lines`), which collide with
+  upstream Isle's types in the same shell process — GTypes are never
+  unregistered, so whichever extension loads second fails with
+  "Type name ... is already registered", even after the first is
+  disabled. This also means Material Isle can be enabled in a shell
+  session where Isle already loaded. Running both at once is still
+  not sensible (shared `#isleIsland` CSS and one daemon).
 
 Colour (full Material recolour, applied by `scripts/material-recolour.py`):
 

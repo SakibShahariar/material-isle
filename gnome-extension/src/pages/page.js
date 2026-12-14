@@ -10,7 +10,7 @@ import St from 'gi://St';
 import {onUiScale, uiScale} from '../compat.js';
 
 /** Subclasses override the getters and hooks below; timeouts and daemon handlers end with the page. */
-export const Page = GObject.registerClass({
+export const Page = GObject.registerClass({GTypeName: 'MaterialIsleSrcPagesPagePage',
     Signals: {
         // The page needs keyboard input (true) or is done with it (false).
         'request-keyboard': {param_types: [GObject.TYPE_BOOLEAN]},

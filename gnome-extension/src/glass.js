@@ -216,7 +216,7 @@ function isObscured(surface) {
 
 /** A copy that tells Clutter it draws only within `paintArea` (its own pixels), so a change in its source redraws
  * just that part of the screen; with `mirror` (an actor), it fades, scales and moves as that does. */
-const AreaClone = GObject.registerClass(
+const AreaClone = GObject.registerClass({GTypeName: 'MaterialIsleSrcGlassAreaClone'},
 class AreaClone extends Clutter.Clone {
     _init(source, {mirror = null} = {}) {
         super._init({source});
@@ -247,7 +247,7 @@ class AreaClone extends Clutter.Clone {
 
 /** The blurred backdrop of a see-through theme, for the island or any rounded shape beside it. The blur is on a frame a
  * radius larger all round (its edges blur what is there); the cut on this actor, so its shader's pixels are the shape's. */
-export const GlassBackdrop = GObject.registerClass(
+export const GlassBackdrop = GObject.registerClass({GTypeName: 'MaterialIsleSrcGlassGlassBackdrop'},
 class GlassBackdrop extends St.Widget {
     _init() {
         super._init({visible: false, clip_to_allocation: true});

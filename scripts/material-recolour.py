@@ -144,7 +144,58 @@ def replace_exact(path: Path, mapping: dict[str, str]) -> None:
     path.write_text(text)
 
 
+REGISTERED = re.compile(r"const (\w+) = GObject\.registerClass\(")
+
+
+def gtype_name(path: Path, class_name: str) -> str:
+    """`MaterialIsle` + PascalCase module path + class, e.g.
+    src/pages/apps.js Bar -> MaterialIsleSrcPagesAppsBar."""
+    parts = path.relative_to(ROOT).with_suffix("").parts
+    return "MaterialIsle" + "".join(p[:1].upper() + p[1:] for p in parts) + class_name
+
+
+def assign_gtype_names() -> None:
+    """Give every registered class an explicit, Material-Isle-specific GTypeName.
+
+    Without this, GJS auto-names types from the module path and class
+    (`Gjs_src_widgets_Lines`), which collide with upstream Isle's types in
+    the same shell process ("Type name ... is already registered") — GTypes
+    are never unregistered, so the second extension to load always fails,
+    even after the first is disabled. Explicit names let Material Isle load
+    in a shell where Isle has already loaded (running both at once is still
+    not sensible: shared CSS ids and one daemon). Idempotent: sites that
+    already carry a GTypeName are skipped.
+    """
+    for path in sorted(ROOT.rglob("*.js")):
+        if path.name == "shader.js":
+            continue  # handled below: its GTypeName is built from the effect name
+        text = path.read_text()
+        for match in reversed(list(REGISTERED.finditer(text))):
+            at = match.end()  # just after the opening paren
+            rest = text[at:]
+            if rest.startswith("{"):
+                if "GTypeName:" in rest[:24]:
+                    continue
+                name = gtype_name(path, match.group(1))
+                indent = re.match(r"\n([ \t]*)", rest)
+                if indent:
+                    insert = f"\n{indent.group(1)}GTypeName: '{name}',"
+                else:
+                    insert = f"GTypeName: '{name}', "
+                text = text[:at + 1] + insert + text[at + 1:]
+            else:
+                insert = f"{{GTypeName: '{gtype_name(path, match.group(1))}'}},"
+                if not rest.startswith("\n"):
+                    insert += " "
+                text = text[:at] + insert + text[at:]
+        path.write_text(text)
+    shader = ROOT / "src/shader.js"
+    text = shader.read_text()
+    shader.write_text(text.replace("`IsleShader${name}`", "`MaterialIsleShader${name}`"))
+
+
 def main() -> None:
+    assign_gtype_names()
     css_path = ROOT / "stylesheet.css"
     css = css_path.read_text()
     css = recoloured(css)

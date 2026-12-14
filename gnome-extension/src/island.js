@@ -219,7 +219,7 @@ const PUSH_PRESSURE = 100;
 const PUSH_TIMEOUT = 1000;
 
 /** The shape and its views; springs drive the size, and the views stay still on screen as it moves. */
-export const Island = GObject.registerClass({
+export const Island = GObject.registerClass({GTypeName: 'MaterialIsleSrcIslandIsland',
     Properties: {
         // How strongly `tint` washes the island, so it can fade in and out.
         'tint-strength': GObject.ParamSpec.double('tint-strength', null, null,

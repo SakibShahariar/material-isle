@@ -40,7 +40,7 @@ const STATES = {
 };
 
 /** Three dots that breathe while the singing pauses. */
-const PauseDots = GObject.registerClass(
+const PauseDots = GObject.registerClass({GTypeName: 'MaterialIsleSrcPagesLyricsPauseDots'},
 class PauseDots extends St.BoxLayout {
     /** Three still dots; they breathe once `breathing` is set and they are on screen. */
     _init(styleClass = 'isle-lyric-dots') {
@@ -91,7 +91,7 @@ class PauseDots extends St.BoxLayout {
 const LYRICS_IN_MS = 320;
 
 /** The lyrics page's view: the lines, or a state message when there are none. */
-export const LyricsPane = GObject.registerClass(
+export const LyricsPane = GObject.registerClass({GTypeName: 'MaterialIsleSrcPagesLyricsLyricsPane'},
 class LyricsPane extends St.Widget {
     /** Scroll view for the lines with a centred state message over it. */
     _init(page) {

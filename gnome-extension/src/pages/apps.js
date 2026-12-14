@@ -22,7 +22,7 @@ const PERIODS = [
 ];
 
 // A row's bar: the fill is `share` (0..1) of the width.
-const Bar = GObject.registerClass(class Bar extends St.Widget {
+const Bar = GObject.registerClass({GTypeName: 'MaterialIsleSrcPagesAppsBar'}, class Bar extends St.Widget {
     _init(share) {
         super._init({style_class: 'isle-apps-track', y_align: Clutter.ActorAlign.CENTER});
         this._share = share;
@@ -50,7 +50,7 @@ const Bar = GObject.registerClass(class Bar extends St.Widget {
 });
 
 // The Apps page: a heading with the period's total and a Today / 7 days / 30 days switch over the list.
-export const AppsPage = GObject.registerClass({
+export const AppsPage = GObject.registerClass({GTypeName: 'MaterialIsleSrcPagesAppsAppsPage',
     Signals: {
         // New totals from isled (see `today`).
         'stats-changed': {},

@@ -34,7 +34,7 @@ const PAUSED_BARS_OPACITY = 110;
 
 /** Lays its child out as wide as with the lyrics shown, also while laid out ahead behind the narrower
  * player (see `warmUp`): the lines wrap there once, not again in the first frame they show. */
-const LyricsWidthLayout = GObject.registerClass(
+const LyricsWidthLayout = GObject.registerClass({GTypeName: 'MaterialIsleSrcPagesMediaLyricsWidthLayout'},
 class LyricsWidthLayout extends Clutter.LayoutManager {
     vfunc_get_preferred_width(container, forHeight) {
         return container.get_first_child().get_preferred_width(forHeight);
@@ -81,7 +81,7 @@ function fillsCard(path, large) {
 }
 
 /** The music page: the player, with lyrics or volume and outputs as its other modes. */
-export const MediaPage = GObject.registerClass({
+export const MediaPage = GObject.registerClass({GTypeName: 'MaterialIsleSrcPagesMediaMediaPage',
     Signals: {
         // `holdsOpen` changed.
         'hold-changed': {},

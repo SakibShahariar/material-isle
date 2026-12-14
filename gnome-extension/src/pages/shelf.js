@@ -48,7 +48,7 @@ const COLOR_WAIT_MS = 400;
 const COLOR_LATE_MS = 1500;
 
 /** The Shelf page; `_clips` and `_files` draw its two tabs. */
-export const ShelfPage = GObject.registerClass({
+export const ShelfPage = GObject.registerClass({GTypeName: 'MaterialIsleSrcPagesShelfShelfPage',
     Signals: {
         // The Files tab came into or out of view; see `helperArea`.
         'helper-area-changed': {},

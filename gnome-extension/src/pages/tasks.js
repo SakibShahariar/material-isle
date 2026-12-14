@@ -52,7 +52,7 @@ export function onHover(actor, callback) {
 
 /** A reminder's row, never shorter than it wants: the list's scroll view lays rows out at their minimum
  * height, and a box takes a wrapped title's minimum as one line. */
-const ReminderRow = GObject.registerClass(
+const ReminderRow = GObject.registerClass({GTypeName: 'MaterialIsleSrcPagesTasksReminderRow'},
 class ReminderRow extends St.BoxLayout {
     /** Natural height as the minimum too. */
     vfunc_get_preferred_height(forWidth) {
@@ -76,7 +76,7 @@ class ReminderRow extends St.BoxLayout {
 });
 
 // The reminder list, kept in isled's todo store.
-export const TasksPage = GObject.registerClass(
+export const TasksPage = GObject.registerClass({GTypeName: 'MaterialIsleSrcPagesTasksTasksPage'},
 class TasksPage extends Page {
     /** `height` is the expanded island's page height. */
     _init(daemon, {height}) {
