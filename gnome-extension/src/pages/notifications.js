@@ -22,14 +22,17 @@ const MAX_ACTIONS = 3;
 /** A notification's text shows on up to this many lines, the last ending in "…" when there is more. */
 const BODY_LINES = 3;
 
-/** The app's icon, small beside its row: a colour one as is, a symbolic one on a grey rounded square. */
+/** The app's icon beside its row: a colour one as is, a symbolic one on a grey rounded square.
+ * Material Isle fork: 32px (upstream 20px, glyph 12px on a 20px tile) so app
+ * icons carry their weight against the 13px title/body text. The tile size
+ * is in livePalette.js's generated overrides. */
 export function notificationBadge(gicon) {
     gicon = gicon ? ownIcon(gicon) : icon('dialog-information-symbolic');
     if (!isSymbolic(gicon))
-        return new St.Icon({gicon, icon_size: iconSize(20), y_align: Clutter.ActorAlign.CENTER});
+        return new St.Icon({gicon, icon_size: iconSize(32), y_align: Clutter.ActorAlign.CENTER});
     return new St.Bin({
         style_class: 'isle-notification-glyph',
-        child: new St.Icon({gicon, icon_size: iconSize(12)}),
+        child: new St.Icon({gicon, icon_size: iconSize(19)}),
         y_align: Clutter.ActorAlign.CENTER,
     });
 }

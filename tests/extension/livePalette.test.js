@@ -85,6 +85,8 @@ test('recolorStylesheet recolours, boosts specificity and appends overrides once
     assert.ok(out.includes('#223600')); // on_primary text on accent surfaces
     // Calendar accents are primary, not danger red (today's fill included).
     assert.ok(out.includes('background-color: #b4d087; color: #223600'));
+    // Notification glyph tile matches the enlarged badge icons (32px).
+    assert.ok(out.includes('.isle-notification-glyph.isle-notification-glyph { width: 32px; height: 32px;'));
 });
 
 test('setPalette recolours the signal arrays in place', () => {

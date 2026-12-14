@@ -147,6 +147,7 @@ export function overridesCss(p) {
 #isleIsland.isle-accent-system .isle-cal-accounts { color: #${p.primaryHover}; }
 
 .isle-compact-clock, .isle-header-time { color: #${p.primary}; }
+.isle-notification-glyph { width: 32px; height: 32px; border-radius: 8px; }
 
 /* Calendar accents are primary, not danger red: month name, current day, today. */
 .isle-cal-month-name { color: #${p.primary}; }
