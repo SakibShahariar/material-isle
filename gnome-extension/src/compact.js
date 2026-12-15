@@ -7,6 +7,7 @@
 // shows: both sides as wide as the wider, each sign as far in from its end as from the top and bottom.
 
 import Clutter from 'gi://Clutter';
+import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 import Pango from 'gi://Pango';
@@ -21,6 +22,7 @@ import * as Format from './format.js';
 import * as Palette from './palette.js';
 import * as Playback from './playback.js';
 import * as Theme from './theme.js';
+import * as Monitor from './systemMonitor.js';
 import {watchClock} from './wallClock.js';
 import {leftOf} from './timerRules.js';
 import {Art, Bars, PrivacyDots, RecordingDot, Ring, icon, restsAt} from './widgets.js';
@@ -212,10 +214,25 @@ export const CompactView = GObject.registerClass({GTypeName: 'MaterialIsleSrcCom
         this._clock.add_child(this._clockDate);
         this._clock.add_child(this._clockTime);
         this._clock.add_child(this._meridiem);
+        // Material Isle fork: CPU/RAM beside the clock when idle-stats is on (in place of the date).
+        this._stats = new St.Label({style_class: 'isle-compact-stats', y_align: Clutter.ActorAlign.END, visible: false});
+        this._clock.add_child(this._stats);
+        this._statsTimer = 0;
+        this._statsIo = null;
+        this._statsPrevCpu = null;
+        this._statsChanged = settings.connect('changed::idle-stats', () => {
+            if (this._settings.get_boolean('idle-stats'))
+                this._startStats();
+            else
+                this._stopStats();
+            this._refit();
+        });
+        if (settings.get_boolean('idle-stats'))
+            this._startStats();
         // How long the screen has been recording, in place of the clock. A call keeps the clock.
         this._elapsed = new St.Label({style_class: 'isle-compact-clock', x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.CENTER, visible: false});
         // Never "1:0…": the one fading out may be wider than the room left for the one fading in.
-        for (const time of [this._clockDate, this._clockTime, this._meridiem, this._elapsed])
+        for (const time of [this._clockDate, this._clockTime, this._meridiem, this._stats, this._elapsed])
             time.clutter_text.ellipsize = Pango.EllipsizeMode.NONE;
         // The playing song's title and artist, in place of the clock (Settings): one label, so it is cut as one.
         this._song = new St.Label({style_class: 'isle-compact-song', x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.CENTER, visible: false});
@@ -478,13 +495,15 @@ export const CompactView = GObject.registerClass({GTypeName: 'MaterialIsleSrcCom
         // The day before the time, the two centred together; not beside an activity (music, a call, the timer, a
         // recording, the assistant at work), whose sides take its room. The unseen dot alone leaves it.
         const activity = (this._lead.visible && this._lead.child !== this._dot) || this._right.visible;
-        const date = this._settings.get_boolean('clock-date') && !activity && !this._privacy.recording;
+        const stats = this._settings.get_boolean('idle-stats') && !activity && !this._privacy.recording;
+        this._stats.visible = stats;
+        const date = this._settings.get_boolean('clock-date') && !stats && !activity && !this._privacy.recording;
         this._clockDate.visible = date;
         // The time (and the day), each label measured itself, not the row round them, which may still give its size
         // from before; the moon's room on both sides of it.
         let time = 0, moonRoom = 0;
         if (stage) {
-            const labels = [this._clockDate, this._clockTime, this._meridiem].filter(label => label.visible);
+            const labels = [this._clockDate, this._clockTime, this._meridiem, this._stats].filter(label => label.visible);
             const dayGap = date ? Math.ceil(this._clockDate.get_theme_node().get_margin(St.Side.RIGHT)) : 0;
             // The time as wide at every scale (see `textWidth`), so the island is too.
             time = this._privacy.recording ? textWidth(this._elapsed) * displayScale()
@@ -938,8 +957,56 @@ export const CompactView = GObject.registerClass({GTypeName: 'MaterialIsleSrcCom
         return {shape, palette: paletteFor(this._settings.get_string('bot-color'), this._settings.get_string('bot-glow'), shape)};
     }
 
+    /** Material Isle fork: samples CPU/RAM for the idle stats label every 2s while enabled. */
+    _startStats() {
+        if (this._statsTimer)
+            return;
+        this._statsIo = new Gio.Cancellable();
+        this._sampleStats();
+        this._statsTimer = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 2, () => {
+            this._sampleStats();
+            return GLib.SOURCE_CONTINUE;
+        });
+    }
+
+    _stopStats() {
+        if (this._statsTimer) {
+            GLib.source_remove(this._statsTimer);
+            this._statsTimer = 0;
+        }
+        this._statsIo?.cancel();
+        this._statsIo = null;
+        this._statsPrevCpu = null;
+    }
+
+    async _sampleStats() {
+        const io = this._statsIo;
+        if (!io || !this.mapped)
+            return;
+        const [statText, memText] = await Promise.all([
+            Monitor.readTextAsync('/proc/stat', io),
+            Monitor.readTextAsync('/proc/meminfo', io),
+        ]);
+        if (io !== this._statsIo)
+            return;
+        const cpuSample = Monitor.parseCpuStat(statText);
+        const cpu = Monitor.cpuUsage(this._statsPrevCpu, cpuSample);
+        this._statsPrevCpu = cpuSample;
+        const mem = Monitor.parseMeminfo(memText);
+        const parts = [];
+        if (cpu !== null)
+            parts.push(`CPU ${Math.round(cpu)}%`);
+        if (mem)
+            parts.push(`RAM ${Math.round(mem.share * 100)}%`);
+        this._stats.text = parts.length ? `· ${parts.join(' · ')}` : '';
+        if (this.mapped)
+            this._refit();
+    }
+
     /** Stops timers and signals, and destroys the signs not in a slot right now. */
     _onDestroy() {
+        this._stopStats();
+        this._settings.disconnect(this._statsChanged);
         this._stopClock();
         for (const name of Object.keys(this._timeouts))
             this._cancel(name);

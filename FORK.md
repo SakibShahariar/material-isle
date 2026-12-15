@@ -13,7 +13,7 @@ Extension identity only — the `isled` daemon is untouched:
 - UUID: `material-isle@sakib.dev` (was `isle@zickrian.github.io`)
 - Settings schema: `org.gnome.shell.extensions.material-isle`
   (fresh settings; the original Isle's dconf values are not migrated)
-- `version-name`: `1.8.5+material.12` for the 1.8.5 base
+- `version-name`: `1.8.5+material.13` for the 1.8.5 base
 - Animation-style presets (spring/macos/fluid/bouncy/snappy/smooth,
   `src/motionStyles.js`) with a shine sweep on expand for some styles;
   upstream micro-motions already covered icon bounce/ring/shake
@@ -25,6 +25,9 @@ Extension identity only — the `isled` daemon is untouched:
   (Material-Grad) instead of Isle's bundled set — only `camera`
   keeps a bundled icon (no symbolic plain-camera in Material-Grad);
   Isle-only (`isle-*`) icons and provider marks stay bundled
+- Idle stats layout: optional CPU/RAM beside the closed island's
+  clock (`idle-stats`, sampled every 2s from /proc via the System
+  page's parsers, in place of the date)
 - Notification badges at 32px (upstream 20px colour / 12px glyph on a
   20px tile; tile resized in `livePalette.js` overrides), notification
   row text/padding and peek badge/text scaled up to match
