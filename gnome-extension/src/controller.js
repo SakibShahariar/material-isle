@@ -34,6 +34,8 @@ import * as Format from './format.js';
 import {refreshClocks} from './wallClock.js';
 import {NotificationCenter, holdBanners, notificationIcon} from './notifications.js';
 import {extractOtp, isGsconnect} from './otp.js';
+import {FAILURE_SHOW_MS, SUCCESS_SHOW_MS, formatElapsed} from './taskRules.js';
+import {TaskWatch} from './taskWatch.js';
 import {PrivacyMonitor} from './privacy.js';
 import {PeekView} from './peek.js';
 import {pageOrder} from './pageOrder.js';
@@ -290,6 +292,12 @@ export class Controller {
                 this._syncTheme();
         });
         this._liveTheme.start();
+        // Material Isle fork: terminal task alerts (tools/shell-hook.sh over D-Bus).
+        this._tasks = new Map();
+        this._taskWatch = new TaskWatch(this._settings, {
+            onRunning: task => this._taskRunning(task),
+            onFinish: task => this._taskFinished(task),
+        });
 
         // Built a part at a time, frames drawn in between: all at once, it held the screen still for a tenth
         // of a second at every login and unlock. Nothing outside calls in before the last part.
@@ -2694,6 +2702,73 @@ export class Controller {
         this._showAlert(alert);
     }
 
+    /** Material Isle fork: a running terminal task, its elapsed ticking once a second while it lasts. */
+    _taskRunning({id, command, progress}) {
+        if (!this._settings.get_boolean('task-alerts'))
+            return;
+        let task = this._tasks.get(id);
+        if (!task) {
+            task = {command, startedUs: GLib.get_monotonic_time(), progress,
+                timer: GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 1, () => {
+                    this._showTask(id);
+                    return GLib.SOURCE_CONTINUE;
+                })};
+            this._tasks.set(id, task);
+        }
+        task.progress = progress;
+        this._showTask(id);
+    }
+
+    _showTask(id) {
+        const task = this._tasks.get(id);
+        if (!task)
+            return;
+        const elapsed = formatElapsed((GLib.get_monotonic_time() - task.startedUs) / GLib.USEC_PER_SEC);
+        const pct = task.progress !== null && task.progress !== undefined ? ` · ${Math.round(task.progress * 100)}%` : '';
+        this._post({
+            key: `task:${id}`,
+            icon: 'utilities-terminal-symbolic',
+            title: task.command,
+            subtitle: `Running · ${elapsed}${pct}`,
+            motion: 'pulse',
+            duration: 60 * 60 * 1000,
+            onDismissed: () => this._forgetTask(id),
+        });
+    }
+
+    _forgetTask(id) {
+        const task = this._tasks.get(id);
+        if (!task)
+            return;
+        GLib.source_remove(task.timer);
+        this._tasks.delete(id);
+    }
+
+    /** Material Isle fork: a finished task flashes success (bounce) or failure (shake) with its duration. */
+    _taskFinished({id, command, success, exitCode, durationSec}) {
+        this._forgetTask(id);
+        if (!this._settings.get_boolean('task-alerts'))
+            return;
+        this._post({
+            key: `task:${id}`,
+            icon: 'utilities-terminal-symbolic',
+            title: command,
+            subtitle: success
+                ? `Finished in ${formatElapsed(durationSec)}`
+                : `Failed (exit ${exitCode}) · ${formatElapsed(durationSec)}`,
+            tone: success ? 'good' : 'bad',
+            motion: success ? 'bounce' : 'shake',
+            duration: success ? SUCCESS_SHOW_MS : FAILURE_SHOW_MS,
+        });
+    }
+
+    _stopTasks() {
+        for (const id of [...this._tasks.keys()])
+            this._forgetTask(id);
+        this._taskWatch?.destroy();
+        this._taskWatch = null;
+    }
+
     /** Material Isle fork: a GSConnect phone notification carrying a one-time code shows the code with a
      * Copy button, instead of the plain notification banner (the notification itself stays in the list).
      * The same code again within a minute is not shown twice. Returns whether it was handled. */
@@ -3865,6 +3940,7 @@ export class Controller {
 
         this._liveTheme?.destroy();
         this._forgetOtp();
+        this._stopTasks();
         this._settingsChanged.forEach(id => this._settings.disconnect(id));
         Main.layoutManager.disconnect(this._monitorsChanged);
         this._panelBoxesChanged.forEach(([box, id]) => box.disconnect(id));
@@ -3947,6 +4023,7 @@ export class Controller {
             monitor.remove_watch(watch);
         this._liveTheme?.destroy();
         this._forgetOtp();
+        this._stopTasks();
         this._settingsChanged?.forEach(id => this._settings.disconnect(id));
         if (this._monitorsChanged)
             Main.layoutManager.disconnect(this._monitorsChanged);

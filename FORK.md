@@ -13,7 +13,11 @@ Extension identity only — the `isled` daemon is untouched:
 - UUID: `material-isle@sakib.dev` (was `isle@zickrian.github.io`)
 - Settings schema: `org.gnome.shell.extensions.material-isle`
   (fresh settings; the original Isle's dconf values are not migrated)
-- `version-name`: `1.8.5+material.14` for the 1.8.5 base
+- `version-name`: `1.8.5+material.15` for the 1.8.5 base
+- Terminal task alerts (`src/taskWatch.js` JS D-Bus provider +
+  `tools/shell-hook.sh`): long commands show a running timer, then
+  flash success/failure. Source the hook in your shell rc to use it;
+  only command line, exit code and duration are sent
 - OTP tap-to-copy for GSConnect phone notifications (`src/otp.js`,
   clipboard auto-clears after 30s if unchanged, codes never logged)
 - Animation-style presets (spring/macos/fluid/bouncy/snappy/smooth,

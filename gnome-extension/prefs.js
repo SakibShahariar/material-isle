@@ -592,6 +592,9 @@ export default class IslePreferences extends ExtensionPreferences {
         delay.connect('destroy', () => settings.disconnect(openOnChanged));
         byHover();
         behaviour.add(delay);
+        behaviour.add(switchRow(settings, 'task-alerts', 'Terminal task alerts',
+            'Commands running past the threshold (see tools/shell-hook.sh) show a running timer, then flash success or failure'));
+        behaviour.add(spinRow(settings, 'task-threshold-sec', 'Task threshold', 'In seconds', 1, 120));
         behaviour.add(switchRow(settings, 'hover-tabs', 'Switch tabs on hover',
             'Rest the pointer on a tab to turn to its page'));
         behaviour.add(choiceRow(settings, 'auto-hide', 'Auto-hide', 'Hide the closed island; alerts still show, and pointing at its place brings it back', [

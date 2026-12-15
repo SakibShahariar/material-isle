@@ -365,6 +365,17 @@
       <summary>One-time codes from your phone, tap to copy</summary>
       <description>A notification mirrored from your phone (GSConnect) that carries a one-time code shows the code in the island with a Copy button; the clipboard is cleared after 30 seconds if it still holds the code. Codes are never logged.</description>
     </key>
+    <key name="task-alerts" type="b">
+      <default>true</default>
+      <summary>Terminal task alerts</summary>
+      <description>Long-running terminal commands reported by the shell hook (tools/shell-hook.sh) show in the island with a running timer, then flash success or failure. Only the command line, exit code and duration are sent; output is never read.</description>
+    </key>
+    <key name="task-threshold-sec" type="i">
+      <range min="1" max="120"/>
+      <default>10</default>
+      <summary>Task alert threshold, in seconds</summary>
+      <description>Commands shorter than this are never reported.</description>
+    </key>
     <key name="super-v" type="s">
       <choices>
         <choice value="isle"/>

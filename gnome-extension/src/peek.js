@@ -309,7 +309,7 @@ export const PeekView = GObject.registerClass({GTypeName: 'MaterialIsleSrcPeekPe
         this._volumeKey = alert.volume ? alert.key : null;
         // Its icon's motion plays once, for a new alert (not one updating in place), once the island made room.
         const moving = hasRing ? this._ringIcon : alert.art === undefined && !alert.volume && !alert.bot ? this._icon : null;
-        const motionKey = `${alert.key}:${alert.title}`;
+        const motionKey = `${alert.key}:${alert.title}:${alert.motion ?? ''}`;
         if (moving && motionKey !== this._motionKey)
             playMotion(moving, alert.motion, {delay: RING_DELAY});
         this._motionKey = motionKey;
