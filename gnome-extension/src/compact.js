@@ -212,10 +212,16 @@ export const CompactView = GObject.registerClass({GTypeName: 'MaterialIsleSrcCom
         this._clock.add_child(this._clockDate);
         this._clock.add_child(this._clockTime);
         this._clock.add_child(this._meridiem);
+        // Material Isle fork: current weather beside the clock in the closed island
+        // (icon + temperature, fed by the controller's WeatherProvider; see `weather`).
+        this._weatherIcon = new St.Icon({style_class: 'isle-compact-weather', icon_size: iconSize(16), y_align: Clutter.ActorAlign.END, visible: false});
+        this._weatherText = new St.Label({style_class: 'isle-compact-weather', y_align: Clutter.ActorAlign.END, visible: false});
+        this._clock.add_child(this._weatherIcon);
+        this._clock.add_child(this._weatherText);
         // How long the screen has been recording, in place of the clock. A call keeps the clock.
         this._elapsed = new St.Label({style_class: 'isle-compact-clock', x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.CENTER, visible: false});
         // Never "1:0…": the one fading out may be wider than the room left for the one fading in.
-        for (const time of [this._clockDate, this._clockTime, this._meridiem, this._elapsed])
+        for (const time of [this._clockDate, this._clockTime, this._meridiem, this._weatherText, this._elapsed])
             time.clutter_text.ellipsize = Pango.EllipsizeMode.NONE;
         // The playing song's title and artist, in place of the clock (Settings): one label, so it is cut as one.
         this._song = new St.Label({style_class: 'isle-compact-song', x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.CENTER, visible: false});
@@ -480,17 +486,21 @@ export const CompactView = GObject.registerClass({GTypeName: 'MaterialIsleSrcCom
         const activity = (this._lead.visible && this._lead.child !== this._dot) || this._right.visible;
         const date = this._settings.get_boolean('clock-date') && !activity && !this._privacy.recording;
         this._clockDate.visible = date;
+        const weather = Boolean(this._weatherData) && !activity && !this._privacy.recording;
+        this._weatherIcon.visible = weather;
+        this._weatherText.visible = weather;
         // The time (and the day), each label measured itself, not the row round them, which may still give its size
         // from before; the moon's room on both sides of it.
         let time = 0, moonRoom = 0;
         if (stage) {
-            const labels = [this._clockDate, this._clockTime, this._meridiem].filter(label => label.visible);
+            const labels = [this._clockDate, this._clockTime, this._meridiem, this._weatherText].filter(label => label.visible);
             const dayGap = date ? Math.ceil(this._clockDate.get_theme_node().get_margin(St.Side.RIGHT)) : 0;
             // The time as wide at every scale (see `textWidth`), so the island is too.
             time = this._privacy.recording ? textWidth(this._elapsed) * displayScale()
                 : this._showsSong ? this._fitSong()
                 : labels.reduce((sum, label) => sum + textWidth(label), 0) * displayScale() +
-                  this._clock.get_theme_node().get_length('spacing') * (labels.length - 1) + dayGap;
+                  this._clock.get_theme_node().get_length('spacing') * (labels.length - 1) + dayGap +
+                  (weather ? px(16) + this._clock.get_theme_node().get_length('spacing') : 0);
             moonRoom = moon && !side ? 2 * (moon + this._centerRow.get_theme_node().get_length('spacing')) : 0;
         }
         // The clock alone with its sides: the island no wider than that needs, nor than the clock alone.
@@ -554,6 +564,16 @@ export const CompactView = GObject.registerClass({GTypeName: 'MaterialIsleSrcCom
     }
 
     /** Shows a moon before the time while Do Not Disturb is on. */
+    /** Material Isle fork: current weather for beside the clock (see `_fit` for when it shows). */
+    set weather(data) {
+        this._weatherData = data;
+        if (data) {
+            this._weatherIcon.gicon = icon(data.icon);
+            this._weatherText.text = `${data.temp}${data.unit}`;
+        }
+        this._refit();
+    }
+
     set doNotDisturb(on) {
         if (on === this._moon.visible)
             return;

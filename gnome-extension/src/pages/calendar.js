@@ -20,7 +20,6 @@ import * as Format from '../format.js';
 import {MonthGrid, addDays, busyDays, dayKey, startOfDay} from '../monthGrid.js';
 import {icon, iconButton, label, setEnabled} from '../widgets.js';
 import * as WorldClocks from '../worldClocks.js';
-import {WeatherProvider} from '../weather.js';
 import {Page} from './page.js';
 
 /** The month grid's height, shared by its rows: what the page has under the title and weekdays (39 of its
@@ -167,9 +166,7 @@ export const CalendarPage = GObject.registerClass({GTypeName: 'MaterialIsleSrcPa
         this._neededWidth = null;
         this.add_child(this._monthColumn = this._buildMonth());
         this.add_child(this._agenda = this._buildAgenda());
-        // Material Isle fork: current weather under the day header, when enabled in Settings.
-        this._weather = new WeatherProvider(settings, data => this._setWeather(data));
-        this.connect('destroy', () => this._weather?.destroy());
+        // Material Isle fork: the weather row is filled by the controller's WeatherProvider (see _setWeather).
         this._targetChanged = settings.connect('changed::event-calendar', () => this._syncTarget());
         this.connect('destroy', () => settings.disconnect(this._targetChanged));
         this._loadCalendars();

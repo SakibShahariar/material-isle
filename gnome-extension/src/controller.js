@@ -36,6 +36,7 @@ import {NotificationCenter, holdBanners, notificationIcon} from './notifications
 import {extractOtp, isGsconnect} from './otp.js';
 import {FAILURE_SHOW_MS, SUCCESS_SHOW_MS, formatElapsed} from './taskRules.js';
 import {TaskWatch} from './taskWatch.js';
+import {WeatherProvider} from './weather.js';
 import {PrivacyMonitor} from './privacy.js';
 import {PeekView} from './peek.js';
 import {pageOrder} from './pageOrder.js';
@@ -298,6 +299,14 @@ export class Controller {
             onRunning: task => this._taskRunning(task),
             onFinish: task => this._taskFinished(task),
         });
+        // Material Isle fork: one weather fetch shared by the closed island and the Calendar page.
+        this._weatherData = null;
+        this._weather = new WeatherProvider(this._settings, data => {
+            this._weatherData = data;
+            if (this._compact)
+                this._setCompact('weather', data);
+            this._expanded?.pageNamed('calendar')?._setWeather(data);
+        });
 
         // Built a part at a time, frames drawn in between: all at once, it held the screen still for a tenth
         // of a second at every login and unlock. Nothing outside calls in before the last part.
@@ -356,6 +365,8 @@ export class Controller {
         this._island = new Island(this._settings);
         this._syncTheme();
         this._compact = new CompactView(this._daemon, this._settings, this._privacy, this._call);
+        if (this._weatherData)
+            this._compact.weather = this._weatherData;
         // Two, taking turns: a new alert fades in over the one it replaces, rather than swapping in a frame.
         this._peeks = [new PeekView(), new PeekView()];
         this._peek = this._peeks[0];
@@ -372,6 +383,7 @@ export class Controller {
         for (const signal of ['height-changed', 'style-changed', 'moved'])
             this._topBar.connect(signal, () => this._updateGeometry());
         this._shelf = this._expanded.pageNamed('shelf');
+        this._expanded?.pageNamed('calendar')?._setWeather(this._weatherData);
         this._shelfHelper = new ShelfHelper(this._island, this._shelf);
         for (const view of [this._compact, ...this._peeks, this._expanded, this._voice])
             this._island.addView(view);
@@ -3941,6 +3953,7 @@ export class Controller {
         this._liveTheme?.destroy();
         this._forgetOtp();
         this._stopTasks();
+        this._weather?.destroy();
         this._settingsChanged.forEach(id => this._settings.disconnect(id));
         Main.layoutManager.disconnect(this._monitorsChanged);
         this._panelBoxesChanged.forEach(([box, id]) => box.disconnect(id));
@@ -4024,6 +4037,7 @@ export class Controller {
         this._liveTheme?.destroy();
         this._forgetOtp();
         this._stopTasks();
+        this._weather?.destroy();
         this._settingsChanged?.forEach(id => this._settings.disconnect(id));
         if (this._monitorsChanged)
             Main.layoutManager.disconnect(this._monitorsChanged);

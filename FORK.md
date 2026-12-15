@@ -13,9 +13,10 @@ Extension identity only — the `isled` daemon is untouched:
 - UUID: `material-isle@sakib.dev` (was `isle@zickrian.github.io`)
 - Settings schema: `org.gnome.shell.extensions.material-isle`
   (fresh settings; the original Isle's dconf values are not migrated)
-- `version-name`: `1.8.5+material.21` for the 1.8.5 base
-- Weather row in the Calendar page (`src/weather.js`, Open-Meteo,
-  opt-in via `enable-weather` + `weather-location`)
+- `version-name`: `1.8.5+material.22` for the 1.8.5 base
+- Weather in the closed island's clock row and the Calendar page
+  (`src/weather.js`, Open-Meteo, opt-in via `enable-weather` +
+  `weather-location`; one controller-owned fetch feeds both)
 - Terminal task alerts (`src/taskWatch.js` JS D-Bus provider +
   `tools/shell-hook.sh`): long commands show a running timer, then
   flash success/failure. Source the hook in your shell rc to use it;
