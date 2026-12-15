@@ -58,11 +58,6 @@
       <summary>The day beside the closed island's clock</summary>
       <description>"Fri 6" before the time while the island shows the clock alone.</description>
     </key>
-    <key name="idle-stats" type="b">
-      <default>false</default>
-      <summary>CPU and memory beside the closed island's clock</summary>
-      <description>While the island shows the clock alone, CPU and RAM percentages after the time, in place of the date. Sampled every two seconds while on.</description>
-    </key>
     <key name="island-clock" type="b">
       <default>true</default>
       <summary>The clock in the closed island</summary>

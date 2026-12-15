@@ -591,9 +591,6 @@ export default class IslePreferences extends ExtensionPreferences {
         const date = switchRow(settings, 'clock-date', 'Show the date', 'The day beside the time on the closed island, as “Fri 6”');
         settings.bind('island-clock', date, 'sensitive', Gio.SettingsBindFlags.GET);
         clock.add(date);
-        const stats = switchRow(settings, 'idle-stats', 'CPU and memory', 'CPU and RAM beside the time on the closed island, in place of the date');
-        settings.bind('island-clock', stats, 'sensitive', Gio.SettingsBindFlags.GET);
-        clock.add(stats);
         clock.add(switchRow(settings, 'compact-song-title', 'Song title in the island',
             'The title and artist take the clock’s place while music plays'));
         clock.add(choiceRow(settings, 'top-bar-clock', 'Clock in the top bar',
