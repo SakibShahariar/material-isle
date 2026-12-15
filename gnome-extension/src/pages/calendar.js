@@ -20,6 +20,7 @@ import * as Format from '../format.js';
 import {MonthGrid, addDays, busyDays, dayKey, startOfDay} from '../monthGrid.js';
 import {icon, iconButton, label, setEnabled} from '../widgets.js';
 import * as WorldClocks from '../worldClocks.js';
+import {WeatherProvider} from '../weather.js';
 import {Page} from './page.js';
 
 /** The month grid's height, shared by its rows: what the page has under the title and weekdays (39 of its
@@ -166,6 +167,9 @@ export const CalendarPage = GObject.registerClass({GTypeName: 'MaterialIsleSrcPa
         this._neededWidth = null;
         this.add_child(this._monthColumn = this._buildMonth());
         this.add_child(this._agenda = this._buildAgenda());
+        // Material Isle fork: current weather under the day header, when enabled in Settings.
+        this._weather = new WeatherProvider(settings, data => this._setWeather(data));
+        this.connect('destroy', () => this._weather?.destroy());
         this._targetChanged = settings.connect('changed::event-calendar', () => this._syncTarget());
         this.connect('destroy', () => settings.disconnect(this._targetChanged));
         this._loadCalendars();
@@ -324,6 +328,17 @@ export const CalendarPage = GObject.registerClass({GTypeName: 'MaterialIsleSrcPa
     }
 
     /** Day header, the add field, the event list with its empty state, and the world clocks. */
+    /** Material Isle fork: fills the weather row under the day header, or hides it without data. */
+    _setWeather(data) {
+        this._weatherRow.visible = Boolean(data);
+        if (!data)
+            return;
+        this._weatherIcon.gicon = icon(data.icon);
+        this._weatherTemp.text = `${data.temp}${data.unit}`;
+        this._weatherInfo.text = `${data.place} · ${data.label} · H ${data.high}° L ${data.low}°`;
+        this._weatherRow.accessible_name = `${data.place}: ${data.temp}${data.unit}, ${data.label}, high ${data.high}, low ${data.low}`;
+    }
+
     _buildAgenda() {
         const column = new St.BoxLayout({...VERTICAL, style_class: 'isle-cal-agenda', x_expand: true, y_expand: true});
 
@@ -351,6 +366,17 @@ export const CalendarPage = GObject.registerClass({GTypeName: 'MaterialIsleSrcPa
         });
         header.add_child(accounts);
         column.add_child(header);
+
+        // Material Isle fork: the weather row (filled by WeatherProvider, hidden without data).
+        this._weatherRow = new St.BoxLayout({style_class: 'isle-cal-weather', spacing: 6, visible: false});
+        this._weatherIcon = new St.Icon({icon_size: iconSize(16), y_align: Clutter.ActorAlign.CENTER});
+        this._weatherTemp = label('', 'isle-cal-weather-temp', {y_align: Clutter.ActorAlign.CENTER});
+        this._weatherInfo = label('', 'isle-cal-weather-info', {y_align: Clutter.ActorAlign.CENTER, x_expand: true});
+        this._weatherInfo.clutter_text.ellipsize = Pango.EllipsizeMode.END;
+        this._weatherRow.add_child(this._weatherIcon);
+        this._weatherRow.add_child(this._weatherTemp);
+        this._weatherRow.add_child(this._weatherInfo);
+        column.add_child(this._weatherRow);
 
         this._entry = new St.Entry({style_class: 'isle-entry isle-cal-add', can_focus: true, x_expand: true});
         this._entry.set_primary_icon(new St.Icon({gicon: icon('isle-plus-symbolic'), icon_size: iconSize(13), style_class: 'isle-task-add-icon'}));

@@ -404,6 +404,30 @@ export default class IslePreferences extends ExtensionPreferences {
         const eventMinutes = spinRow(settings, 'event-alert-minutes', 'Minutes before an event', '0 for an alert at the start only', 0, 60);
         settings.bind('event-alerts', eventMinutes, 'sensitive', Gio.SettingsBindFlags.GET);
         calendar.add(eventMinutes);
+        const weatherOn = switchRow(settings, 'enable-weather', 'Weather',
+            'Current weather under the day header, from Open-Meteo; needs a place below');
+        calendar.add(weatherOn);
+        const place = new Adw.EntryRow({
+            title: 'Weather place',
+            text: settings.get_string('weather-location'),
+        });
+        place.connect('notify::text', () => {
+            if (settings.get_string('weather-location') !== place.text)
+                settings.set_string('weather-location', place.text);
+        });
+        const placeChanged = settings.connect('changed::weather-location', () => {
+            if (place.text !== settings.get_string('weather-location'))
+                place.text = settings.get_string('weather-location');
+        });
+        place.connect('destroy', () => settings.disconnect(placeChanged));
+        settings.bind('enable-weather', place, 'sensitive', Gio.SettingsBindFlags.GET);
+        calendar.add(place);
+        const units = choiceRow(settings, 'weather-units', 'Weather units', 'Celsius or Fahrenheit', [
+            ['celsius', 'Celsius'],
+            ['fahrenheit', 'Fahrenheit'],
+        ]);
+        settings.bind('enable-weather', units, 'sensitive', Gio.SettingsBindFlags.GET);
+        calendar.add(units);
         calendar.add(switchRow(settings, 'chimes', 'Sounds', 'Chime when a focus session or break ends, and for reminders'));
         page.add(calendar);
 

@@ -864,6 +864,11 @@
 }
 .isle-cal-day.today .isle-cal-dot { background-color: #ffffff; }
 
+/* Material Isle fork: current weather under the calendar day header. */
+.isle-cal-weather { padding: 2px 0 4px; }
+.isle-cal-weather-temp { font-size: 14px; font-weight: 600; }
+.isle-cal-weather-info { font-size: 12px; color: rgba(255, 255, 255, 0.55); }
+
 /* The day's events. */
 .isle-cal-agenda { spacing: 5px; }
 .isle-cal-day-header { spacing: 8px; }
@@ -1508,6 +1513,8 @@
 .isle-page.isle-large .isle-cal-day { font-size: 12.5px; }
 .isle-page.isle-large .isle-cal-tall .isle-cal-day { font-size: 14.5px; }
 .isle-page.isle-large .isle-cal-tall.isle-cal-six-weeks .isle-cal-day { font-size: 13.5px; }
+.isle-page.isle-large .isle-cal-weather-temp { font-size: 15.5px; }
+.isle-page.isle-large .isle-cal-weather-info { font-size: 13.5px; }
 .isle-page.isle-large .isle-cal-day-name { font-size: 15.5px; }
 .isle-page.isle-large .isle-cal-today { font-size: 12.5px; }
 .isle-page.isle-large .isle-cal-add { font-size: 14.5px; }

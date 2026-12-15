@@ -365,6 +365,25 @@
       <summary>One-time codes from your phone, tap to copy</summary>
       <description>A notification mirrored from your phone (GSConnect) that carries a one-time code shows the code in the island with a Copy button; the clipboard is cleared after 30 seconds if it still holds the code. Codes are never logged.</description>
     </key>
+    <key name="enable-weather" type="b">
+      <default>false</default>
+      <summary>Weather in the Calendar page</summary>
+      <description>Current weather for the place below, from Open-Meteo under the day header. Off by default: nothing touches the network until this and a place are set.</description>
+    </key>
+    <key name="weather-location" type="s">
+      <default>''</default>
+      <summary>Weather place</summary>
+      <description>The city or town the weather is for.</description>
+    </key>
+    <key name="weather-units" type="s">
+      <choices>
+        <choice value="celsius"/>
+        <choice value="fahrenheit"/>
+      </choices>
+      <default>'celsius'</default>
+      <summary>Weather units</summary>
+      <description>Celsius or Fahrenheit.</description>
+    </key>
     <key name="task-alerts" type="b">
       <default>true</default>
       <summary>Terminal task alerts</summary>
