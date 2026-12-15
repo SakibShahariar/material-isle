@@ -214,7 +214,7 @@ export const CompactView = GObject.registerClass({GTypeName: 'MaterialIsleSrcCom
         this._clock.add_child(this._meridiem);
         // Material Isle fork: current weather beside the clock in the closed island
         // (icon + temperature, fed by the controller's WeatherProvider; see `weather`).
-        this._weatherIcon = new St.Icon({style_class: 'isle-compact-weather', icon_size: iconSize(16), y_align: Clutter.ActorAlign.END, visible: false});
+        this._weatherIcon = new St.Icon({style_class: 'isle-compact-weather', icon_size: iconSize(16), y_align: Clutter.ActorAlign.CENTER, visible: false});
         this._weatherText = new St.Label({style_class: 'isle-compact-weather', y_align: Clutter.ActorAlign.END, visible: false});
         this._clock.add_child(this._weatherIcon);
         this._clock.add_child(this._weatherText);

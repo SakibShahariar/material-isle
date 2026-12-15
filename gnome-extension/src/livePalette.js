@@ -152,8 +152,14 @@ export function overridesCss(p) {
 #isleIsland.isle-accent-system .isle-cal-accounts { color: #${p.primaryHover}; }
 
 #isleIsland .isle-compact-clock, #isleIsland .isle-compact-date, #isleIsland .isle-compact-meridiem,
-#isleIsland .isle-header-time, #isleIsland .isle-header-meridiem { color: #${p.primary}; }
-#isleIsland .isle-compact-clock, #isleIsland .isle-compact-date, #isleIsland .isle-compact-meridiem { font-size: 10pt; font-weight: 700; }
+#isleIsland .isle-header-time, #isleIsland .isle-header-meridiem,
+#isleIsland.isle-translucent .isle-compact-clock, #isleIsland.isle-translucent .isle-compact-date,
+#isleIsland.isle-translucent .isle-compact-meridiem, #isleIsland.isle-translucent .isle-header-time,
+#isleIsland.isle-translucent .isle-header-meridiem { color: #${p.primary}; }
+#isleIsland .isle-compact-clock, #isleIsland .isle-compact-date, #isleIsland .isle-compact-meridiem,
+#isleIsland.isle-translucent .isle-compact-clock, #isleIsland.isle-translucent .isle-compact-date,
+#isleIsland.isle-translucent .isle-compact-meridiem { font-size: 10pt; font-weight: 700; }
+#isleIsland .isle-compact-weather { color: #${p.primary}; }
 .isle-notification-glyph { width: 32px; height: 32px; border-radius: 8px; }
 .isle-notification { padding: 10px 12px; spacing: 12px; }
 .isle-notification-title { font-size: 15px; }
