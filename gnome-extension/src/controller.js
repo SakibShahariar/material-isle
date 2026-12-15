@@ -127,7 +127,7 @@ const COMPACT_SHOULDER = 10;
 const IN_BAR_RADIUS = 10;
 const IN_BAR_SHOULDER = 7;
 // A pill's alert floats: a capsule, its corners the badge's radius plus the room round it (see PADDING in peek.js).
-const PEEK_RADIUS = 28;
+const PEEK_RADIUS = 33;
 // Hung from the top (the notch), its corners are these however tall it is (one that asks, an answer on three lines):
 // it reads as the notch grown, crisp as the closed and the open island, never an oval (Isle for Windows' ALERT_RADIUS).
 const PEEK_NOTCH_RADIUS = 18;

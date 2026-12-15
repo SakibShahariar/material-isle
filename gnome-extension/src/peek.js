@@ -25,16 +25,17 @@ const SONG_WIDTH = 300;
 const ART_FADE_MS = 160;
 /** Room round the badge, as much on every side (see .isle-peek-row); a pill's alert's corners (PEEK_RADIUS in
  * controller.js) are the badge's radius plus this, so they follow it. */
-const PADDING = 9;
+const PADDING = 12;
 /** Room at its right end, where words, a figure or a button end: further in than the round badge, clear of the
  * corner's curve (see .isle-peek-row). */
-const END_PADDING = 14;
+const END_PADDING = 18;
 /** Room round one lit along its edges (an agent's ask): its buttons clear of the light (see .isle-peek-row-glow). */
 const GLOW_PADDING = 16;
-/** Height of the part that hangs below the top bar: the badge and its room above and below. */
-const HEIGHT = 32 + 2 * PADDING;
-/** A two-line title's width: the widest alert less its padding, badge (32) and spacing (10). */
-const TITLE_WRAP_WIDTH = MAX_WIDTH - PADDING - END_PADDING - 42;
+/** Height of the part that hangs below the top bar: the badge and its room above and below.
+ * Material Isle fork: 42px badge (livePalette overrides) plus PADDING a side. */
+const HEIGHT = 42 + 2 * PADDING;
+/** A two-line title's width: the widest alert less its padding, badge (42) and spacing (12). */
+const TITLE_WRAP_WIDTH = MAX_WIDTH - PADDING - END_PADDING - 54;
 /** The widest an alert that asks (Allow, Deny…) gets; narrower, it fits what it says. The assistant is this big beside it. */
 const DECISION_WIDTH = 440;
 /** As wide as its buttons need, up to this (the open island is 600); past it, they go on to a line below. */
