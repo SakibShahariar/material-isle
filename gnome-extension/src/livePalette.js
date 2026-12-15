@@ -200,6 +200,22 @@ export function overridesCss(p) {
 .isle-slider-knob { background-color: #${p.primary}; }
 .isle-entry:focus { box-shadow: inset 0 0 0 2px rgba(${r}, ${g}, ${b}, 0.7) !important; }
 .isle-notification-row { border: 1px solid rgba(${orr}, ${og}, ${ob}, 0.4); }
+.isle-level-fill, .isle-system-fill { background-color: #${p.primary}; }
+#isleIsland .isle-tab:checked, #isleIsland.isle-translucent .isle-tab:checked,
+#isleIsland.isle-glass-mid .isle-tab:checked, #isleIsland.isle-glass-dark .isle-tab:checked {
+  background-color: #${p.secondaryContainer}; color: #${p.onSecondaryContainer};
+}
+#isleIsland .isle-segment:checked, #isleIsland.isle-translucent .isle-segment:checked,
+#isleIsland.isle-glass-mid .isle-segment:checked, #isleIsland.isle-glass-dark .isle-segment:checked {
+  background-gradient-start: #${p.secondaryContainer};
+  background-gradient-end: #${p.secondaryContainer};
+  color: #${p.onSecondaryContainer};
+}
+#isleIsland .isle-start-pill, #isleIsland.isle-translucent .isle-start-pill,
+#isleIsland.isle-glass-mid .isle-start-pill { background-color: #${p.primary}; color: #${p.onPrimary}; }
+#isleIsland .isle-start-pill:hover, #isleIsland.isle-translucent .isle-start-pill:hover,
+#isleIsland.isle-glass-mid .isle-start-pill:hover { background-color: #${p.primaryHover}; }
+#isleIsland .isle-empty-icon, #isleIsland.isle-translucent .isle-empty-icon { color: #${p.primary}; }
 `;
     return `
 /* ── Material Isle overrides ────────────────────────────────────────────────

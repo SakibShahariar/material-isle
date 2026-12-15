@@ -107,6 +107,10 @@ test('recolorStylesheet recolours, boosts specificity and appends overrides once
     // Material components: primary sliders/switch, secondary-container segments.
     assert.ok(out.includes('.isle-slider-fill.isle-slider-fill { background-color: #b4d087; }'));
     assert.ok(out.includes('#isleIsland#isleIsland .isle-segment.isle-segment:checked'));
+    assert.ok(out.includes('.isle-tab.isle-tab:checked'));
+    assert.ok(out.includes('background-color: #3f476a; color: #dee2ff;'));
+    assert.ok(out.includes('.isle-start-pill.isle-start-pill'));
+    assert.ok(out.includes('.isle-level-fill.isle-level-fill, .isle-system-fill.isle-system-fill { background-color: #b4d087; }'));
 });
 
 test('no St.BoxLayout constructor uses the removed spacing property (GNOME 51)', () => {

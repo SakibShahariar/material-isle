@@ -68,9 +68,10 @@ const SONG_IN_MS = 320;
 const PAUSED_OPACITY = 110;
 /** How often the timer's ring is redrawn; it moves too slowly to need more. */
 const RING_REFRESH_S = 5;
-/** The focus timer's colour: white while focusing, green on a break. */
+/** The focus timer's colour: primary while focusing, green on a break.
+ * Material Isle fork: INDIGO is the live primary (see palette.js setPalette). */
 export function timerColor(phase) {
-    return phase === 'focus' || phase === 'idle' ? Palette.WHITE : Palette.GREEN;
+    return phase === 'focus' || phase === 'idle' ? Palette.INDIGO : Palette.GREEN;
 }
 
 /** Text is measured laid out this many times as large: its type's hinting then rounds nothing that shows. */
