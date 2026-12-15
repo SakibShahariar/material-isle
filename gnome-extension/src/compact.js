@@ -215,7 +215,7 @@ export const CompactView = GObject.registerClass({GTypeName: 'MaterialIsleSrcCom
         this._clock.add_child(this._meridiem);
         // Material Isle fork: current weather beside the clock in the closed island
         // (icon + temperature, fed by the controller's WeatherProvider; see `weather`).
-        this._weatherIcon = new St.Icon({style_class: 'isle-compact-weather', icon_size: iconSize(16), y_align: Clutter.ActorAlign.CENTER, visible: false});
+        this._weatherIcon = new St.Icon({style_class: 'isle-compact-weather-icon', icon_size: iconSize(14), y_align: Clutter.ActorAlign.CENTER, visible: false});
         this._weatherText = new St.Label({style_class: 'isle-compact-weather', y_align: Clutter.ActorAlign.END, visible: false});
         this._clock.add_child(this._weatherIcon);
         this._clock.add_child(this._weatherText);
@@ -501,7 +501,7 @@ export const CompactView = GObject.registerClass({GTypeName: 'MaterialIsleSrcCom
                 : this._showsSong ? this._fitSong()
                 : labels.reduce((sum, label) => sum + textWidth(label), 0) * displayScale() +
                   this._clock.get_theme_node().get_length('spacing') * (labels.length - 1) + dayGap +
-                  (weather ? px(16) + this._clock.get_theme_node().get_length('spacing') : 0);
+                  (weather ? px(22) + this._clock.get_theme_node().get_length('spacing') : 0);
             moonRoom = moon && !side ? 2 * (moon + this._centerRow.get_theme_node().get_length('spacing')) : 0;
         }
         // The clock alone with its sides: the island no wider than that needs, nor than the clock alone.

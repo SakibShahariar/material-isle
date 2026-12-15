@@ -151,15 +151,15 @@ export function overridesCss(p) {
 #isleIsland.isle-accent-system .isle-reminder-field { selection-background-color: rgba(${r}, ${g}, ${b}, 0.4); }
 #isleIsland.isle-accent-system .isle-cal-accounts { color: #${p.primaryHover}; }
 
-#isleIsland .isle-compact-clock, #isleIsland .isle-compact-date, #isleIsland .isle-compact-meridiem,
-#isleIsland .isle-header-time, #isleIsland .isle-header-meridiem,
-#isleIsland.isle-translucent .isle-compact-clock, #isleIsland.isle-translucent .isle-compact-date,
-#isleIsland.isle-translucent .isle-compact-meridiem, #isleIsland.isle-translucent .isle-header-time,
-#isleIsland.isle-translucent .isle-header-meridiem { color: #${p.primary}; }
-#isleIsland .isle-compact-clock, #isleIsland .isle-compact-date, #isleIsland .isle-compact-meridiem,
-#isleIsland.isle-translucent .isle-compact-clock, #isleIsland.isle-translucent .isle-compact-date,
-#isleIsland.isle-translucent .isle-compact-meridiem { font-size: 10pt; font-weight: 700; }
-#isleIsland .isle-compact-weather { color: #${p.primary}; }
+#isleIsland .isle-compact-clock, #isleIsland .isle-header-time,
+#isleIsland.isle-translucent .isle-compact-clock, #isleIsland.isle-translucent .isle-header-time { color: #${p.primary}; }
+#isleIsland .isle-compact-date, #isleIsland.isle-translucent .isle-compact-date { color: rgba(${r}, ${g}, ${b}, 0.72); }
+#isleIsland .isle-compact-meridiem, #isleIsland .isle-header-meridiem,
+#isleIsland.isle-translucent .isle-compact-meridiem, #isleIsland.isle-translucent .isle-header-meridiem { color: rgba(${r}, ${g}, ${b}, 0.85); }
+#isleIsland .isle-compact-clock, #isleIsland.isle-translucent .isle-compact-clock { font-size: 10pt; font-weight: 700; }
+#isleIsland .isle-compact-date, #isleIsland.isle-translucent .isle-compact-date { font-size: 10pt; font-weight: 600; }
+#isleIsland .isle-compact-meridiem, #isleIsland.isle-translucent .isle-compact-meridiem { font-size: 8pt; font-weight: 600; }
+#isleIsland .isle-compact-weather, #isleIsland .isle-compact-weather-icon { color: rgba(${r}, ${g}, ${b}, 0.85); }
 .isle-notification-glyph { width: 32px; height: 32px; border-radius: 8px; }
 .isle-notification { padding: 10px 12px; spacing: 12px; }
 .isle-notification-title { font-size: 15px; }

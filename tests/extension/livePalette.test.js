@@ -98,7 +98,8 @@ test('recolorStylesheet recolours, boosts specificity and appends overrides once
     // Compact clock/date/meridiem match the panel capsules' 10pt bold.
     assert.ok(out.includes('#isleIsland#isleIsland .isle-compact-date.isle-compact-date'));
     assert.ok(out.includes('#isleIsland#isleIsland.isle-translucent.isle-translucent .isle-compact-date.isle-compact-date'));
-    assert.ok(out.includes('#isleIsland#isleIsland .isle-compact-weather.isle-compact-weather { color: #b4d087; }'));
+    assert.ok(out.includes('#isleIsland#isleIsland .isle-compact-weather.isle-compact-weather'));
+    assert.ok(out.includes('rgba(180, 208, 135, 0.85)'));
     assert.ok(out.includes('font-size: 10pt; font-weight: 700; }'));
     // Alpha whites tint to on-surface; alpha blacks (shadows) stay black.
     assert.ok(out.includes('rgba(226, 227, 216, 0.5)'));

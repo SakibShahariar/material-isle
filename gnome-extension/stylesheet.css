@@ -162,6 +162,7 @@
 .isle-compact-date { font-size: 17px; font-weight: 500; letter-spacing: -0.2px; margin-right: 2px; color: rgba(255, 255, 255, 0.7); }
 /* Material Isle fork: current weather beside the clock in the closed island. */
 .isle-compact-weather { font-size: 10pt; font-weight: 600; color: rgba(255, 255, 255, 0.55); font-feature-settings: "tnum"; }
+.isle-compact-weather-icon { margin-left: 8px; }
 
 /* The timer alone: the minutes left at the right end, in the timer's colour, centred on the ring's square opposite.
  * Sizes whose line is an even number of pixels tall, as the island is, so the words are centred to the pixel. */
