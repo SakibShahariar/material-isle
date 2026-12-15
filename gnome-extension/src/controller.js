@@ -2790,7 +2790,7 @@ export class Controller {
             title: 'One-time code',
             subtitle: notification.source?.title ?? notification.title ?? 'Phone',
             code,
-            actions: [{label: 'Copy code', primary: true, activate: () => this._copyOtp(code)}],
+            actions: [{label: 'Copy code', primary: true, callback: () => this._copyOtp(code)}],
             motion: 'bounce',
             duration: 30000,
         });

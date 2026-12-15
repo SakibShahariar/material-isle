@@ -5,7 +5,10 @@
 // cases ported from Notchbar's nested t_otp.sh. Codes here are fixtures.
 
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {dirname, resolve} from 'node:path';
 import {test} from 'node:test';
+import {fileURLToPath} from 'node:url';
 
 import {extractOtp, isGsconnect} from '../../gnome-extension/src/otp.js';
 
@@ -26,6 +29,12 @@ test('ignores amounts, bare numbers and overlong digit runs', () => {
     assert.equal(extractOtp('Your code: 123456789'), null);
     assert.equal(extractOtp(''), null);
     assert.equal(extractOtp(null), null);
+});
+
+test('the controller copy action uses the peek callback shape', () => {
+    const controller = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), '../../gnome-extension/src/controller.js'), 'utf8');
+    assert.ok(controller.includes("label: 'Copy code', primary: true, callback:"));
+    assert.ok(!controller.includes("label: 'Copy code', primary: true, activate:"));
 });
 
 test('only GSConnect sources count as phone notifications', () => {
