@@ -504,6 +504,15 @@ export default class IslePreferences extends ExtensionPreferences {
             'Turn off to let your theme or another extension style the bar'));
         bar.add(topBarRow(settings, window));
         bar.add(blackBesideWindowsRow(settings, window));
+        look.add(choiceRow(settings, 'animation-style', 'Animation style', 'How the island moves between sizes; some presets sweep a shine across it as it opens', [
+            ['isle', 'Isle'],
+            ['spring', 'Spring'],
+            ['macos', 'macOS'],
+            ['fluid', 'Fluid'],
+            ['bouncy', 'Bouncy'],
+            ['snappy', 'Snappy'],
+            ['smooth', 'Smooth'],
+        ]));
         look.add(choiceRow(settings, 'open-size', 'Size', 'The island, closed and open: larger type and signs, a taller bar round it', [
             ['standard', 'Standard'],
             ['large', 'Large'],

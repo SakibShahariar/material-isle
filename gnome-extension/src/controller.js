@@ -344,7 +344,7 @@ export class Controller {
 
     /** The island and its closed, alert and voice views; the pages follow a step at a time. */
     _buildViews() {
-        this._island = new Island();
+        this._island = new Island(this._settings);
         this._syncTheme();
         this._compact = new CompactView(this._daemon, this._settings, this._privacy, this._call);
         // Two, taking turns: a new alert fades in over the one it replaces, rather than swapping in a frame.

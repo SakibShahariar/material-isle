@@ -13,7 +13,10 @@ Extension identity only — the `isled` daemon is untouched:
 - UUID: `material-isle@sakib.dev` (was `isle@zickrian.github.io`)
 - Settings schema: `org.gnome.shell.extensions.material-isle`
   (fresh settings; the original Isle's dconf values are not migrated)
-- `version-name`: `1.8.5+material.11` for the 1.8.5 base
+- `version-name`: `1.8.5+material.12` for the 1.8.5 base
+- Animation-style presets (spring/macos/fluid/bouncy/snappy/smooth,
+  `src/motionStyles.js`) with a shine sweep on expand for some styles;
+  upstream micro-motions already covered icon bounce/ring/shake
 - Alpha whites in the stylesheet recoloured to `on_surface` alphas;
   Material component colours for switches (primary), sliders
   (primary fill/knob), segmented/mode toggles (secondary-container)

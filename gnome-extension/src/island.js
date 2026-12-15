@@ -19,7 +19,8 @@ import {backdropFrame} from './glassRules.js';
 import {RIM_FUNCTIONS, RIM_UNIFORMS, rimCode, rimUniforms} from './glow.js';
 import {effectPoint, shaderEffect} from './shader.js';
 import {pickBoxes} from './shapeRules.js';
-import {GENTLE, ISLAND, Spring, SpringDriver} from './spring.js';
+import {motionStyle} from './motionStyles.js';
+import {Spring, SpringDriver} from './spring.js';
 import * as Theme from './theme.js';
 import {fence, setEnabled, slideBy} from './widgets.js';
 
@@ -167,6 +168,13 @@ if (style > 1.5) {
     float a = 0.75 * clamp((p.y - top) / max(bottom - top, 0.001), 0.0, 1.0);
     color = tinted * a + color * (1.0 - tinted.a * a);
 }
+if (shine > -0.5) {
+    // Material Isle fork: a light band sweeps diagonally across the shape on
+    // expand (advanced by _shineTimeline in _init, -1 when at rest).
+    float d = (p.x + p.y) / max((right - left) + (bottom - top), 0.001);
+    float band = smoothstep(0.16, 0.0, abs(d - shine));
+    color = vec4(1.0) * (band * 0.16) + color * (1.0 - band * 0.16);
+}
 if (edge.a > 0.0) {
     // A hairline inside the shape, none along the screen's top edge, lit from above and fading downwards.
     float band = max(0.0, min(inside + 0.5 / pixel, 1.0) - max(inside - 0.5 / pixel, 0.0)) * pixel *
@@ -178,7 +186,7 @@ cogl_color_out = color * cogl_color_in.a;
 `;
 
 /** The island's shape, drawn by the GPU as it changes (see `_syncShape`). */
-const ShapeFill = shaderEffect('ShapeFill', {frame: 4, body: 4, corner: 4, pill: 4, fill: 4, tint: 4, style: 1, edge: 4, edgeAlpha: 2},
+const ShapeFill = shaderEffect('ShapeFill', {frame: 4, body: 4, corner: 4, pill: 4, fill: 4, tint: 4, style: 1, edge: 4, edgeAlpha: 2, shine: 1},
     SHAPE_CODE, OUTLINE);
 
 // What the views draw, cut to the outline as the shape is (see SHAPE_CODE).
@@ -232,12 +240,16 @@ export const Island = GObject.registerClass({GTypeName: 'MaterialIsleSrcIslandIs
     Signals: {'geometry-changed': {}, 'auto-hide-settled': {}, 'pushed': {}},
 }, class Island extends St.Widget {
     /** Starts at zero size; the first `morph` gives it a shape. */
-    _init() {
+    _init(settings = null) {
         super._init({
             name: 'isleIsland',
             reactive: true,
             layout_manager: new Clutter.FixedLayout(),
         });
+        // Material Isle fork: the animation style's spring tuning.
+        this._settings = settings;
+        this._motionStyle = motionStyle(settings);
+        this._heightGentle = false;
 
         /** Height of the top bar the island grows out of; 0 for none. */
         this._topInset = 0;
@@ -274,12 +286,24 @@ export const Island = GObject.registerClass({GTypeName: 'MaterialIsleSrcIslandIs
         this._stageX = 0;
         /** The size of the layers drawn by shaders (see `_roomFor`). */
         this._room = {width: 0, height: 0};
-        this._width = new Spring(0);
-        this._height = new Spring(0);
-        this._radius = new Spring(0, GENTLE);
-        this._shoulder = new Spring(0, GENTLE);
+        this._width = new Spring(0, this._motionStyle.size);
+        this._height = new Spring(0, this._motionStyle.size);
+        this._radius = new Spring(0, this._motionStyle.gentle);
+        this._shoulder = new Spring(0, this._motionStyle.gentle);
         /** A pill's room above it as it is now: more while open than closed (see `morph`). */
-        this._gap = new Spring(0, GENTLE);
+        this._gap = new Spring(0, this._motionStyle.gentle);
+        // Material Isle fork: the shine sweep's progress, driven while it runs.
+        this._shine = -1;
+        this._shineTimeline = new Clutter.Timeline({duration: 550});
+        this._shineTimeline.connect('new-frame', () => {
+            this._shine = -0.15 + this._shineTimeline.get_progress() * 1.3;
+            this._syncShape();
+        });
+        this._shineTimeline.connect('completed', () => {
+            this._shine = -1;
+            this._syncShape();
+        });
+        this._styleChanged = settings?.connect('changed::animation-style', () => this._applyMotionStyle());
         /** The frame the glass is blurred over, and how it is clipped (see `_placeBackdrop`). */
         this._glassFrame = null;
         this._glassClip = null;
@@ -577,9 +601,15 @@ export const Island = GObject.registerClass({GTypeName: 'MaterialIsleSrcIslandIs
         const changed = split !== this._split;
         this._split = split;
         const growing = size.height + size.width > this._height.target + this._width.target;
+        this._heightGentle = gentle;
+        if (growing && this._motionStyle.shine && this._view !== null && St.Settings.get().enable_animations) {
+            this._shineTimeline.stop();
+            this._shineTimeline.set_progress(0);
+            this._shineTimeline.start();
+        }
         this._pointerAtMorph = global.get_pointer();
         this._width.setTarget(size.width);
-        this._height.setTarget(size.height, gentle ? GENTLE : ISLAND);
+        this._height.setTarget(size.height, gentle ? this._motionStyle.gentle : this._motionStyle.size);
         this._radius.setTarget(size.radius);
         this._shoulder.setTarget(size.shoulder);
         if (this._restGap !== null && size.gap !== undefined)
@@ -754,7 +784,8 @@ export const Island = GObject.registerClass({GTypeName: 'MaterialIsleSrcIslandIs
     _aim(size, {gentle = false} = {}) {
         this._width.setTarget(size.width);
         this._syncPush();
-        this._height.setTarget(size.height, gentle ? GENTLE : ISLAND);
+        this._heightGentle = gentle;
+        this._height.setTarget(size.height, gentle ? this._motionStyle.gentle : this._motionStyle.size);
         this._radius.setTarget(size.radius);
         this._shoulder.setTarget(size.shoulder);
         if (this._restGap !== null && size.gap !== undefined)
@@ -1170,6 +1201,7 @@ export const Island = GObject.registerClass({GTypeName: 'MaterialIsleSrcIslandIs
             style: {wash: 1, glow: 2}[this._tintStyle] ?? 0,
             edge: edge ? [...edge.color, 1] : [0, 0, 0, 0],
             edgeAlpha: edge ? [edge.top, edge.bottom] : [0, 0],
+            shine: this._shine ?? -1,
         });
     }
 
@@ -1335,8 +1367,21 @@ export const Island = GObject.registerClass({GTypeName: 'MaterialIsleSrcIslandIs
         return {left, right, top, radius: this._bodyRadius(height), shoulder, crown: 0, gap: 0};
     }
 
+    /** Material Isle fork: retunes the springs for the chosen animation style. */
+    _applyMotionStyle() {
+        this._motionStyle = motionStyle(this._settings);
+        this._width.config = this._motionStyle.size;
+        this._height.config = this._heightGentle ? this._motionStyle.gentle : this._motionStyle.size;
+        this._radius.config = this._motionStyle.gentle;
+        this._shoulder.config = this._motionStyle.gentle;
+        this._gap.config = this._motionStyle.gentle;
+    }
+
     /** Stops the springs and a pending glow redraw. */
     _onDestroy() {
+        this._shineTimeline?.stop();
+        if (this._styleChanged && this._settings)
+            this._settings.disconnect(this._styleChanged);
         this._dropPush();
         this._unwatchRelease();
         this._pulse?.stop();

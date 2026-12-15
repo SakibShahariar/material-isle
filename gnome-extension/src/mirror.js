@@ -34,7 +34,7 @@ export class MirrorIsland {
         this.autoHideKey = `auto-hide-${monitor.index}`;
         /** The alert whose glow it shows (see the controller's `_tintMirror`). */
         this.glowAlert = null;
-        this.island = new Island();
+        this.island = new Island(settings);
         this.compact = new CompactView(daemon, settings, privacy, call);
         this._peeks = [new PeekView(), new PeekView()];
         this.peek = this._peeks[0];

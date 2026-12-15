@@ -30,6 +30,20 @@
       <summary>Capture button in the open island</summary>
       <description>When on, the open island's header has a screenshot button beside the assistant's sparkle: the island closes and GNOME's screenshot tool opens, the shot then shown in the island. Off, the button isn't built.</description>
     </key>
+    <key name="animation-style" type="s">
+      <choices>
+        <choice value="isle"/>
+        <choice value="spring"/>
+        <choice value="macos"/>
+        <choice value="fluid"/>
+        <choice value="bouncy"/>
+        <choice value="snappy"/>
+        <choice value="smooth"/>
+      </choices>
+      <default>'isle'</default>
+      <summary>Animation style</summary>
+      <description>How the island moves between sizes: Isle's own spring tuning, or a ported preset (critically damped spring, macOS-like, slow fluid, bouncy, snappy, smooth). Some presets sweep a shine across the shape as it opens.</description>
+    </key>
     <key name="open-size" type="s">
       <choices>
         <choice value="standard"/>
