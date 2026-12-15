@@ -13,7 +13,9 @@ Extension identity only — the `isled` daemon is untouched:
 - UUID: `material-isle@sakib.dev` (was `isle@zickrian.github.io`)
 - Settings schema: `org.gnome.shell.extensions.material-isle`
   (fresh settings; the original Isle's dconf values are not migrated)
-- `version-name`: `1.8.5+material.13` for the 1.8.5 base
+- `version-name`: `1.8.5+material.14` for the 1.8.5 base
+- OTP tap-to-copy for GSConnect phone notifications (`src/otp.js`,
+  clipboard auto-clears after 30s if unchanged, codes never logged)
 - Animation-style presets (spring/macos/fluid/bouncy/snappy/smooth,
   `src/motionStyles.js`) with a shine sweep on expand for some styles;
   upstream micro-motions already covered icon bounce/ring/shake

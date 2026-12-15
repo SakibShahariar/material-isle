@@ -363,6 +363,11 @@ export default class IslePreferences extends ExtensionPreferences {
         settings.bind('gnome-banners', showFor, 'sensitive',
             Gio.SettingsBindFlags.GET | Gio.SettingsBindFlags.INVERT_BOOLEAN);
         notes.add(showFor);
+        const otp = switchRow(settings, 'otp-copy', 'One-time codes from your phone',
+            'A mirrored code shows in the island; tap Copy in it to copy the code (cleared from the clipboard after 30 seconds)');
+        settings.bind('gnome-banners', otp, 'sensitive',
+            Gio.SettingsBindFlags.GET | Gio.SettingsBindFlags.INVERT_BOOLEAN);
+        notes.add(otp);
         notes.add(switchRow(settings, 'alerts-over-fullscreen', 'Over full-screen apps',
             'Alerts show over a video or game, then hide again; off, they wait until it leaves full screen'));
         notes.add(switchRow(settings, 'tall-notifications', 'Taller page',

@@ -32,7 +32,8 @@ import {CallMonitor} from './call.js';
 import {FocusMode} from './focusMode.js';
 import * as Format from './format.js';
 import {refreshClocks} from './wallClock.js';
-import {NotificationCenter, holdBanners} from './notifications.js';
+import {NotificationCenter, holdBanners, notificationIcon} from './notifications.js';
+import {extractOtp, isGsconnect} from './otp.js';
 import {PrivacyMonitor} from './privacy.js';
 import {PeekView} from './peek.js';
 import {pageOrder} from './pageOrder.js';
@@ -888,6 +889,9 @@ export class Controller {
         // GNOME's notifications appear in the island instead of as banners.
         const notifications = this._notifications;
         notifications.connect('banner', (_center, notification) => {
+            // Material Isle fork: a phone one-time code gets its copy peek instead of the plain banner.
+            if (this._otpAlert(notification))
+                return;
             const urgent = notification.urgency === MessageTray.Urgency.CRITICAL;
             this._post(Alerts.notification(notification, urgent, this._settings.get_int('notification-seconds'), {
                 // Its sound as it comes; read once someone is there to see it (see `_timeAlert`).
@@ -2690,6 +2694,67 @@ export class Controller {
         this._showAlert(alert);
     }
 
+    /** Material Isle fork: a GSConnect phone notification carrying a one-time code shows the code with a
+     * Copy button, instead of the plain notification banner (the notification itself stays in the list).
+     * The same code again within a minute is not shown twice. Returns whether it was handled. */
+    _otpAlert(notification) {
+        if (!this._settings.get_boolean('otp-copy') || !isGsconnect(notification.source))
+            return false;
+        const code = extractOtp(`${notification.title ?? ''}\n${notification.body ?? ''}`);
+        if (!code)
+            return false;
+        const now = GLib.get_monotonic_time();
+        if (this._otpLast?.code === code && now - this._otpLast.at < 60 * GLib.USEC_PER_SEC)
+            return true;
+        this._otpLast = {code, at: now};
+        this._post({
+            key: 'otp',
+            priority: 'instant',
+            gicon: notificationIcon(notification),
+            appIcon: true,
+            title: 'One-time code',
+            subtitle: notification.source?.title ?? notification.title ?? 'Phone',
+            code,
+            actions: [{label: 'Copy code', primary: true, activate: () => this._copyOtp(code)}],
+            motion: 'bounce',
+            duration: 30000,
+        });
+        return true;
+    }
+
+    /** Puts the code on the clipboard and clears it after 30s, only if the clipboard still holds it. */
+    _copyOtp(code) {
+        St.Clipboard.get_default().set_text(St.ClipboardType.CLIPBOARD, code);
+        this._otpCopied = code;
+        if (this._otpClearTimer)
+            GLib.source_remove(this._otpClearTimer);
+        this._otpClearTimer = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 30, () => {
+            this._otpClearTimer = 0;
+            this._clearOtpClipboard();
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    _clearOtpClipboard() {
+        const code = this._otpCopied;
+        this._otpCopied = null;
+        if (!code)
+            return;
+        St.Clipboard.get_default().get_text(St.ClipboardType.CLIPBOARD, (_clipboard, text) => {
+            if (text === code)
+                St.Clipboard.get_default().set_text(St.ClipboardType.CLIPBOARD, '');
+        });
+    }
+
+    /** A copied code does not outlive the island: clear the pending clear and the clipboard now. */
+    _forgetOtp() {
+        if (this._otpClearTimer) {
+            GLib.source_remove(this._otpClearTimer);
+            this._otpClearTimer = 0;
+        }
+        this._clearOtpClipboard();
+    }
+
     /** A system alert of `category` (power, network, bluetooth, caps-lock), if wanted; only a low battery gets
      * through Do Not Disturb. */
     _postSystemAlert(alert, category, urgent = false) {
@@ -3799,6 +3864,7 @@ export class Controller {
             monitor.remove_watch(this._activeWatch);
 
         this._liveTheme?.destroy();
+        this._forgetOtp();
         this._settingsChanged.forEach(id => this._settings.disconnect(id));
         Main.layoutManager.disconnect(this._monitorsChanged);
         this._panelBoxesChanged.forEach(([box, id]) => box.disconnect(id));
@@ -3880,6 +3946,7 @@ export class Controller {
         for (const watch of [this._idleWatch, this._batteryIdleWatch, this._activeWatch].filter(Boolean))
             monitor.remove_watch(watch);
         this._liveTheme?.destroy();
+        this._forgetOtp();
         this._settingsChanged?.forEach(id => this._settings.disconnect(id));
         if (this._monitorsChanged)
             Main.layoutManager.disconnect(this._monitorsChanged);

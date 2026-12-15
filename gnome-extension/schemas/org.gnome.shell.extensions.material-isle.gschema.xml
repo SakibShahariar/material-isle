@@ -360,6 +360,11 @@
       <summary>How long an app's notification stays on the island, in seconds</summary>
       <description>4 by default, as GNOME's own banner. A critical notification stays 20 seconds and a passing one (a screenshot taken) 2.5, whatever this says. The pointer on an alert holds it, and away from the computer it waits for you.</description>
     </key>
+    <key name="otp-copy" type="b">
+      <default>true</default>
+      <summary>One-time codes from your phone, tap to copy</summary>
+      <description>A notification mirrored from your phone (GSConnect) that carries a one-time code shows the code in the island with a Copy button; the clipboard is cleared after 30 seconds if it still holds the code. Codes are never logged.</description>
+    </key>
     <key name="super-v" type="s">
       <choices>
         <choice value="isle"/>
