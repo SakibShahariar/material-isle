@@ -294,7 +294,7 @@ export const Island = GObject.registerClass({GTypeName: 'MaterialIsleSrcIslandIs
         this._gap = new Spring(0, this._motionStyle.gentle);
         // Material Isle fork: the shine sweep's progress, driven while it runs.
         this._shine = -1;
-        this._shineTimeline = new Clutter.Timeline({duration: 550});
+        this._shineTimeline = new Clutter.Timeline({actor: this, duration: 550});
         this._shineTimeline.connect('new-frame', () => {
             this._shine = -0.15 + this._shineTimeline.get_progress() * 1.3;
             this._syncShape();
@@ -604,7 +604,7 @@ export const Island = GObject.registerClass({GTypeName: 'MaterialIsleSrcIslandIs
         this._heightGentle = gentle;
         if (growing && this._motionStyle.shine && this._view !== null && St.Settings.get().enable_animations) {
             this._shineTimeline.stop();
-            this._shineTimeline.set_progress(0);
+            this._shineTimeline.progress = 0;
             this._shineTimeline.start();
         }
         this._pointerAtMorph = global.get_pointer();
