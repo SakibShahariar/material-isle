@@ -35,6 +35,9 @@ const COLORS = `
   --surface_variant: #45483d;
   --on_surface: #e2e3d8;
   --on_surface_variant: #c5c8b9;
+  --outline_variant: #444652;
+  --secondary_container: #3f476a;
+  --on_secondary_container: #dee2ff;
 }
 `;
 
@@ -73,7 +76,8 @@ test('every hex in the shipped stylesheet has a live mapping', () => {
 test('recolorStylesheet recolours, boosts specificity and appends overrides once', () => {
     const palette = derivePalette(parseTokens(COLORS));
     const css = '#isleIsland .isle-x { background-color: #1c1c1e; color: #ffffff; }\n' +
-        '.isle-pill-accent { background-color: #0a84ff; }\n';
+        '.isle-pill-accent { background-color: #0a84ff; }\n' +
+        '.isle-y { color: rgba(255, 255, 255, 0.5); background-color: rgba(0, 0, 0, 0.4); }\n';
     const out = recolorStylesheet(css, palette);
     assert.ok(out.includes('#12140e')); // surface
     assert.ok(out.includes('#e2e3d8')); // on_surface
@@ -94,6 +98,13 @@ test('recolorStylesheet recolours, boosts specificity and appends overrides once
     // Compact clock/date/meridiem match the panel capsules' 10pt bold.
     assert.ok(out.includes('#isleIsland#isleIsland .isle-compact-date.isle-compact-date'));
     assert.ok(out.includes('font-size: 10pt; font-weight: 700; }'));
+    // Alpha whites tint to on-surface; alpha blacks (shadows) stay black.
+    assert.ok(out.includes('rgba(226, 227, 216, 0.5)'));
+    assert.ok(out.includes('rgba(0, 0, 0, 0.4)'));
+    assert.ok(!out.includes('rgba(255, 255, 255,'));
+    // Material components: primary sliders/switch, secondary-container segments.
+    assert.ok(out.includes('.isle-slider-fill.isle-slider-fill { background-color: #b4d087; }'));
+    assert.ok(out.includes('#isleIsland#isleIsland .isle-segment.isle-segment:checked'));
 });
 
 test('setPalette recolours the signal arrays in place', () => {

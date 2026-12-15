@@ -30,49 +30,30 @@ export function setIconDir(dir) {
     icons.clear();
 }
 
-/** GNOME's icons that Isle draws itself (icons/), in one rounded, even-weight style; a name or the start of one. */
+/** GNOME's icons that Isle draws itself (icons/), in one rounded, even-weight style; a name or the start of one.
+ * Material Isle fork: upstream mapped almost every standard name to its
+ * bundled set. Those names exist in the system icon theme (checked against
+ * Material-Grad's symbolic set), so they now resolve to themed icons and
+ * only `camera` — which Material-Grad has no symbolic plain-camera icon
+ * for — keeps Isle's bundled video icon. Isle-only names (`isle-*`,
+ * mascots, provider marks) still resolve to bundled files via icon(). */
 const OWN_ICONS = {
-    'audio-volume-muted': 'isle-speaker-off-symbolic',
-    'audio-volume-low': 'isle-speaker-1-symbolic',
-    'audio-volume-medium': 'isle-speaker-2-symbolic',
-    'audio-volume-high': 'isle-speaker-3-symbolic',
-    'audio-volume-overamplified': 'isle-speaker-3-symbolic',
-    'audio-speakers': 'isle-speaker-device-symbolic',
-    'audio-card': 'isle-speaker-2-symbolic',
-    'audio-headphones': 'isle-headphones-symbolic',
-    'audio-headset': 'isle-headphones-symbolic',
-    'display-brightness': 'isle-sun-symbolic',
-    'keyboard-brightness': 'isle-sun-min-symbolic',
-    'microphone-sensitivity-muted': 'isle-mic-off-symbolic',
-    'microphone-disabled': 'isle-mic-off-symbolic',
-    'microphone-hardware-disabled': 'isle-mic-off-symbolic',
-    'microphone-sensitivity': 'isle-mic-symbolic',
-    'audio-input-microphone': 'isle-mic-symbolic',
-    'touchpad-disabled': 'isle-touchpad-off-symbolic',
-    'input-touchpad': 'isle-touchpad-symbolic',
-    'airplane-mode': 'isle-airplane-symbolic',
-    'camera-disabled': 'isle-video-off-symbolic',
-    'camera-hardware-disabled': 'isle-video-off-symbolic',
     'camera': 'isle-video-symbolic',
-    'bluetooth-disabled': 'isle-bluetooth-off-symbolic',
-    'bluetooth-hardware-disabled': 'isle-bluetooth-off-symbolic',
-    'bluetooth': 'isle-bluetooth-symbolic',
-    'network-wireless-disabled': 'isle-wifi-off-symbolic',
-    'network-wireless-offline': 'isle-wifi-off-symbolic',
-    'network-wireless-hardware-disabled': 'isle-wifi-off-symbolic',
-    'network-wireless': 'isle-wifi-symbolic',
-    'video-display': 'isle-display-symbolic',
-    'input-mouse': 'isle-mouse-symbolic',
-    'input-keyboard': 'isle-keyboard-symbolic',
-    'phone': 'isle-phone-symbolic',
-    'input-gaming': 'isle-gamepad-symbolic',
-    'input-tablet': 'isle-tablet-symbolic',
-    'computer': 'isle-laptop-symbolic',
-    'dialog-warning': 'isle-warning-symbolic',
-    'dialog-information': 'isle-info-symbolic',
-    'software-update-available': 'isle-update-symbolic',
-    'media-record': 'isle-record-symbolic',
 };
+/** Standard names that are Bluetooth device kinds (BlueZ/gnome): deviceIcon() keeps the kind's own
+ * (now themed) icon instead of the generic Bluetooth one. */
+const DEVICE_KINDS = new Set([
+    'audio-volume-muted', 'audio-volume-low', 'audio-volume-medium', 'audio-volume-high',
+    'audio-volume-overamplified', 'audio-speakers', 'audio-card', 'audio-headphones', 'audio-headset',
+    'display-brightness', 'keyboard-brightness', 'microphone-sensitivity-muted', 'microphone-disabled',
+    'microphone-hardware-disabled', 'microphone-sensitivity', 'audio-input-microphone',
+    'touchpad-disabled', 'input-touchpad', 'airplane-mode', 'camera-disabled',
+    'camera-hardware-disabled', 'camera', 'bluetooth-disabled', 'bluetooth-hardware-disabled',
+    'bluetooth', 'network-wireless-disabled', 'network-wireless-offline',
+    'network-wireless-hardware-disabled', 'network-wireless', 'video-display', 'input-mouse',
+    'input-keyboard', 'phone', 'input-gaming', 'input-tablet', 'computer', 'dialog-warning',
+    'dialog-information', 'software-update-available', 'media-record',
+]);
 const OWN_KEYS = Object.keys(OWN_ICONS).sort((a, b) => b.length - a.length);
 // A state a key's glyph doesn't show ("bluetooth-disabled" isn't "bluetooth"): left to GNOME unless listed.
 const OTHER_STATE = /(^|-)(disabled|muted|off|offline|disconnected|none|no-route|acquiring|error|blocked)(-|$)/;
@@ -93,7 +74,8 @@ export function hasOwnIcon(name) {
 /** A Bluetooth device's icon by its kind (BlueZ's "audio-headphones"): one Isle has no icon of its own for (a
  * printer, a watch) gets Bluetooth's, in Isle's style. */
 export function deviceIcon(name) {
-    return hasOwnIcon(name) ? name : 'isle-bluetooth-symbolic';
+    const base = name.replace(/-symbolic$/, '');
+    return hasOwnIcon(name) || DEVICE_KINDS.has(base) ? name : 'isle-bluetooth-symbolic';
 }
 
 /** At or under this percentage a battery is low: its ring turns red. */

@@ -13,7 +13,15 @@ Extension identity only — the `isled` daemon is untouched:
 - UUID: `material-isle@sakib.dev` (was `isle@zickrian.github.io`)
 - Settings schema: `org.gnome.shell.extensions.material-isle`
   (fresh settings; the original Isle's dconf values are not migrated)
-- `version-name`: `1.8.5+material.10` for the 1.8.5 base
+- `version-name`: `1.8.5+material.11` for the 1.8.5 base
+- Alpha whites in the stylesheet recoloured to `on_surface` alphas;
+  Material component colours for switches (primary), sliders
+  (primary fill/knob), segmented/mode toggles (secondary-container)
+  and entry focus; notification rows get an outline-variant border
+- Standard GNOME icon names resolve to the system icon theme
+  (Material-Grad) instead of Isle's bundled set — only `camera`
+  keeps a bundled icon (no symbolic plain-camera in Material-Grad);
+  Isle-only (`isle-*`) icons and provider marks stay bundled
 - Notification badges at 32px (upstream 20px colour / 12px glyph on a
   20px tile; tile resized in `livePalette.js` overrides), notification
   row text/padding and peek badge/text scaled up to match
