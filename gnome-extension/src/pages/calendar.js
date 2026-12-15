@@ -368,7 +368,7 @@ export const CalendarPage = GObject.registerClass({GTypeName: 'MaterialIsleSrcPa
         column.add_child(header);
 
         // Material Isle fork: the weather row (filled by WeatherProvider, hidden without data).
-        this._weatherRow = new St.BoxLayout({style_class: 'isle-cal-weather', spacing: 6, visible: false});
+        this._weatherRow = new St.BoxLayout({style_class: 'isle-cal-weather', visible: false});
         this._weatherIcon = new St.Icon({icon_size: iconSize(16), y_align: Clutter.ActorAlign.CENTER});
         this._weatherTemp = label('', 'isle-cal-weather-temp', {y_align: Clutter.ActorAlign.CENTER});
         this._weatherInfo = label('', 'isle-cal-weather-info', {y_align: Clutter.ActorAlign.CENTER, x_expand: true});

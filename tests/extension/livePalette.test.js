@@ -5,7 +5,7 @@
 // recolour (livePalette.js), plus the in-place JS recolour hooks.
 
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {readFileSync, readdirSync} from 'node:fs';
 import {dirname, resolve} from 'node:path';
 import {test} from 'node:test';
 import {fileURLToPath} from 'node:url';
@@ -105,6 +105,15 @@ test('recolorStylesheet recolours, boosts specificity and appends overrides once
     // Material components: primary sliders/switch, secondary-container segments.
     assert.ok(out.includes('.isle-slider-fill.isle-slider-fill { background-color: #b4d087; }'));
     assert.ok(out.includes('#isleIsland#isleIsland .isle-segment.isle-segment:checked'));
+});
+
+test('no St.BoxLayout constructor uses the removed spacing property (GNOME 51)', () => {
+    const walk = dir => readdirSync(dir, {withFileTypes: true}).flatMap(e =>
+        e.isDirectory() ? walk(`${dir}/${e.name}`) : e.name.endsWith('.js') ? [`${dir}/${e.name}`] : []);
+    for (const file of walk(resolve(root, 'src'))) {
+        const text = readFileSync(file, 'utf8');
+        assert.ok(!/St\.BoxLayout\(\{[^}]*\bspacing\s*:/.test(text), file);
+    }
 });
 
 test('setPalette recolours the signal arrays in place', () => {

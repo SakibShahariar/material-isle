@@ -865,7 +865,7 @@
 .isle-cal-day.today .isle-cal-dot { background-color: #ffffff; }
 
 /* Material Isle fork: current weather under the calendar day header. */
-.isle-cal-weather { padding: 2px 0 4px; }
+.isle-cal-weather { spacing: 6px; padding: 2px 0 4px; }
 .isle-cal-weather-temp { font-size: 14px; font-weight: 600; }
 .isle-cal-weather-info { font-size: 12px; color: rgba(255, 255, 255, 0.55); }
 
