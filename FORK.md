@@ -13,7 +13,7 @@ Extension identity only — the `isled` daemon is untouched:
 - UUID: `material-isle@sakib.dev` (was `isle@zickrian.github.io`)
 - Settings schema: `org.gnome.shell.extensions.material-isle`
   (fresh settings; the original Isle's dconf values are not migrated)
-- `version-name`: `1.8.5+material.25` for the 1.8.5 base
+- `version-name`: `1.8.6+material.2` for the 1.8.6 base
 - Pages themed: primary level/system bar fills (warm/hot semantics
   kept), secondary-container selected tabs/segments in all glass
   variants, primary timer ring + Start pill, primary empty-state

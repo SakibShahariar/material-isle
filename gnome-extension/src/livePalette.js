@@ -11,7 +11,7 @@
 export const REQUIRED_TOKENS = [
     'primary', 'on_primary', 'primary_container', 'tertiary', 'on_tertiary',
     'secondary_container', 'on_secondary_container',
-    'error', 'error_container', 'surface', 'surface_container_lowest',
+    'error', 'error_container', 'on_error_container', 'on_primary_container', 'surface', 'surface_container_lowest',
     'surface_container_low', 'surface_container', 'surface_container_high',
     'surface_container_highest', 'surface_variant', 'on_surface', 'on_surface_variant',
     'outline_variant',
@@ -71,6 +71,7 @@ export function derivePalette(tokens) {
         onSurfaceVariant: t('on_surface_variant'), outlineVariant: t('outline_variant'),
         secondaryContainer: t('secondary_container'),
         onSecondaryContainer: t('on_secondary_container'),
+        onErrorContainer: t('on_error_container'), onPrimaryContainer: t('on_primary_container'),
         success, successLight: adjust('#' + success, {dlight: 0.08}).slice(1),
         danger, dangerHover: adjust('#' + danger, {dlight: 0.04}).slice(1),
         deepRedHover: adjust(tokens.error_container, {dlight: 0.08}).slice(1),
@@ -111,6 +112,8 @@ export function upstreamColorMap(p) {
 export function overridesCss(p) {
     const [r, g, b] = rgbOf('#' + p.primary);
     const [orr, og, ob] = rgbOf('#' + p.outlineVariant);
+    const [shr, shg, shb] = rgbOf('#' + p.surfaceHigh);
+    const [xhr, xhg, xhb] = rgbOf('#' + p.surfaceHighest);
     const accent = `
 .isle-pill-accent, .isle-cal-primary,
 .isle-cal-primary:hover, .isle-cal-primary:focus { color: #${p.onPrimary}; }
@@ -199,7 +202,34 @@ export function overridesCss(p) {
 .isle-slider-fill { background-color: #${p.primary}; }
 .isle-slider-knob { background-color: #${p.primary}; }
 .isle-entry:focus { box-shadow: inset 0 0 0 2px rgba(${r}, ${g}, ${b}, 0.7) !important; }
-.isle-notification-row { border: 1px solid rgba(${orr}, ${og}, ${ob}, 0.4); }
+.isle-notification-row { border: 1px solid rgba(${orr}, ${og}, ${ob}, 0.4); background-color: rgba(${shr}, ${shg}, ${shb}, 0.85); }
+.isle-notification-row:hover { background-color: rgba(${xhr}, ${xhg}, ${xhb}, 0.9); }
+.isle-notification-glyph { background-color: #${p.secondaryContainer}; color: #${p.onSecondaryContainer}; }
+.isle-notification-title { font-weight: 700; }
+.isle-notification-body { color: #${p.onSurfaceVariant}; }
+.isle-notification-time { color: #${p.primary}; font-weight: 600; }
+#isleIsland .isle-notification-action, #isleIsland .isle-notifications-clear,
+#isleIsland.isle-translucent .isle-notification-action, #isleIsland.isle-translucent .isle-notifications-clear {
+  background-color: #${p.secondaryContainer}; color: #${p.onSecondaryContainer};
+}
+#isleIsland .isle-notification-action:hover, #isleIsland .isle-notifications-clear:hover,
+#isleIsland.isle-translucent .isle-notification-action:hover, #isleIsland.isle-translucent .isle-notifications-clear:hover {
+  background-color: #${p.primaryContainer}; color: #${p.onPrimaryContainer};
+}
+.isle-notification-dismiss { color: #${p.onSurfaceVariant}; background-color: rgba(${xhr}, ${xhg}, ${xhb}, 0.9); }
+.isle-notification-dismiss:hover { background-color: #${p.errorContainer}; color: #${p.onErrorContainer}; }
+.isle-notifications-heading { font-weight: 700; }
+.isle-notifications-dnd-text { color: #${p.onSurfaceVariant}; }
+.isle-peek-subtitle { color: #${p.onSurfaceVariant}; }
+#isleIsland.isle-translucent .isle-peek-subtitle { color: #${p.onSurfaceVariant}; }
+.isle-peek-code { background-color: rgba(${shr}, ${shg}, ${shb}, 0.6); }
+#isleIsland .isle-peek-actions .isle-pill-small,
+#isleIsland.isle-translucent .isle-peek-actions .isle-pill-small {
+  background-color: #${p.secondaryContainer}; color: #${p.onSecondaryContainer};
+}
+.isle-home-row-title { font-weight: 700; }
+.isle-home-row-detail { color: #${p.onSurfaceVariant}; }
+.isle-home-row-figure { color: #${p.primary}; }
 .isle-level-fill, .isle-system-fill { background-color: #${p.primary}; }
 #isleIsland .isle-tab:checked, #isleIsland.isle-translucent .isle-tab:checked,
 #isleIsland.isle-glass-mid .isle-tab:checked, #isleIsland.isle-glass-dark .isle-tab:checked {

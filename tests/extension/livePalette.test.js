@@ -38,6 +38,8 @@ const COLORS = `
   --outline_variant: #444652;
   --secondary_container: #3f476a;
   --on_secondary_container: #dee2ff;
+  --on_error_container: #ffdad6;
+  --on_primary_container: #332200;
 }
 `;
 
@@ -112,6 +114,10 @@ test('recolorStylesheet recolours, boosts specificity and appends overrides once
     assert.ok(out.includes('background-color: #3f476a; color: #dee2ff;'));
     assert.ok(out.includes('.isle-start-pill.isle-start-pill'));
     assert.ok(out.includes('.isle-level-fill.isle-level-fill, .isle-system-fill.isle-system-fill { background-color: #b4d087; }'));
+    // Notifications: surface-high rows, secondary glyph tile/actions.
+    assert.ok(out.includes('background-color: rgba(41, 43, 35, 0.85)'));
+    assert.ok(out.includes('.isle-notification-glyph.isle-notification-glyph { background-color: #3f476a; color: #dee2ff; }'));
+    assert.ok(out.includes('.isle-notification-time.isle-notification-time { color: #b4d087;'));
 });
 
 test('no St.BoxLayout constructor uses the removed spacing property (GNOME 51)', () => {
