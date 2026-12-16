@@ -116,7 +116,9 @@ test('recolorStylesheet recolours, boosts specificity and appends overrides once
     assert.ok(out.includes('.isle-level-fill.isle-level-fill, .isle-system-fill.isle-system-fill { background-color: #b4d087; }'));
     // Notifications: surface-high rows, secondary glyph tile/actions.
     assert.ok(out.includes('background-color: rgba(41, 43, 35, 0.85)'));
-    assert.ok(out.includes('.isle-notification-glyph.isle-notification-glyph { background-color: #3f476a; color: #dee2ff; }'));
+    assert.ok(out.includes('.isle-notification-glyph.isle-notification-glyph { background-color: #b4d087; color: #223600; }'));
+    assert.ok(out.includes('border-left-color: #b4d087'));
+    assert.ok(out.includes('.isle-peek-title.isle-peek-title { color: #b4d087; }'));
     assert.ok(out.includes('.isle-notification-time.isle-notification-time { color: #b4d087;'));
 });
 

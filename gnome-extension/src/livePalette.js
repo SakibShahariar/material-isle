@@ -202,9 +202,10 @@ export function overridesCss(p) {
 .isle-slider-fill { background-color: #${p.primary}; }
 .isle-slider-knob { background-color: #${p.primary}; }
 .isle-entry:focus { box-shadow: inset 0 0 0 2px rgba(${r}, ${g}, ${b}, 0.7) !important; }
-.isle-notification-row { border: 1px solid rgba(${orr}, ${og}, ${ob}, 0.4); background-color: rgba(${shr}, ${shg}, ${shb}, 0.85); }
+.isle-notification-row { border: 1px solid rgba(${orr}, ${og}, ${ob}, 0.4); border-left-width: 3px; border-left-color: #${p.primary}; background-color: rgba(${shr}, ${shg}, ${shb}, 0.85); }
 .isle-notification-row:hover { background-color: rgba(${xhr}, ${xhg}, ${xhb}, 0.9); }
-.isle-notification-glyph { background-color: #${p.secondaryContainer}; color: #${p.onSecondaryContainer}; }
+.isle-notification-glyph { background-color: #${p.primary}; color: #${p.onPrimary}; }
+.isle-peek-title { color: #${p.primary}; }
 .isle-notification-title { font-weight: 700; }
 .isle-notification-body { color: #${p.onSurfaceVariant}; }
 .isle-notification-time { color: #${p.primary}; font-weight: 600; }
