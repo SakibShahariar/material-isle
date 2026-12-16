@@ -379,6 +379,11 @@
       <summary>Weather units</summary>
       <description>Celsius or Fahrenheit.</description>
     </key>
+    <key name="prompt-passwords" type="b">
+      <default>false</default>
+      <summary>Password prompts in the island</summary>
+      <description>sudo, ssh and git ask for passwords through the island (tools/material-isle-ask as the askpass program) instead of the terminal. Off by default; declined or timed-out prompts fall back to the terminal.</description>
+    </key>
     <key name="task-alerts" type="b">
       <default>true</default>
       <summary>Terminal task alerts</summary>

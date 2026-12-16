@@ -33,6 +33,7 @@ import {NotificationCenter, holdBanners, notificationIcon} from './notifications
 import {extractOtp, isGsconnect} from './otp.js';
 import {FAILURE_SHOW_MS, SUCCESS_SHOW_MS, formatElapsed} from './taskRules.js';
 import {TaskWatch} from './taskWatch.js';
+import {PromptWatch} from './promptWatch.js';
 import {WeatherProvider} from './weather.js';
 import {PrivacyMonitor} from './privacy.js';
 import {PeekView} from './peek.js';
@@ -295,6 +296,8 @@ export class Controller {
             onRunning: task => this._taskRunning(task),
             onFinish: task => this._taskFinished(task),
         });
+        // Material Isle fork: terminal password prompts (sudo/ssh/git askpass) in the peek.
+        this._promptWatch = new PromptWatch(this._settings, prompt => this._showPrompt(prompt));
         // Material Isle fork: one weather fetch shared by the closed island and the Calendar page.
         this._weatherData = null;
         this._weather = new WeatherProvider(this._settings, data => {
@@ -2806,6 +2809,33 @@ export class Controller {
         this._taskWatch = null;
     }
 
+    /** Material Isle fork: a terminal password prompt in the peek, answered by its entry.
+     * Resolves the typed password, or null when dismissed or timed out by the watch. */
+    _showPrompt({title, body}) {
+        return new Promise(resolve => {
+            const done = password => {
+                this._promptDone = null;
+                resolve(password);
+            };
+            this._promptDone = done;
+            this._post({
+                key: 'prompt',
+                priority: 'instant',
+                icon: 'dialog-password-symbolic',
+                title: title || 'Password required',
+                subtitle: body || '',
+                prompt: true,
+                motion: 'ring',
+                duration: 120000,
+                onPassword: text => {
+                    done(text);
+                    this._dismissAlert(true);
+                },
+                onDismissed: () => done(null),
+            });
+        });
+    }
+
     /** Material Isle fork: a GSConnect phone notification carrying a one-time code shows the code with a
      * Copy button, instead of the plain notification banner (the notification itself stays in the list).
      * The same code again within a minute is not shown twice. Returns whether it was handled. */
@@ -3972,6 +4002,8 @@ export class Controller {
         this._forgetOtp();
         this._stopTasks();
         this._weather?.destroy();
+        this._promptWatch?.destroy();
+        this._promptDone?.(null);
         this._settingsChanged.forEach(id => this._settings.disconnect(id));
         Main.layoutManager.disconnect(this._monitorsChanged);
         this._panelBoxesChanged.forEach(([box, id]) => box.disconnect(id));
@@ -4056,6 +4088,8 @@ export class Controller {
         this._forgetOtp();
         this._stopTasks();
         this._weather?.destroy();
+        this._promptWatch?.destroy();
+        this._promptDone?.(null);
         this._settingsChanged?.forEach(id => this._settings.disconnect(id));
         if (this._monitorsChanged)
             Main.layoutManager.disconnect(this._monitorsChanged);

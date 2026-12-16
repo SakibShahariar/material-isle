@@ -172,6 +172,17 @@ export const PeekView = GObject.registerClass({GTypeName: 'MaterialIsleSrcPeekPe
         this._code.clutter_text.set({line_wrap: true, line_wrap_mode: Pango.WrapMode.WORD_CHAR,
             ellipsize: Pango.EllipsizeMode.NONE});
         texts.add_child(this._code);
+        // Material Isle fork: a password entry for terminal prompts (see alert.prompt).
+        this._promptEntry = new St.Entry({
+            style_class: 'isle-peek-entry', visible: false, can_focus: true,
+            password_char: '●', hint_text: 'Password',
+        });
+        this._promptEntry.connect('activate', () => {
+            const text = this._promptEntry.text;
+            this._promptEntry.text = '';
+            this._shown?.onPassword?.(text);
+        });
+        texts.add_child(this._promptEntry);
         // Its buttons small, each as wide as its label, from where the texts start; whole, a line below if need be.
         const wrap = new WrapLayout();
         this._actions = new St.Widget({style_class: 'isle-peek-actions', layout_manager: wrap, x_expand: true});
@@ -244,7 +255,7 @@ export const PeekView = GObject.registerClass({GTypeName: 'MaterialIsleSrcPeekPe
         const before = this._shown;
         this._shown = alert;
         // One that asks reads from the left, like a dialog, the assistant level with its title.
-        const decision = this._asks || Boolean(alert.code);
+        const decision = this._asks || Boolean(alert.code) || Boolean(alert.prompt);
         this._lit = Boolean(alert.glow);
         this._row.style_class = decision ? `isle-peek-row isle-peek-row-asks${this._lit ? ' isle-peek-row-glow' : ''}` : 'isle-peek-row';
         this._lead.y_align = this._texts.y_align = decision ? Clutter.ActorAlign.START : Clutter.ActorAlign.CENTER;
@@ -343,6 +354,17 @@ export const PeekView = GObject.registerClass({GTypeName: 'MaterialIsleSrcPeekPe
 
         this._code.text = alert.code ?? '';
         this._code.visible = Boolean(alert.code);
+        // Material Isle fork: the password entry, focused once the alert is on screen.
+        this._promptEntry.visible = Boolean(alert.prompt);
+        if (alert.prompt) {
+            this._promptEntry.text = '';
+            const shown = alert;
+            GLib.timeout_add(GLib.PRIORITY_DEFAULT, 80, () => {
+                if (this._shown === shown && this._promptEntry.visible)
+                    this._promptEntry.grab_key_focus();
+                return GLib.SOURCE_REMOVE;
+            });
+        }
         this._showActions(actions, onDone, alert.key, fresh);
 
         // The same alert updating in place with the same button keeps it, under the pointer (see `_showActions`).
@@ -509,7 +531,7 @@ export const PeekView = GObject.registerClass({GTypeName: 'MaterialIsleSrcPeekPe
     get preferredHeight() {
         this._fit();
         // One that asks: as tall as its lines, code and buttons, with even room above and below.
-        if (this._asks || this._code.visible) {
+        if (this._asks || this._code.visible || this._promptEntry.visible) {
             // Its texts as wide as the island leaves them: a narrower one wraps its code sooner.
             const [, row] = this._row.get_preferred_width(-1);
             const [, texts] = this._texts.get_preferred_width(-1);
@@ -575,7 +597,7 @@ export const PeekView = GObject.registerClass({GTypeName: 'MaterialIsleSrcPeekPe
     get preferredWidth() {
         this._fit();
         const [, natural] = this._row.get_preferred_width(-1);
-        if (this._asks || this._code.visible) {
+        if (this._asks || this._code.visible || this._promptEntry.visible) {
             // Its words up to the usual width; its buttons, whole, a little wider if they need it.
             const widest = Math.max(px(DECISION_WIDTH), Math.min(px(ACTIONS_WIDTH), this._actionsWidth()));
             if (this._titleLines > 1 || this._subtitleLines > 1)

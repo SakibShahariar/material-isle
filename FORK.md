@@ -13,7 +13,11 @@ Extension identity only — the `isled` daemon is untouched:
 - UUID: `material-isle@sakib.dev` (was `isle@zickrian.github.io`)
 - Settings schema: `org.gnome.shell.extensions.material-isle`
   (fresh settings; the original Isle's dconf values are not migrated)
-- `version-name`: `1.8.6+material.4` for the 1.8.6 base
+- `version-name`: `1.8.6+material.5` for the 1.8.6 base
+- Password prompts in the island (`prompt-passwords`, off by
+  default): sudo/ssh/git ask via `tools/material-isle-ask`
+  (SUDO_ASKPASS/SSH_ASKPASS/GIT_ASKPASS) with a masked entry in the
+  peek; declined/timed-out prompts fall back to the terminal
 - CPU/memory sparkline history graphs in System (single-series
   sibling of upstream NetGraph, fed by the page's existing samples)
 - Pages themed: primary level/system bar fills (warm/hot semantics

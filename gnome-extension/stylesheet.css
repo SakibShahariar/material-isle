@@ -257,6 +257,8 @@
 }
 .isle-peek-title { font-size: 14px; font-weight: 600; }
 .isle-peek-subtitle { font-size: 12px; color: rgba(255, 255, 255, 0.5); }
+/* Material Isle fork: the password entry in a terminal prompt peek. */
+.isle-peek-entry { margin-top: 6px; min-height: 26px; padding: 3px 10px; border-radius: 8px; caret-color: #0a84ff; selection-background-color: #0a84ff; }
 .isle-peek-code {
     font-family: monospace;
     font-size: 12px;

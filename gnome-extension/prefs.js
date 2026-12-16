@@ -613,6 +613,8 @@ export default class IslePreferences extends ExtensionPreferences {
         behaviour.add(switchRow(settings, 'task-alerts', 'Terminal task alerts',
             'Commands running past the threshold (see tools/shell-hook.sh) show a running timer, then flash success or failure'));
         behaviour.add(spinRow(settings, 'task-threshold-sec', 'Task threshold', 'In seconds', 1, 120));
+        behaviour.add(switchRow(settings, 'prompt-passwords', 'Password prompts in the island',
+            'sudo, ssh and git ask here instead of the terminal, via tools/material-isle-ask as the askpass program'));
         behaviour.add(switchRow(settings, 'hover-tabs', 'Switch tabs on hover',
             'Rest the pointer on a tab to turn to its page'));
         behaviour.add(choiceRow(settings, 'auto-hide', 'Auto-hide', 'Hide the closed island; alerts still show, and pointing at its place brings it back', [
