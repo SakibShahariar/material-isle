@@ -190,12 +190,82 @@ class NetGraph extends St.DrawingArea {
     }
 });
 
+// Material Isle fork: a single-series sparkline (CPU/memory history), drawn like NetGraph
+// but scaled 0..1 fixed. Acts as the row's meter for `reading`/`setLevel` compatibility.
+const SparkGraph = GObject.registerClass({GTypeName: 'MaterialIsleSrcPagesSystemSparkGraph'},
+class SparkGraph extends St.DrawingArea {
+    _init() {
+        super._init({style_class: 'isle-system-graph isle-system-spark', x_expand: true, y_align: Clutter.ActorAlign.CENTER});
+        this._shares = [];
+        this._level = 0;
+        this.connect('repaint', area => this._paint(area));
+    }
+
+    set level(level) {
+        this._level = level;
+    }
+
+    setSeries(shares) {
+        const same = shares.length === this._shares.length && shares.every((share, i) => share === this._shares[i]);
+        if (same)
+            return;
+        this._shares = shares;
+        this.queue_repaint();
+    }
+
+    clear() {
+        this.setSeries([]);
+    }
+
+    _paint(area) {
+        const cr = area.get_context();
+        const [width, height] = area.get_surface_size();
+        if (width > 0 && height > 0) {
+            const color = area.get_theme_node().get_foreground_color();
+            const rgba = alpha => cr.setSourceRGBA(color.red / 255, color.green / 255, color.blue / 255, alpha);
+            const base = height - px(1);
+            rgba(0.12);
+            cr.setLineWidth(px(1));
+            cr.moveTo(0, base - px(0.5));
+            cr.lineTo(width, base - px(0.5));
+            cr.stroke();
+            const points = this._shares.map((share, index) => {
+                const step = width / (NET_WINDOW - 1);
+                const x = width - px(2) - (this._shares.length - 1 - index) * step;
+                return [x, base - Math.min(1, Math.max(0, share)) * (height - px(3))];
+            });
+            if (points.length > 1) {
+                cr.setLineCap(1);
+                cr.setLineJoin(1);
+                cr.setLineWidth(px(1.5));
+                cr.moveTo(points[0][0], points[0][1]);
+                for (const [x, y] of points.slice(1))
+                    cr.lineTo(x, y);
+                cr.lineTo(points.at(-1)[0], base);
+                cr.lineTo(points[0][0], base);
+                cr.closePath();
+                rgba(0.22);
+                cr.fill();
+                cr.moveTo(points[0][0], points[0][1]);
+                for (const [x, y] of points.slice(1))
+                    cr.lineTo(x, y);
+                rgba(0.9);
+                cr.stroke();
+                rgba(0.9);
+                cr.arc(points.at(-1)[0], points.at(-1)[1], px(1.8), 0, Math.PI * 2);
+                cr.fill();
+            }
+        }
+        cr.$dispose();
+    }
+});
+
 // One metric line: its name, a meter and a value — the figure itself, with any quieter detail (an amount, a
 // temperature) dimmer beside it.
 const SystemRow = GObject.registerClass({GTypeName: 'MaterialIsleSrcPagesSystemSystemRow'},
 class SystemRow extends St.BoxLayout {
     /** `network`: the network line, `graph` with its graph. */
-    _init(name, {network = false, graph = false} = {}) {
+    _init(name, {network = false, graph = false, spark = false} = {}) {
         super._init({style_class: 'isle-system-row'});
         this.add_child(label(name, 'isle-system-name'));
         this._unavailable = false;
@@ -230,7 +300,7 @@ class SystemRow extends St.BoxLayout {
             this.add_child(values);
             return;
         }
-        this._meter = new Meter();
+        this._meter = spark ? new SparkGraph() : new Meter();
         this.add_child(this._meter);
         this._value = label('—', 'isle-system-value', {x_expand: true});
         this._detail = label('', 'isle-system-detail');
@@ -265,6 +335,11 @@ class SystemRow extends St.BoxLayout {
             this._upRate.text = upText;
         this._downArrow.visible = this._upArrow.visible = !unavailable && downText !== '';
         this._dim([this._downRate, this._upRate], unavailable);
+    }
+
+    /** Material Isle fork: the sparkline's series (0..1 shares, oldest first). */
+    setSpark(shares) {
+        this._meter?.setSeries?.(shares);
     }
 
     /** The network line as words alone: `text`; `unavailable` dims it. */
@@ -335,6 +410,9 @@ export const SystemPage = GObject.registerClass({GTypeName: 'MaterialIsleSrcPage
         /** Recent network rates, plotted in the network graph (see `NET_WINDOW`), and when the last came (µs,
          * monotonic): kept between showings, so the graph reopens as it was and carries on. */
         this._netHistory = {down: [], up: [], at: 0};
+        /** Material Isle fork: recent CPU/memory shares for the sparkline rows. */
+        this._cpuHistory = [];
+        this._memHistory = [];
         /** How the GPU's use is read, once found (see `_probeGpu`); `probed` stops rescanning once nothing is. */
         this._gpu = {source: null, probed: false};
         /** The processor's temperature file, once found; `probed` likewise. */
@@ -371,8 +449,8 @@ export const SystemPage = GObject.registerClass({GTypeName: 'MaterialIsleSrcPage
     /** A stable four-line list, with a centred note when nothing is selected (or the switch is off). */
     _build() {
         this._rows = {
-            cpu: new SystemRow('CPU'),
-            memory: new SystemRow('Memory'),
+            cpu: new SystemRow('CPU', {spark: true}),
+            memory: new SystemRow('Memory', {spark: true}),
             gpu: new SystemRow('GPU'),
             network: this._networkRow(),
         };
@@ -581,10 +659,17 @@ export const SystemPage = GObject.registerClass({GTypeName: 'MaterialIsleSrcPage
             }
             const heat = degrees ? `${degrees}°C` : '';
             const heatLevel = degrees ? Monitor.temperatureLevel(degrees) : null;
-            if (usage !== null)
+            if (usage !== null) {
                 this._rows.cpu.setLevel(usage / 100, `${Math.round(usage)}%`, {detail: heat, detailLevel: heatLevel});
-            else if (!cpu || !keeps(this._rows.cpu))
+                this._cpuHistory.push(usage / 100);
+                while (this._cpuHistory.length > NET_WINDOW)
+                    this._cpuHistory.shift();
+                this._rows.cpu.setSpark(this._cpuHistory);
+            } else if (!cpu || !keeps(this._rows.cpu)) {
                 this._rows.cpu.setLevel(0, cpu ? '—' : 'Unavailable', {detail: cpu ? heat : '', detailLevel: cpu ? heatLevel : null, unavailable: true});
+                this._cpuHistory = [];
+                this._rows.cpu.setSpark([]);
+            }
         }
 
         if (flags.memory) {
@@ -592,8 +677,14 @@ export const SystemPage = GObject.registerClass({GTypeName: 'MaterialIsleSrcPage
             if (memory) {
                 const amount = Monitor.formatBytesOf(memory.usedKb * 1024, memory.totalKb * 1024);
                 this._rows.memory.setLevel(memory.share, `${Math.round(memory.share * 100)}%`, {detail: amount});
+                this._memHistory.push(memory.share);
+                while (this._memHistory.length > NET_WINDOW)
+                    this._memHistory.shift();
+                this._rows.memory.setSpark(this._memHistory);
             } else {
                 this._rows.memory.setLevel(0, 'Unavailable', {unavailable: true});
+                this._memHistory = [];
+                this._rows.memory.setSpark([]);
             }
         }
 

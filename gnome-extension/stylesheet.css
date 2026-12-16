@@ -1300,6 +1300,8 @@
 .isle-system-detail.warm { color: #ffd60a; }
 .isle-system-detail.hot { color: #ff453a; }
 .isle-system-graph { height: 24px; }
+/* Material Isle fork: CPU/memory sparklines draw in the theme primary. */
+.isle-system-spark { color: #0a84ff; }
 .isle-system-net-value { spacing: 11px; }
 .isle-system-net-pair { spacing: 3px; }
 .isle-system-arrow { font-size: 12px; font-weight: 600; color: rgba(255, 255, 255, 0.55); }

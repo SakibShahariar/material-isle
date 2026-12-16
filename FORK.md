@@ -13,7 +13,9 @@ Extension identity only — the `isled` daemon is untouched:
 - UUID: `material-isle@sakib.dev` (was `isle@zickrian.github.io`)
 - Settings schema: `org.gnome.shell.extensions.material-isle`
   (fresh settings; the original Isle's dconf values are not migrated)
-- `version-name`: `1.8.6+material.3` for the 1.8.6 base
+- `version-name`: `1.8.6+material.4` for the 1.8.6 base
+- CPU/memory sparkline history graphs in System (single-series
+  sibling of upstream NetGraph, fed by the page's existing samples)
 - Pages themed: primary level/system bar fills (warm/hot semantics
   kept), secondary-container selected tabs/segments in all glass
   variants, primary timer ring + Start pill, primary empty-state
