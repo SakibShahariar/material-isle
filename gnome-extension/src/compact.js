@@ -38,7 +38,7 @@ const LARGE_SIZES = {
 };
 /** How near its end of the closed island a thin sign's or a text's ink comes at least (CSS px); a cover keeps the
  * inset concentric with the island's corner. */
-const EDGE_INK = 6;
+const EDGE_INK = 10;
 /** The island's height below the top bar, or in it, until it is laid out (see `vfunc_allocate`); and its
  * corners' radius (COMPACT_RADIUS and IN_BAR_RADIUS in controller.js). */
 const PILL_HEIGHT = {hanging: 32, inBar: 28};
@@ -477,11 +477,12 @@ export const CompactView = GObject.registerClass({GTypeName: 'MaterialIsleSrcCom
         // The day before the time, the two centred together; not beside an activity (music, a call, the timer, a
         // recording, the assistant at work), whose sides take its room. The unseen dot alone leaves it.
         const activity = (this._lead.visible && this._lead.child !== this._dot) || this._right.visible;
-        const date = this._settings.get_boolean('clock-date') && !activity && !this._privacy.recording;
-        this._clockDate.visible = date;
+        // The weather, when there is one, takes the date's place: one quieter group beside the time, never both.
         const weather = Boolean(this._weatherData) && !activity && !this._privacy.recording;
         this._weatherIcon.visible = weather;
         this._weatherText.visible = weather;
+        const date = this._settings.get_boolean('clock-date') && !weather && !activity && !this._privacy.recording;
+        this._clockDate.visible = date;
         // The time (and the day), each label measured itself, not the row round them, which may still give its size
         // from before; the moon's room on both sides of it.
         let time = 0, moonRoom = 0;

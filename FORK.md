@@ -13,7 +13,7 @@ Extension identity only — the `isled` daemon is untouched:
 - UUID: `material-isle@sakib.dev` (was `isle@zickrian.github.io`)
 - Settings schema: `org.gnome.shell.extensions.material-isle`
   (fresh settings; the original Isle's dconf values are not migrated)
-- `version-name`: `1.8.6+material.6` for the 1.8.6 base
+- `version-name`: `1.8.6+material.7` for the 1.8.6 base
 - Password prompts in the island (`prompt-passwords`, off by
   default): sudo/ssh/git ask via `tools/material-isle-ask`
   (SUDO_ASKPASS/SSH_ASKPASS/GIT_ASKPASS) with a masked entry in the
