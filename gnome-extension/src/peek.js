@@ -173,11 +173,11 @@ export const PeekView = GObject.registerClass({GTypeName: 'MaterialIsleSrcPeekPe
             ellipsize: Pango.EllipsizeMode.NONE});
         texts.add_child(this._code);
         // Material Isle fork: a password entry for terminal prompts (see alert.prompt).
-        this._promptEntry = new St.Entry({
+        this._promptEntry = new St.PasswordEntry({
             style_class: 'isle-peek-entry', visible: false, can_focus: true,
-            password_char: '●', hint_text: 'Password',
+            hint_text: 'Password',
         });
-        this._promptEntry.connect('activate', () => {
+        this._promptEntry.clutter_text.connect('activate', () => {
             const text = this._promptEntry.text;
             this._promptEntry.text = '';
             this._shown?.onPassword?.(text);

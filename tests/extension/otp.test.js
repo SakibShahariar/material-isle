@@ -37,6 +37,13 @@ test('the controller copy action uses the peek callback shape', () => {
     assert.ok(!controller.includes("label: 'Copy code', primary: true, activate:"));
 });
 
+test('the prompt entry uses St.PasswordEntry (no password_char on St.Entry in GNOME 51)', () => {
+    const peek = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), '../../gnome-extension/src/peek.js'), 'utf8');
+    assert.ok(peek.includes('new St.PasswordEntry({'));
+    assert.ok(!peek.includes('password_char'));
+    assert.ok(peek.includes("this._promptEntry.clutter_text.connect('activate'"));
+});
+
 test('only GSConnect sources count as phone notifications', () => {
     assert.ok(isGsconnect({_appId: 'org.gnome.Shell.Extensions.GSConnect'}));
     assert.ok(isGsconnect({policy: {id: 'org.gnome.Shell.Extensions.GSConnect'}}));
