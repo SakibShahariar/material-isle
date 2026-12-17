@@ -39,6 +39,8 @@ const LARGE_SIZES = {
 /** How near its end of the closed island a thin sign's or a text's ink comes at least (CSS px); a cover keeps the
  * inset concentric with the island's corner. */
 const EDGE_INK = 10;
+/** Material Isle fork: side padding past the concentric inset (CSS px), on every closed island. */
+const SIDE_PAD = 4;
 /** The island's height below the top bar, or in it, until it is laid out (see `vfunc_allocate`); and its
  * corners' radius (COMPACT_RADIUS and IN_BAR_RADIUS in controller.js). */
 const PILL_HEIGHT = {hanging: 32, inBar: 28};
@@ -388,9 +390,12 @@ export const CompactView = GObject.registerClass({GTypeName: 'MaterialIsleSrcCom
         const corner = this._pill ? pill / 2 : CORNER_RADIUS[place];
         const square = Math.round(px(size.art));
         const inset = Math.max(0, Math.round((px(pill) - square) / 2), Math.round(px(corner - size.artRadius)));
-        if (inset !== this._inset) {
-            this._inset = inset;
-            this._row.style = `padding: 0 ${cssLength(inset / uiScale())};`;
+        // Material Isle fork: a few pixels more at the ends than concentricity asks, so a cover or bars at an
+        // end (which keep no EDGE_INK floor) have real side padding, as the panel capsules' text does.
+        const pad = inset + Math.round(px(SIDE_PAD));
+        if (pad !== this._inset) {
+            this._inset = pad;
+            this._row.style = `padding: 0 ${cssLength(pad / uiScale())};`;
         }
         // Nothing is ever cut: the minutes left take their whole width (wider than the ring's square by an even number
         // of pixels, so both sides stay alike), and the island grows round them.
@@ -409,7 +414,7 @@ export const CompactView = GObject.registerClass({GTypeName: 'MaterialIsleSrcCom
         this._trail.x_align = right ? Clutter.ActorAlign.END : Clutter.ActorAlign.CENTER;
         // A cover keeps its place, concentric with the island's corner; anything thinner (a ring, bars, an icon, the
         // dots, the minutes' last stroke) is moved in until its ink is EDGE_INK from its end.
-        const least = Math.round(px(EDGE_INK)) - inset;
+        const least = Math.round(px(EDGE_INK)) - pad;
         const inkIn = (sign, slot) => sign instanceof Art || sign === this._assistant ? null
             : sign === this._minutes ? 0 : (slot - widthOf(sign)) / 2;
         const leadInk = this._lead.visible ? inkIn(this._lead.child, square) : null;
@@ -430,7 +435,7 @@ export const CompactView = GObject.registerClass({GTypeName: 'MaterialIsleSrcCom
         // On the right instead (Split pills off), the second cover is square again.
         if (this._right.child === this._secondArt)
             reshape(this._secondArt, size.art, size.artRadius);
-        // A capsule's actor ends `inset` before its circle (the row's padding), so its sign sits that far further in.
+        // A capsule's actor ends `pad` before its circle (the row's padding), so its sign sits that far further in.
         for (const capsule of capsules) {
             setWidth(capsule, round + px(4));
             if (capsule.height !== square)
@@ -442,7 +447,7 @@ export const CompactView = GObject.registerClass({GTypeName: 'MaterialIsleSrcCom
             if (sign) {
                 const [, signWidth] = stage ? sign.get_preferred_width(-1) : [0, square];
                 const [, signHeight] = stage ? sign.get_preferred_height(-1) : [0, square];
-                sign.set_position(Math.round((round - signWidth) / 2 + inset + px(4)), Math.round((square - signHeight) / 2));
+                sign.set_position(Math.round((round - signWidth) / 2 + pad), Math.round((square - signHeight) / 2));
             }
         }
         this._center.visible = !(this._pill && this._split && this._clockAway && this._lead.visible && right &&
@@ -453,7 +458,7 @@ export const CompactView = GObject.registerClass({GTypeName: 'MaterialIsleSrcCom
             this._rightSide.style = 'padding-left: 0;';
             for (const slot of [this._left, this._rightSide])
                 setWidth(slot, side + half);
-            this._contentWidth = 2 * (inset + side + half);
+            this._contentWidth = 2 * (pad + side + half);
             return;
         }
         if (this._left.style) {
@@ -504,7 +509,7 @@ export const CompactView = GObject.registerClass({GTypeName: 'MaterialIsleSrcCom
             this._contentWidth = 0;
             return;
         }
-        this._contentWidth = evenWidth(2 * inset + 2 * (side + gap) + time + moonRoom);
+        this._contentWidth = evenWidth(2 * pad + 2 * (side + gap) + time + moonRoom);
     }
 
     /** The song's label as wide as its words, SONG_MAX at most (cut short past it); that width, in stage pixels. */
