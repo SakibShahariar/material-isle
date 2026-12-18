@@ -13,7 +13,10 @@ Extension identity only — the `isled` daemon is untouched:
 - UUID: `material-isle@sakib.dev` (was `isle@zickrian.github.io`)
 - Settings schema: `org.gnome.shell.extensions.material-isle`
   (fresh settings; the original Isle's dconf values are not migrated)
-- `version-name`: `1.8.6+material.12` for the 1.8.6 base
+- `version-name`: `1.8.6+material.13` for the 1.8.6 base
+- Sound page (`src/pages/mixer.js`): a per-app volume mixer from the
+  shell's Gvc mixer (icon, name, slider, mute per stream);
+  `mixer-show-all` also lists virtual/event streams
 - Theme page (`src/pages/theme.js`, last tab): the live palette as
   copyable swatches (per Material role) and a wallpaper strip that sets
   the desktop wallpaper and, if `wallpaper-run-matugen` (on), re-runs
