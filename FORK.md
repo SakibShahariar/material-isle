@@ -13,7 +13,12 @@ Extension identity only — the `isled` daemon is untouched:
 - UUID: `material-isle@sakib.dev` (was `isle@zickrian.github.io`)
 - Settings schema: `org.gnome.shell.extensions.material-isle`
   (fresh settings; the original Isle's dconf values are not migrated)
-- `version-name`: `1.8.6+material.11` for the 1.8.6 base
+- `version-name`: `1.8.6+material.12` for the 1.8.6 base
+- Theme page (`src/pages/theme.js`, last tab): the live palette as
+  copyable swatches (per Material role) and a wallpaper strip that sets
+  the desktop wallpaper and, if `wallpaper-run-matugen` (on), re-runs
+  `matugen image` so the island follows the new colours. Settings →
+  Look: wallpaper folder (empty = Pictures) and that switch
 - The closed island's bars dance to real audio levels from cava
   (`compact-cava-bars`, on): a `Bars.setLevels()` hook replaces the
   made-up bounce while cava runs, falling back to it when cava stops

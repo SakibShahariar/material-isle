@@ -543,6 +543,14 @@ export default class IslePreferences extends ExtensionPreferences {
             ['standard', 'Standard'],
             ['large', 'Large'],
         ]));
+        const wallpaperFolder = new Adw.EntryRow({title: 'Wallpaper folder', text: settings.get_string('wallpaper-folder')});
+        wallpaperFolder.connect('notify::text', () => {
+            if (settings.get_string('wallpaper-folder') !== wallpaperFolder.text)
+                settings.set_string('wallpaper-folder', wallpaperFolder.text);
+        });
+        look.add(wallpaperFolder);
+        look.add(switchRow(settings, 'wallpaper-run-matugen', 'Regenerate the palette when a wallpaper is picked',
+            'The Theme page sets the wallpaper; with this on it also runs matugen, and the island follows the new colours live'));
         look.add(switchRow(settings, 'island-in-top-bar', 'Island inside the top bar',
             'Like a notch: the closed island never covers windows'));
         // One of the two, as the notch sits: below the bar, or inside it. A pill sizes itself.
@@ -1063,6 +1071,7 @@ const PAGES = [
     ['reminders', 'Reminders', 'object-select-symbolic', 'Your to-do list'],
     ['shelf', 'Shelf', 'edit-paste-symbolic', 'Clipboard history (Super+V), the files tray and sharing with a phone'],
     ['calendar', 'Calendar', 'x-office-calendar-symbolic', 'The month, its events and world clocks'],
+    ['theme', 'Theme', 'applications-graphics-symbolic', 'The live palette as copyable swatches, and a wallpaper picker'],
 ];
 
 /** The pages a shortcut of their own may open from anywhere, as the controller's SHORTCUT_PAGES, with their names. */

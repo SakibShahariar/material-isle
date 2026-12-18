@@ -54,6 +54,7 @@ import {TasksPage} from './pages/tasks.js';
 import {TimerPage} from './pages/timer.js';
 import {UsagePage} from './pages/usage.js';
 import {SystemPage} from './pages/system.js';
+import {ThemePage} from './pages/theme.js';
 import {ReminderWatcher} from './reminders.js';
 import * as Theme from './theme.js';
 import {GREETING, InstalledApps, UNDO_MS, VoiceView, stopUnit, actionTypes, aiSettings, openSetUp, openSignIn, runActions, signInHint, stopPending, voiceContext} from './voice.js';
@@ -510,6 +511,7 @@ export class Controller {
             () => new DevicesPage(this._daemon, size),
             () => new UsagePage(this._daemon, this._settings, size),
             () => new SystemPage(this._daemon, this._settings, size),
+            () => new ThemePage(this._daemon, this._settings, size),
         ];
     }
 

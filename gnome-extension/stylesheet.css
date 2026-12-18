@@ -859,6 +859,26 @@
 }
 .isle-cal-day.today .isle-cal-dot { background-color: #ffffff; }
 
+/* Material Isle fork: the Theme page (palette swatches and wallpapers). */
+.isle-theme-body { spacing: 10px; padding: 14px 20px 18px; }
+.isle-theme-header { spacing: 8px; }
+.isle-theme-title { font-size: 14px; font-weight: 700; letter-spacing: -0.1px; }
+.isle-theme-copied { font-size: 11px; font-weight: 600; color: rgba(255, 255, 255, 0.6); }
+.isle-theme-folder { font-size: 11px; color: rgba(255, 255, 255, 0.45); }
+.isle-theme-row { spacing: 6px; }
+.isle-theme-role { width: 76px; font-size: 12px; font-weight: 600; color: rgba(255, 255, 255, 0.85); }
+.isle-theme-chip { width: 26px; height: 20px; border-radius: 6px; }
+.isle-theme-chip:hover { box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.7); }
+.isle-theme-chip:focus { box-shadow: inset 0 0 0 2px #ffffff; }
+.isle-theme-swatch { border-radius: 6px; }
+.isle-theme-wallpapers { spacing: 6px; padding-top: 4px; }
+.isle-theme-wall-scroll { min-height: 62px; }
+.isle-theme-wall-row { spacing: 8px; padding: 2px; }
+.isle-theme-wall { padding: 3px; border-radius: 13px; }
+.isle-theme-wall:hover { background-color: rgba(255, 255, 255, 0.08); }
+.isle-theme-wall.chosen { box-shadow: inset 0 0 0 2px #ffffff; }
+.isle-theme-hint { font-size: 11px; color: rgba(255, 255, 255, 0.5); }
+
 /* Material Isle fork: current weather under the calendar day header. */
 .isle-cal-weather { spacing: 6px; padding: 2px 0 4px; }
 .isle-cal-weather-temp { font-size: 14px; font-weight: 600; }
@@ -1493,6 +1513,11 @@
 .isle-page.isle-large .isle-cal-day { font-size: 12.5px; }
 .isle-page.isle-large .isle-cal-tall .isle-cal-day { font-size: 14.5px; }
 .isle-page.isle-large .isle-cal-tall.isle-cal-six-weeks .isle-cal-day { font-size: 13.5px; }
+.isle-page.isle-large .isle-theme-title { font-size: 15.5px; }
+.isle-page.isle-large .isle-theme-copied { font-size: 12.5px; }
+.isle-page.isle-large .isle-theme-folder { font-size: 12.5px; }
+.isle-page.isle-large .isle-theme-role { font-size: 13.5px; }
+.isle-page.isle-large .isle-theme-hint { font-size: 12.5px; }
 .isle-page.isle-large .isle-cal-weather-temp { font-size: 15.5px; }
 .isle-page.isle-large .isle-cal-weather-info { font-size: 13.5px; }
 .isle-page.isle-large .isle-cal-day-name { font-size: 15.5px; }

@@ -53,6 +53,16 @@
       <summary>How large the island is, closed and open</summary>
       <description>"standard": 600 px wide, its pages 150 px tall. "large": 720 px wide and every page 210 px tall, each laid out for the room (a larger cover, timer ring and month, more rows and cards), its type 12% larger; alerts' type too; and the closed island a step larger, in a top bar 36 px tall rather than 34.</description>
     </key>
+    <key name="wallpaper-folder" type="s">
+      <default>''</default>
+      <summary>Wallpaper folder</summary>
+      <description>Where the Theme page looks for wallpapers. Empty: your Pictures folder.</description>
+    </key>
+    <key name="wallpaper-run-matugen" type="b">
+      <default>true</default>
+      <summary>Regenerate the palette when a wallpaper is picked</summary>
+      <description>On: picking a wallpaper on the Theme page also runs "matugen image" so the whole desktop (and the island, which follows colors.css) takes the new colours.</description>
+    </key>
     <key name="compact-cava-bars" type="b">
       <default>true</default>
       <summary>The closed island's bars follow the music</summary>
