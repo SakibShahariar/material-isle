@@ -590,6 +590,8 @@ export default class IslePreferences extends ExtensionPreferences {
         clock.add(date);
         clock.add(switchRow(settings, 'compact-song-title', 'Song title in the island',
             'The title and artist take the clock’s place while music plays'));
+        clock.add(switchRow(settings, 'compact-cava-bars', 'Bars follow the music',
+            'The bars by the cover dance with the actual audio (cava must be installed), not a made-up bounce'));
         clock.add(choiceRow(settings, 'top-bar-clock', 'Clock in the top bar',
             'An extra clock at the left or right end of the bar. Click it to open the calendar', [
                 ['off', 'Off'],

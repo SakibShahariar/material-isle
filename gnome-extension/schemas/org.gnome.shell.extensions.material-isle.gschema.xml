@@ -53,6 +53,11 @@
       <summary>How large the island is, closed and open</summary>
       <description>"standard": 600 px wide, its pages 150 px tall. "large": 720 px wide and every page 210 px tall, each laid out for the room (a larger cover, timer ring and month, more rows and cards), its type 12% larger; alerts' type too; and the closed island a step larger, in a top bar 36 px tall rather than 34.</description>
     </key>
+    <key name="compact-cava-bars" type="b">
+      <default>true</default>
+      <summary>The closed island's bars follow the music</summary>
+      <description>While a song plays, the bars beside the cover dance to the actual audio levels (cava must be installed), instead of a made-up bounce.</description>
+    </key>
     <key name="clock-date" type="b">
       <default>false</default>
       <summary>The day beside the closed island's clock</summary>

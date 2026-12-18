@@ -826,6 +826,23 @@ class Bars extends St.BoxLayout {
         return [0.45, 1, 0.7, 0.35, 0.8][index % 5];
     }
 
+    /** Material Isle fork: stands the bars at `levels` (0..1, from cava), instead of bouncing on their own. Each
+     * bar takes the loudest of its share of the bands. Null goes back to resting. */
+    setLevels(levels) {
+        this._stop();
+        this._bars.forEach((bar, index) => {
+            bar.remove_all_transitions();
+            if (!levels) {
+                bar.scale_y = this._rest(index);
+                return;
+            }
+            const share = levels.slice(Math.floor(index * levels.length / this._bars.length),
+                Math.max(Math.floor(index * levels.length / this._bars.length) + 1,
+                    Math.floor((index + 1) * levels.length / this._bars.length)));
+            bar.scale_y = Math.max(0.12, Math.min(1, Math.max(0, ...share)));
+        });
+    }
+
     /** Animates the bars. Costs a redraw per frame, so only use when visible. */
     set playing(playing) {
         if (playing === this._playing)

@@ -9,6 +9,7 @@ import PangoCairo from 'gi://PangoCairo';
 import St from 'gi://St';
 
 import {paletteFor} from './bot.js';
+import {CavaSource} from './cava.js';
 import {BotIcon} from './botIcon.js';
 import {cssLength, displayScale, iconSize, onUiScale, px, uiScale} from './compat.js';
 import {fitSigns} from './barRules.js';
@@ -250,6 +251,10 @@ export const CompactView = GObject.registerClass({GTypeName: 'MaterialIsleSrcCom
         this._privacyDots = new PrivacyDots();
         this._trail.add_child(this._privacyDots);
         this._bars = new Bars({height: 16});
+        // Material Isle fork: real audio levels for the bars (Settings → Clock → "Bars follow the music").
+        this._barsPlaying = false;
+        this._cava = new CavaSource(levels => this._onCavaFrame(levels));
+        this._cavaSetting = settings.connect('changed::compact-cava-bars', () => this._syncBars());
         // The timer alone: the minutes left on the right, in its colour, as the ring on the left fills. Moved on with
         // the ring (see `_refreshRing`), never each second.
         this._countdown = new St.Label({style_class: 'isle-compact-countdown', y_align: Clutter.ActorAlign.CENTER});
@@ -900,7 +905,24 @@ export const CompactView = GObject.registerClass({GTypeName: 'MaterialIsleSrcCom
     /** Bars dance only when on screen, the user is here and the song plays. */
     _syncBars() {
         const playing = this.mapped && !this._idle && Playback.isPlaying(this._daemon.state.nowPlaying);
-        this._bars.playing = playing;
+        this._barsPlaying = playing;
+        // Material Isle fork: with cava on, the bars dance to the actual audio instead of a made-up bounce.
+        const cava = playing && this._settings.get_boolean('compact-cava-bars');
+        if (cava) {
+            this._bars.playing = false;
+            this._cava.start();
+        } else {
+            this._cava.stop();
+            this._bars.playing = playing;
+        }
+    }
+
+    /** Cava's levels (0..1) per frame, or null when it stopped: the bars go back to bouncing, or resting. */
+    _onCavaFrame(levels) {
+        if (levels)
+            this._bars.setLevels(levels);
+        else
+            this._bars.playing = this._barsPlaying;
     }
 
     /** Shows how long the screen has been recording, once a second while on screen. */
@@ -959,6 +981,8 @@ export const CompactView = GObject.registerClass({GTypeName: 'MaterialIsleSrcCom
 
     /** Stops timers and signals, and destroys the signs not in a slot right now. */
     _onDestroy() {
+        this._cava.destroy();
+        this._settings.disconnect(this._cavaSetting);
         this._stopClock();
         for (const name of Object.keys(this._timeouts))
             this._cancel(name);
