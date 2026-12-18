@@ -859,6 +859,13 @@
 }
 .isle-cal-day.today .isle-cal-dot { background-color: #ffffff; }
 
+/* Material Isle fork: the Sound page (per-app volume mixer). */
+.isle-mixer-list { spacing: 4px; padding: 14px 20px 18px; }
+.isle-mixer-row { spacing: 10px; padding: 6px 8px; border-radius: 10px; background-color: rgba(255, 255, 255, 0.05); }
+.isle-mixer-name { width: 150px; font-size: 13px; font-weight: 600; }
+.isle-mixer-mute { padding: 4px; }
+.isle-mixer-empty { font-size: 13px; color: rgba(255, 255, 255, 0.5); }
+
 /* Material Isle fork: the Theme page (palette swatches and wallpapers). */
 .isle-theme-body { spacing: 10px; padding: 14px 20px 18px; }
 .isle-theme-header { spacing: 8px; }
@@ -1513,6 +1520,8 @@
 .isle-page.isle-large .isle-cal-day { font-size: 12.5px; }
 .isle-page.isle-large .isle-cal-tall .isle-cal-day { font-size: 14.5px; }
 .isle-page.isle-large .isle-cal-tall.isle-cal-six-weeks .isle-cal-day { font-size: 13.5px; }
+.isle-page.isle-large .isle-mixer-name { font-size: 14.5px; }
+.isle-page.isle-large .isle-mixer-empty { font-size: 14.5px; }
 .isle-page.isle-large .isle-theme-title { font-size: 15.5px; }
 .isle-page.isle-large .isle-theme-copied { font-size: 12.5px; }
 .isle-page.isle-large .isle-theme-folder { font-size: 12.5px; }

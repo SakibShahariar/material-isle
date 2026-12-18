@@ -10,8 +10,9 @@ import {CARD_PAGES, EDGE, GAP, SIDE_ROOM, SIZES, balancedRows, cardWidth, cardWi
 import {DEFAULT_ORDER} from '../../gnome-extension/src/pageOrder.js';
 import {textZoom} from '../../gnome-extension/src/textSizeRules.js';
 
-// Material Isle fork: Theme is a utility page like Shelf, with no Home card.
-const ALL = DEFAULT_ORDER.filter(name => name !== 'home' && name !== 'shelf' && name !== 'theme');
+// Material Isle fork: Theme and Sound are utility pages like Shelf, with no Home card.
+const UTILITY = ['shelf', 'theme', 'mixer'];
+const ALL = DEFAULT_ORDER.filter(name => name !== 'home' && !UTILITY.includes(name));
 const DISPLAYS = [[1280, 800], [1366, 768], [1920, 1080], [2560, 1440], [3440, 1440], [3840, 2160]];
 const SHOULDER = 22;
 

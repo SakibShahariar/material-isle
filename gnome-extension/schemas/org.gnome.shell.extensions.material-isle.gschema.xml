@@ -53,6 +53,11 @@
       <summary>How large the island is, closed and open</summary>
       <description>"standard": 600 px wide, its pages 150 px tall. "large": 720 px wide and every page 210 px tall, each laid out for the room (a larger cover, timer ring and month, more rows and cards), its type 12% larger; alerts' type too; and the closed island a step larger, in a top bar 36 px tall rather than 34.</description>
     </key>
+    <key name="mixer-show-all" type="b">
+      <default>false</default>
+      <summary>Mixer: every stream, not just apps</summary>
+      <description>Off, the Sound page lists only applications playing sound. On, it also lists virtual and event streams (system sounds, effects), as the shell's mixer knows them.</description>
+    </key>
     <key name="wallpaper-folder" type="s">
       <default>''</default>
       <summary>Wallpaper folder</summary>

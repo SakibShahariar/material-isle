@@ -623,6 +623,8 @@ export default class IslePreferences extends ExtensionPreferences {
         behaviour.add(switchRow(settings, 'task-alerts', 'Terminal task alerts',
             'Commands running past the threshold (see tools/shell-hook.sh) show a running timer, then flash success or failure'));
         behaviour.add(spinRow(settings, 'task-threshold-sec', 'Task threshold', 'In seconds', 1, 120));
+        behaviour.add(switchRow(settings, 'mixer-show-all', 'Sound page: every stream',
+            'Off, only applications playing sound; on, also virtual and event streams (system sounds, effects)'));
         behaviour.add(switchRow(settings, 'prompt-passwords', 'Password prompts in the island',
             'sudo, ssh and git ask here instead of the terminal, via tools/material-isle-ask as the askpass program'));
         behaviour.add(switchRow(settings, 'hover-tabs', 'Switch tabs on hover',
@@ -1072,6 +1074,7 @@ const PAGES = [
     ['shelf', 'Shelf', 'edit-paste-symbolic', 'Clipboard history (Super+V), the files tray and sharing with a phone'],
     ['calendar', 'Calendar', 'x-office-calendar-symbolic', 'The month, its events and world clocks'],
     ['theme', 'Theme', 'applications-graphics-symbolic', 'The live palette as copyable swatches, and a wallpaper picker'],
+    ['mixer', 'Sound', 'multimedia-volume-control-symbolic', 'A volume slider and mute for each app playing sound'],
 ];
 
 /** The pages a shortcut of their own may open from anywhere, as the controller's SHORTCUT_PAGES, with their names. */
