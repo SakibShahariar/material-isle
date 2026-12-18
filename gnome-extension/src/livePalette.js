@@ -114,6 +114,12 @@ export function overridesCss(p) {
     const [orr, og, ob] = rgbOf('#' + p.outlineVariant);
     const [shr, shg, shb] = rgbOf('#' + p.surfaceHigh);
     const [xhr, xhg, xhb] = rgbOf('#' + p.surfaceHighest);
+    // The sheet has variant rules for most components (translucent / glass-mid /
+    // glass-dark) that tie the boosted override on specificity and win by
+    // carrying one more class: mirror each override under the same variants so
+    // it ties too and wins by order (the overrides come last).
+    const mirror = (selector, body) => ['#isleIsland.isle-translucent ', '#isleIsland.isle-glass-mid ',
+        '#isleIsland.isle-glass-dark '].map(variant => `${variant}${selector} { ${body} }`).join('\n');
     const accent = `
 .isle-pill-accent, .isle-cal-primary,
 .isle-cal-primary:hover, .isle-cal-primary:focus { color: #${p.onPrimary}; }
@@ -231,6 +237,19 @@ export function overridesCss(p) {
 .isle-home-row-title { font-weight: 700; }
 .isle-home-row-detail { color: #${p.onSurfaceVariant}; }
 .isle-home-row-figure { color: #${p.primary}; }
+
+/* Mirrored under the glass variants (see the mirror helper above). */
+${mirror('.isle-notification-row', `background-color: rgba(${shr}, ${shg}, ${shb}, 0.85);`)}
+${mirror('.isle-notification-row:hover', `background-color: rgba(${xhr}, ${xhg}, ${xhb}, 0.9);`)}
+${mirror('.isle-notification-glyph', `background-color: #${p.primary}; color: #${p.onPrimary};`)}
+${mirror('.isle-notification-title', `color: #${p.onSurface}; font-weight: 700;`)}
+${mirror('.isle-notification-body', `color: #${p.onSurfaceVariant};`)}
+${mirror('.isle-notification-time', `color: #${p.primary}; font-weight: 600;`)}
+${mirror('.isle-notification-dismiss', `color: #${p.onSurfaceVariant}; background-color: rgba(${xhr}, ${xhg}, ${xhb}, 0.9);`)}
+${mirror('.isle-notification-action', `background-color: #${p.secondaryContainer}; color: #${p.onSecondaryContainer};`)}
+${mirror('.isle-notifications-clear', `background-color: #${p.secondaryContainer}; color: #${p.onSecondaryContainer};`)}
+${mirror('.isle-peek-title', `color: #${p.primary};`)}
+${mirror('.isle-peek-subtitle', `color: #${p.onSurfaceVariant};`)}
 .isle-level-fill, .isle-system-fill { background-color: #${p.primary}; }
 #isleIsland .isle-tab:checked, #isleIsland.isle-translucent .isle-tab:checked,
 #isleIsland.isle-glass-mid .isle-tab:checked, #isleIsland.isle-glass-dark .isle-tab:checked {

@@ -29,7 +29,7 @@ export function notificationBadge(gicon) {
         return new St.Icon({gicon, icon_size: iconSize(32), y_align: Clutter.ActorAlign.CENTER});
     return new St.Bin({
         style_class: 'isle-notification-glyph',
-        child: new St.Icon({gicon, icon_size: iconSize(19)}),
+        child: new St.Icon({gicon, icon_size: iconSize(22)}),
         y_align: Clutter.ActorAlign.CENTER,
     });
 }
