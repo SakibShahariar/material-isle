@@ -234,6 +234,8 @@ export function overridesCss(p) {
 #isleIsland.isle-translucent .isle-peek-actions .isle-pill-small {
   background-color: #${p.secondaryContainer}; color: #${p.onSecondaryContainer};
 }
+/* The unseen-notifications dot: the pill's accent, like the time, not upstream white. */
+.isle-unseen-dot { background-color: #${p.primary}; }
 .isle-home-row-title { font-weight: 700; }
 .isle-home-row-detail { color: #${p.onSurfaceVariant}; }
 .isle-home-row-figure { color: #${p.primary}; }

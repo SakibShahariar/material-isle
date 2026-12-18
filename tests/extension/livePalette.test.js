@@ -120,6 +120,8 @@ test('recolorStylesheet recolours, boosts specificity and appends overrides once
     assert.ok(out.includes('border-left-color: #b4d087'));
     assert.ok(out.includes('.isle-peek-title.isle-peek-title { color: #b4d087; }'));
     assert.ok(out.includes('.isle-notification-time.isle-notification-time { color: #b4d087;'));
+    // The unseen dot is the pill's accent, not upstream white.
+    assert.ok(out.includes('.isle-unseen-dot.isle-unseen-dot { background-color: #b4d087; }'));
 });
 
 test('no St.BoxLayout constructor uses the removed spacing property (GNOME 51)', () => {
