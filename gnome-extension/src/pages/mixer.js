@@ -62,6 +62,15 @@ class MixerPage extends Page {
         this._sync();
     }
 
+    /** Hidden, the rows go: their per-stream handlers would keep refreshing them for nothing. */
+    onDeactivate() {
+        for (const [id, row] of [...this._rows]) {
+            row.ids.forEach(signal => row.stream.disconnect(signal));
+            row.actor.destroy();
+            this._rows.delete(id);
+        }
+    }
+
     /** The streams to show: apps playing sound, or every stream with the setting on. */
     _streams() {
         const showAll = this._settings.get_boolean('mixer-show-all');

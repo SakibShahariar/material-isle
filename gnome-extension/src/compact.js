@@ -155,7 +155,8 @@ export const CompactView = GObject.registerClass({GTypeName: 'MaterialIsleSrcCom
     Signals: {'width-changed': {}},
 }, class CompactView extends St.Widget {
     /** `privacy` and `call` are the shell's recording and call watchers. */
-    _init(daemon, settings, privacy, call) {
+    /** `cava`: run the audio-level source for the bars (off for the copies on other displays). */
+    _init(daemon, settings, privacy, call, {cava = true} = {}) {
         super._init({
             style_class: 'isle-compact',
             layout_manager: new Clutter.BinLayout(),
@@ -252,8 +253,9 @@ export const CompactView = GObject.registerClass({GTypeName: 'MaterialIsleSrcCom
         this._trail.add_child(this._privacyDots);
         this._bars = new Bars({height: 16});
         // Material Isle fork: real audio levels for the bars (Settings → Clock → "Bars follow the music").
+        // One cava process for the session: the copies on other displays (mirror.js) leave it to the island.
         this._barsPlaying = false;
-        this._cava = new CavaSource(levels => this._onCavaFrame(levels));
+        this._cava = cava ? new CavaSource(levels => this._onCavaFrame(levels)) : null;
         this._cavaSetting = settings.connect('changed::compact-cava-bars', () => this._syncBars());
         // The timer alone: the minutes left on the right, in its colour, as the ring on the left fills. Moved on with
         // the ring (see `_refreshRing`), never each second.
@@ -907,12 +909,12 @@ export const CompactView = GObject.registerClass({GTypeName: 'MaterialIsleSrcCom
         const playing = this.mapped && !this._idle && Playback.isPlaying(this._daemon.state.nowPlaying);
         this._barsPlaying = playing;
         // Material Isle fork: with cava on, the bars dance to the actual audio instead of a made-up bounce.
-        const cava = playing && this._settings.get_boolean('compact-cava-bars');
+        const cava = playing && this._cava && this._settings.get_boolean('compact-cava-bars');
         if (cava) {
             this._bars.playing = false;
             this._cava.start();
         } else {
-            this._cava.stop();
+            this._cava?.stop();
             this._bars.playing = playing;
         }
     }
@@ -981,7 +983,7 @@ export const CompactView = GObject.registerClass({GTypeName: 'MaterialIsleSrcCom
 
     /** Stops timers and signals, and destroys the signs not in a slot right now. */
     _onDestroy() {
-        this._cava.destroy();
+        this._cava?.destroy();
         this._settings.disconnect(this._cavaSetting);
         this._stopClock();
         for (const name of Object.keys(this._timeouts))

@@ -20,7 +20,8 @@ import {Page} from './page.js';
 
 /** Thumbnail size, and how many wallpapers are listed at most (CSS px / count). */
 const THUMB = 56;
-const MAX_THUMBS = 60;
+// Each thumbnail loads its image: enough to browse, few enough not to read a whole folder at once.
+const MAX_THUMBS = 36;
 const COPIED_MS = 1200;
 /** The swatch rows, by Material role: the tokens shown in each. */
 const SWATCHES = [
@@ -63,7 +64,8 @@ class ThemePage extends Page {
         this.add_child(scroll);
 
         this._monitor = this._colorsFile.monitor_file(Gio.FileMonitorFlags.NONE, null);
-        this._monitorId = this._monitor.connect('changed', () => this._loadPalette());
+        // Only while the page shows: a hidden page need not restyle its swatches on every palette change.
+        this._monitorId = this._monitor.connect('changed', () => this.active && this._loadPalette());
         this._settingsIds = ['wallpaper-folder', 'wallpaper-run-matugen'].map(key =>
             settings.connect(`changed::${key}`, () => this._loadWallpapers()));
         this._backgroundId = this._background.connect('changed::picture-uri', () => this._syncChosen());

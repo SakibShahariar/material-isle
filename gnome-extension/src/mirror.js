@@ -29,7 +29,9 @@ export class MirrorIsland {
         /** The alert whose glow it shows (see the controller's `_tintMirror`). */
         this.glowAlert = null;
         this.island = new Island(settings);
-        this.compact = new CompactView(daemon, settings, privacy, call);
+        // The island's own cava drives every copy's bars? It cannot share it, so the copies keep the plain bounce:
+        // one cava process per session, not one per display.
+        this.compact = new CompactView(daemon, settings, privacy, call, {cava: false});
         this._peeks = [new PeekView(), new PeekView()];
         this.peek = this._peeks[0];
         for (const view of [this.compact, ...this._peeks])

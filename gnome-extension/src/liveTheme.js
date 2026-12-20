@@ -33,6 +33,7 @@ export class LiveTheme {
         this._debounceId = 0;
         this._overrideLoaded = false;
         this._appliedKey = null;
+        this._cssText = null;
     }
 
     start() {
@@ -82,10 +83,22 @@ export class LiveTheme {
             const tokens = parseTokens(colorsText);
             if (!tokens || this._destroyed)
                 return;
+            const palette = derivePalette(tokens);
+            // Colors.css is written a few times per Matugen run and may change without a
+            // visible difference: only recolour when the derived palette actually changed.
+            if (JSON.stringify(palette) === this._appliedKey)
+                return;
+            // The extension's own stylesheet only changes with an extension update
+            // (a re-login), so it is read once and kept.
+            if (this._cssText !== null) {
+                this._apply(recolorStylesheet(this._cssText, palette), palette);
+                return;
+            }
             this._readText(this._cssFile, cssText => {
                 if (cssText == null || this._destroyed)
                     return;
-                this._apply(recolorStylesheet(cssText, derivePalette(tokens)), derivePalette(tokens));
+                this._cssText = cssText;
+                this._apply(recolorStylesheet(cssText, palette), palette);
             });
         });
     }
