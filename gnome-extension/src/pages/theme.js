@@ -20,8 +20,9 @@ import {Page} from './page.js';
 
 /** Thumbnail size, and how many wallpapers are listed at most (CSS px / count). */
 const THUMB = 56;
-// Each thumbnail loads its image: enough to browse, few enough not to read a whole folder at once.
-const MAX_THUMBS = 36;
+// Thumbnails made at once (each loads an image), and the most image names listed from one folder.
+const THUMB_BATCH = 18;
+const MAX_LISTED = 1000;
 const COPIED_MS = 1200;
 /** The swatch rows, by Material role: the tokens shown in each. */
 const SWATCHES = [
@@ -49,6 +50,10 @@ class ThemePage extends Page {
         this._clipboard = St.Clipboard.get_default();
         this._copied = 0;
         this._chips = new Map();
+        /** Every image in the folder, and how many thumbnails of them are made (see `_appendThumbs`). */
+        this._wallFiles = [];
+        this._wallShown = 0;
+        this._thumbs = new Map();
 
         const body = new St.BoxLayout({...VERTICAL, style_class: 'isle-theme-body', x_expand: true});
         body.add_child(this._buildPalette());
@@ -110,6 +115,13 @@ class ThemePage extends Page {
             vscrollbar_policy: St.PolicyType.NEVER,
         });
         scroll.set_child(this._wallBox);
+        // Near the strip's end, the next batch of thumbnails is made.
+        this._wallAdjustment = scroll.hadjustment;
+        this._wallScrollId = scroll.hadjustment.connect('notify::value', () => {
+            const adjustment = scroll.hadjustment;
+            if (adjustment.value + adjustment.page_size >= adjustment.upper - 2 * THUMB)
+                this._appendThumbs(THUMB_BATCH);
+        });
         box.add_child(scroll);
         this._wallHint = label('', 'isle-theme-hint');
         box.add_child(this._wallHint);
@@ -168,20 +180,22 @@ class ThemePage extends Page {
         });
     }
 
-    /** Lists the folder's images as thumbnails, the current wallpaper marked. */
+    /** Lists the folder's images: every name is collected (cheap), while thumbnails (each loads an
+     * image) are made a batch at a time as the strip is scrolled. */
     async _loadWallpapers() {
         const io = this._cancellable;
         this._wallBox.destroy_all_children();
         this._thumbs = new Map();
+        this._wallFiles = [];
+        this._wallShown = 0;
         const folder = this._folder();
         this._folderLabel.text = folder.replace(GLib.get_home_dir(), '~');
         const dir = Gio.File.new_for_path(folder);
-        let children;
+        let enumerator;
         try {
-            const enumerator = await dir.enumerate_children_async(
+            enumerator = await dir.enumerate_children_async(
                 'standard::name,standard::type,standard::content-type',
                 Gio.FileQueryInfoFlags.NONE, GLib.PRIORITY_DEFAULT, io);
-            children = await enumerator.next_files_async(MAX_THUMBS * 2, GLib.PRIORITY_DEFAULT, io);
         } catch (e) {
             if (io.is_cancelled())
                 return;
@@ -189,16 +203,35 @@ class ThemePage extends Page {
                 ? 'Folder not found: set it in Settings → Look' : `Can’t read the folder: ${e.message}`;
             return;
         }
-        const files = children
-            .filter(info => info.get_file_type() === Gio.FileType.REGULAR &&
-                /^image\//.test(info.get_content_type() ?? ''))
-            .slice(0, MAX_THUMBS)
-            .map(info => dir.get_child(info.get_name()))
-            .sort((a, b) => a.get_basename().localeCompare(b.get_basename(), undefined, {numeric: true}));
+        const files = [];
+        try {
+            // Batches: a folder of hundreds never holds the main loop, and a cap keeps a huge one sane.
+            while (files.length < MAX_LISTED) {
+                const batch = await enumerator.next_files_async(64, GLib.PRIORITY_DEFAULT, io);
+                if (!batch.length)
+                    break;
+                for (const info of batch) {
+                    if (info.get_file_type() === Gio.FileType.REGULAR &&
+                        /^image\//.test(info.get_content_type() ?? ''))
+                        files.push(dir.get_child(info.get_name()));
+                }
+            }
+        } catch (e) {
+            if (io.is_cancelled())
+                return;
+        }
+        enumerator.close_async(GLib.PRIORITY_DEFAULT, null, () => {});
         if (io.is_cancelled())
             return;
-        this._wallHint.text = files.length ? '' : 'No images in this folder';
-        for (const file of files) {
+        files.sort((a, b) => a.get_basename().localeCompare(b.get_basename(), undefined, {numeric: true}));
+        this._wallFiles = files;
+        this._appendThumbs(THUMB_BATCH);
+        this._syncChosen();
+    }
+
+    /** Makes the next `count` thumbnails (each an image load), if not made yet. */
+    _appendThumbs(count) {
+        for (const file of this._wallFiles.slice(this._wallShown, this._wallShown + count)) {
             const thumb = new Art({size: THUMB, radius: 10});
             thumb.setPath(file.get_path());
             const button = new St.Button({style_class: 'isle-theme-wall', can_focus: true, child: thumb});
@@ -207,8 +240,20 @@ class ThemePage extends Page {
             button.connect('clicked', () => this._applyWallpaper(file));
             this._wallBox.add_child(button);
             this._thumbs.set(file.get_uri(), button);
+            this._wallShown++;
         }
-        this._syncChosen();
+        this._syncWallHint();
+    }
+
+    /** Says how much of the folder is listed, or nothing when it all is. */
+    _syncWallHint() {
+        const total = this._wallFiles.length;
+        if (!total)
+            this._wallHint.text = 'No images in this folder';
+        else if (this._wallShown < total)
+            this._wallHint.text = `${this._wallShown} of ${total} · scroll for more`;
+        else
+            this._wallHint.text = total >= MAX_LISTED ? `Showing the first ${MAX_LISTED}` : '';
     }
 
     /** Marks the thumbnail of the desktop's current wallpaper. */
@@ -248,6 +293,8 @@ class ThemePage extends Page {
             GLib.source_remove(this._copied);
         this._monitor.disconnect(this._monitorId);
         this._monitor.cancel();
+        if (this._wallScrollId)
+            this._wallAdjustment.disconnect(this._wallScrollId);
         this._settingsIds.forEach(id => this._settings.disconnect(id));
         this._background.disconnect(this._backgroundId);
     }
