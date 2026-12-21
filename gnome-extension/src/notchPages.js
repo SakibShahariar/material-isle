@@ -42,6 +42,9 @@ class SwitchRow extends St.Button {
         const box = new St.BoxLayout({x_expand: true});
         box.add_child(label(text, 'isle-notch-row-label', {x_expand: true}));
         if (!withSwitch) {
+            // An action, not a value: no toggle state for Space or the a11y layer
+            // to report as one (the popup's own key navigation reaches it all the same).
+            this.toggle_mode = false;
             this.add_child(box);
             return;
         }
