@@ -6,6 +6,23 @@ All notable changes to Isle are listed here. The format follows
 
 ## [Unreleased]
 
+### Added (Material Isle fork)
+
+- **Notch bar items:** every individual top bar item becomes its own interactive
+  Material Isle notch, drawn by the island's own silhouette shader and springs.
+- **Notch content architecture:** a notch's content is separate from the notch
+  (`notchContent.js`): GNOME's native menu (`NativeMenuContent`), or an Isle page
+  hosted in it (`IslePageContent`). Accessibility, Dwell Click and Input Sources use
+  Isle pages bound to GNOME's own settings and menu items; third-party items keep
+  their native menus.
+- **MenuGlass:** Isle's glass backdrop is drawn under native popups shown by a notch
+  (adapted from upstream 1.9.0).
+
+### Fixed
+
+- A queued notch redraw could run after the extension was disabled
+  (`can't access property "visible", this._container is null`).
+
 ## [1.8.6] - 2026-12-15
 
 Windows 10 joins Windows 11, hover opens the island every time on Windows, and the small tab opens in one move. On

@@ -128,10 +128,12 @@ export class BarNotches {
      * island's own way of deferring work to a frame (island.js `_queueGlow`), rather
      * than a GLib idle, which this shell's frame-driven loop may never reach. */
     _queue() {
-        if (this._laterId)
+        if (this._laterId || this._destroyed)
             return;
         this._laterId = global.compositor.get_laters().add(Meta.LaterType.BEFORE_REDRAW, () => {
             this._laterId = 0;
+            if (this._destroyed)
+                return false;
             try {
                 this._sync();
             } catch (e) {
@@ -615,6 +617,9 @@ export class BarNotches {
     }
 
     destroy() {
+        // Nothing queued may run against what is freed below (a signal fired
+        // while tearing down can queue one more update).
+        this._destroyed = true;
         if (this._laterId)
             global.compositor.get_laters().remove(this._laterId);
         this._laterId = 0;
