@@ -1204,19 +1204,23 @@ class Picture extends St.DrawingArea {
             // Material Isle fork: an outline over the picture (wallpaper cards' hover/chosen/key
             // rings): drawn here, after it, as anything on the frame itself is painted under it.
             if (this._ring) {
-                cr.setSourceRGBA(...this._ring);
-                cr.setLineWidth(px(2));
+                // [red, green, blue, alpha, width in CSS px]
+                const [red, green, blue, alpha, cssWidth = 2] = this._ring;
+                const line = px(cssWidth);
+                cr.setSourceRGBA(red, green, blue, alpha);
+                cr.setLineWidth(line);
                 // Inset by half the stroke so the outline sits whole inside the picture.
-                cr.translate(px(1), px(1));
-                roundedBox(cr, width - 2 * px(1), height - 2 * px(1),
-                    radii.map(radius => Math.max(0, radius - px(1))));
+                cr.translate(line / 2, line / 2);
+                roundedBox(cr, width - line, height - line,
+                    radii.map(radius => Math.max(0, radius - line / 2)));
                 cr.stroke();
             }
         }
         cr.$dispose();
     }
 
-    /** An outline over the picture as RGBA 0..1 (see the fork's ring drawing), or null for none. */
+    /** An outline over the picture as [red, green, blue, alpha] 0..1 and an optional width in CSS px
+     * (see the fork's ring drawing), or null for none. */
     set ring(rgba) {
         this._ring = rgba;
         this.queue_repaint();

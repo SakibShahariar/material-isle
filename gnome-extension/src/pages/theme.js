@@ -211,12 +211,15 @@ class ThemePage extends Page {
             });
             this._wallBox.add_child(button);
             const uri = file.get_uri();
-            // One ring per card, by state: the card with the keys, or the chosen wallpaper. Hover only
-            // lifts the card (below), so several rings never show at once.
+            // The rings read differently: the card with the keys gets a bright thin one, the chosen
+            // wallpaper a wider dimmer one. Hover only lifts the card (below).
             const syncRing = () => {
-                const alpha = button.has_style_class_name('kbd') ? 1
-                    : button.has_style_class_name('chosen') ? 0.85 : 0;
-                picture.ring = alpha ? [1, 1, 1, alpha] : null;
+                if (button.has_style_class_name('kbd'))
+                    picture.ring = [1, 1, 1, 1, 2];
+                else if (button.has_style_class_name('chosen'))
+                    picture.ring = [1, 1, 1, 0.55, 3];
+                else
+                    picture.ring = null;
             };
             this._cards.set(uri, {button, frame, picture, syncRing});
             this._animateIn(button);
