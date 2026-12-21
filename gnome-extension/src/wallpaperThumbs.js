@@ -15,8 +15,8 @@ import GLib from 'gi://GLib';
 
 import {thumbKey} from './wallpaperRules.js';
 
-/** Decoded at this many pixels a side: twice a card's longest side, for HiDPI. */
-const EDGE = 256;
+/** Decoded at this many pixels a side: twice a card's longest side (150 CSS px), for HiDPI. */
+const EDGE = 320;
 /** Decodes running at once: more read a folder faster but spike the loop and the disk. */
 const AT_ONCE = 2;
 
@@ -59,7 +59,8 @@ export class WallpaperThumbs {
                     }
                 });
         });
-        const cache = `${this._dir}/${thumbKey(path, info.get_attribute_uint64('time::modified'))}.png`;
+        // The decode size is part of the name: a bigger card never reuses a smaller preview.
+        const cache = `${this._dir}/${thumbKey(path, info.get_attribute_uint64('time::modified'))}-${EDGE}.png`;
         if (GLib.file_test(cache, GLib.FileTest.EXISTS))
             return cache;
         return this._queued(() => this._decode(path, cache));

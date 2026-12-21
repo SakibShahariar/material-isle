@@ -23,7 +23,7 @@ import {Page} from './page.js';
 
 /** A card's picture width in CSS px (16:9, as Caelestia's launcher shows them; the size itself is in
  * stylesheet.css, .isle-wall-frame). */
-const CARD_WIDTH = 112;
+const CARD_WIDTH = 150;
 // Thumbnails made at once, and the most image names listed from one folder.
 const THUMB_BATCH = 18;
 const MAX_LISTED = 1000;
