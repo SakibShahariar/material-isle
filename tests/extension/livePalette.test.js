@@ -67,6 +67,15 @@ test('derivePalette passes tokens through and derives the semantic hues', () => 
     assert.notEqual(p.primaryActive, p.primary);
 });
 
+test('the notch top bar rules are added only when asked', () => {
+    const palette = derivePalette(parseTokens(COLORS));
+    const plain = recolorStylesheet('', palette);
+    const notched = recolorStylesheet('', palette, {notchTopBar: true});
+    assert.ok(!plain.includes('#panel#panel .panel-button'));
+    assert.ok(notched.includes('#panel#panel .panel-button'));
+    assert.ok(notched.includes('border-radius: 0 0 14px 14px !important;'));
+});
+
 test('every hex in the shipped stylesheet has a live mapping', () => {
     const css = readFileSync(resolve(root, 'stylesheet.css'), 'utf8');
     const map = upstreamColorMap(derivePalette(parseTokens(COLORS)));

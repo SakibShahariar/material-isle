@@ -530,6 +530,8 @@ export default class IslePreferences extends ExtensionPreferences {
             'Turn off to let your theme or another extension style the bar'));
         bar.add(topBarRow(settings, window));
         bar.add(blackBesideWindowsRow(settings, window));
+        look.add(switchRow(settings, 'notch-top-bar', 'Notch top bar',
+            'Every top bar capsule flat to the top edge with rounded bottom corners, as the island hangs'));
         look.add(choiceRow(settings, 'animation-style', 'Animation style', 'How the island moves between sizes; some presets sweep a shine across it as it opens', [
             ['isle', 'Isle'],
             ['spring', 'Spring'],

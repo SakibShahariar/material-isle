@@ -287,7 +287,7 @@ export class Controller {
         // it changes, restyling the islands when it does. Before the island
         // is built the callback is a no-op: the palette is already applied
         // by the time the views paint.
-        this._liveTheme = new LiveTheme(extension.dir.get_path(), () => {
+        this._liveTheme = new LiveTheme(extension.dir.get_path(), this._settings, () => {
             if (this._island)
                 this._syncTheme();
         });

@@ -20,7 +20,13 @@ import * as Theme from './theme.js';
 const DEBOUNCE_MS = 300;
 
 export class LiveTheme {
-    constructor(extensionDir, onChange) {
+    constructor(extensionDir, settings, onChange) {
+        this._settings = settings;
+        this._notchTopBar = settings?.get_boolean('notch-top-bar') ?? false;
+        this._notchChanged = settings?.connect('changed::notch-top-bar', () => {
+            this._notchTopBar = this._settings.get_boolean('notch-top-bar');
+            this._reload();
+        }) ?? 0;
         this._destroyed = false;
         this._cancellable = new Gio.Cancellable();
         this._colorsFile = Gio.File.new_for_path(
@@ -85,20 +91,23 @@ export class LiveTheme {
                 return;
             const palette = derivePalette(tokens);
             // Colors.css is written a few times per Matugen run and may change without a
-            // visible difference: only recolour when the derived palette actually changed.
-            if (JSON.stringify(palette) === this._appliedKey)
+            // visible difference: only recolour when what is applied (palette and the
+            // notch setting) actually changed.
+            const notch = this._settings?.get_boolean('notch-top-bar') ?? false;
+            this._notchTopBar = notch;
+            if (JSON.stringify([palette, notch]) === this._appliedKey)
                 return;
             // The extension's own stylesheet only changes with an extension update
             // (a re-login), so it is read once and kept.
             if (this._cssText !== null) {
-                this._apply(recolorStylesheet(this._cssText, palette), palette);
+                this._apply(recolorStylesheet(this._cssText, palette, {notchTopBar: notch}), palette, notch);
                 return;
             }
             this._readText(this._cssFile, cssText => {
                 if (cssText == null || this._destroyed)
                     return;
                 this._cssText = cssText;
-                this._apply(recolorStylesheet(cssText, palette), palette);
+                this._apply(recolorStylesheet(cssText, palette, {notchTopBar: notch}), palette, notch);
             });
         });
     }
@@ -114,8 +123,8 @@ export class LiveTheme {
         this._overrideLoaded = false;
     }
 
-    _apply(cssText, palette) {
-        const key = JSON.stringify(palette);
+    _apply(cssText, palette, notch = this._notchTopBar) {
+        const key = JSON.stringify([palette, notch]);
         if (key === this._appliedKey)
             return;
         this._appliedKey = key;
@@ -144,6 +153,10 @@ export class LiveTheme {
 
     destroy() {
         this._destroyed = true;
+        if (this._notchChanged && this._settings)
+            this._settings.disconnect(this._notchChanged);
+        this._notchChanged = 0;
+        this._settings = null;
         this._cancellable?.cancel();
         this._cancellable = null;
         if (this._debounceId) {
