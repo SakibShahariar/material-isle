@@ -13,15 +13,21 @@ Extension identity only — the `isled` daemon is untouched:
 - UUID: `material-isle@sakib.dev` (was `isle@zickrian.github.io`)
 - Settings schema: `org.gnome.shell.extensions.material-isle`
   (fresh settings; the original Isle's dconf values are not migrated)
-- `version-name`: `1.8.6+material.17` for the 1.8.6 base
+- `version-name`: `1.8.6+material.18` for the 1.8.6 base
 - Sound page (`src/pages/mixer.js`): a per-app volume mixer from the
   shell's Gvc mixer (icon, name, slider, mute per stream);
   `mixer-show-all` also lists virtual/event streams
 - Wallpaper page (`src/pages/theme.js`, page name `theme`, last
-  tab): a strip of the wallpaper folder (lazy thumbnails, up to 1000
-  listed) that sets the desktop wallpaper and, if `wallpaper-run-matugen`
-  (on), re-runs `matugen image` so the island follows the new colours.
-  Settings → Look: wallpaper folder (empty = Pictures) and that switch
+  tab), after Caelestia's launcher strip: 16:9 rounded cards with names,
+  the current one lit, added lazily (up to 1000 listed). Previews are
+  decoded once at card scale off the main loop and cached as PNGs
+  (`src/wallpaperThumbs.js`, max 2 at a time, keyed by path+mtime in
+  `wallpaperRules.js`), so a folder of camera-sized photos neither slows
+  the first open nor stalls the shell, and reopens are instant. The page
+  does not re-list an unchanged folder. Picking a card sets the desktop
+  wallpaper and, if `wallpaper-run-matugen` (on), re-runs `matugen image`
+  so the island follows the new colours. Settings → Look: wallpaper
+  folder (empty = Pictures) and that switch
 - The closed island's bars dance to real audio levels from cava
   (`compact-cava-bars`, on): a `Bars.setLevels()` hook replaces the
   made-up bounce while cava runs, falling back to it when cava stops

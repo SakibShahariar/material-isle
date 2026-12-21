@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Sakib Shahariar
 
-// Material Isle fork, from unixporn rice wallpaper pickers: a strip of the
-// wallpaper folder that sets the desktop wallpaper and, if wanted, re-runs
-// Matugen -- whose output the island follows at runtime (liveTheme.js).
-// Thumbnail names are listed in full; thumbnails themselves (each an image
-// load) are made a batch at a time as the strip is scrolled.
+// Material Isle fork, after Caelestia's launcher wallpaper strip: a row of
+// 16:9 rounded cards with their names under them, the current wallpaper lit.
+// Clicking one sets the desktop wallpaper and, if wanted, re-runs Matugen --
+// whose output the island follows at runtime (liveTheme.js). Preview images
+// are decoded once at card scale and cached (wallpaperThumbs.js), so opening
+// the page is cheap and a folder of camera-sized photos never stalls the
+// shell; cards are added a batch at a time as the strip is scrolled.
 
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
@@ -14,12 +16,15 @@ import GObject from 'gi://GObject';
 import St from 'gi://St';
 
 import {VERTICAL} from '../compat.js';
-import {Art, label} from '../widgets.js';
+import {isWallpaperImage} from '../wallpaperRules.js';
+import {WallpaperThumbs} from '../wallpaperThumbs.js';
+import {Picture, label} from '../widgets.js';
 import {Page} from './page.js';
 
-/** Thumbnail size in CSS px. */
-const THUMB = 56;
-// Thumbnails made at once (each loads an image), and the most image names listed from one folder.
+/** A card's picture width in CSS px (16:9, as Caelestia's launcher shows them; the size itself is in
+ * stylesheet.css, .isle-wall-frame). */
+const CARD_WIDTH = 112;
+// Thumbnails made at once, and the most image names listed from one folder.
 const THUMB_BATCH = 18;
 const MAX_LISTED = 1000;
 
@@ -36,10 +41,13 @@ class ThemePage extends Page {
         this._settings = settings;
         this._cancellable = new Gio.Cancellable();
         this._background = new Gio.Settings({schema_id: 'org.gnome.desktop.background'});
-        /** Every image in the folder, and how many thumbnails of them are made (see `_appendThumbs`). */
+        this._previews = new WallpaperThumbs();
+        /** Every image in the folder, how many cards of them are made, and the folder they came from. */
         this._wallFiles = [];
         this._wallShown = 0;
-        this._thumbs = new Map();
+        this._listedFolder = null;
+        /** uri -> {button, frame, picture}, to mark the current one and drop stale previews. */
+        this._cards = new Map();
 
         const body = new St.BoxLayout({...VERTICAL, style_class: 'isle-theme-body', x_expand: true});
         body.add_child(this._buildWallpapers());
@@ -54,12 +62,15 @@ class ThemePage extends Page {
         this.add_child(scroll);
 
         this._settingsIds = ['wallpaper-folder', 'wallpaper-run-matugen'].map(key =>
-            settings.connect(`changed::${key}`, () => this._loadWallpapers()));
+            settings.connect(`changed::${key}`, () => {
+                this._listedFolder = null;
+                this._loadWallpapers();
+            }));
         this._backgroundId = this._background.connect('changed::picture-uri', () => this._syncChosen());
         this.connect('destroy', () => this._onDestroy());
     }
 
-    /** The wallpaper block: where it looks, a strip of thumbnails, and a hint about what is listed. */
+    /** The strip: where it looks, the cards, and a hint about what is listed. */
     _buildWallpapers() {
         const box = new St.BoxLayout({...VERTICAL, style_class: 'isle-theme-wallpapers'});
         const header = new St.BoxLayout({style_class: 'isle-theme-header'});
@@ -74,11 +85,11 @@ class ThemePage extends Page {
             vscrollbar_policy: St.PolicyType.NEVER,
         });
         scroll.set_child(this._wallBox);
-        // Near the strip's end, the next batch of thumbnails is made.
+        // Near the strip's end, the next batch of cards is made.
         this._wallAdjustment = scroll.hadjustment;
         this._wallScrollId = scroll.hadjustment.connect('notify::value', () => {
             const adjustment = scroll.hadjustment;
-            if (adjustment.value + adjustment.page_size >= adjustment.upper - 2 * THUMB)
+            if (adjustment.value + adjustment.page_size >= adjustment.upper - 3 * CARD_WIDTH)
                 this._appendThumbs(THUMB_BATCH);
         });
         box.add_child(scroll);
@@ -96,20 +107,25 @@ class ThemePage extends Page {
     }
 
     onActivate() {
+        // Already listed: the cards are there (its previews load from the cache in a moment).
+        if (this._listedFolder === this._folder())
+            return;
         this._loadWallpapers();
     }
 
     onDeactivate() {
+        this._previews.cancel();
         this._cancellable.cancel();
         this._cancellable = new Gio.Cancellable();
+        // Cancelled previews resolve empty: listed again next time, from the cache.
+        this._listedFolder = null;
     }
 
-    /** Lists the folder's images: every name is collected (cheap), while thumbnails (each loads an
-     * image) are made a batch at a time as the strip is scrolled. */
+    /** Lists the folder's images: every name is collected (cheap), cards are made a batch at a time. */
     async _loadWallpapers() {
         const io = this._cancellable;
         this._wallBox.destroy_all_children();
-        this._thumbs = new Map();
+        this._cards = new Map();
         this._wallFiles = [];
         this._wallShown = 0;
         const folder = this._folder();
@@ -135,8 +151,7 @@ class ThemePage extends Page {
                 if (!batch.length)
                     break;
                 for (const info of batch) {
-                    if (info.get_file_type() === Gio.FileType.REGULAR &&
-                        /^image\//.test(info.get_content_type() ?? ''))
+                    if (info.get_file_type() === Gio.FileType.REGULAR && isWallpaperImage(info.get_content_type()))
                         files.push(dir.get_child(info.get_name()));
                 }
             }
@@ -149,21 +164,33 @@ class ThemePage extends Page {
             return;
         files.sort((a, b) => a.get_basename().localeCompare(b.get_basename(), undefined, {numeric: true}));
         this._wallFiles = files;
+        this._listedFolder = folder;
         this._appendThumbs(THUMB_BATCH);
         this._syncChosen();
     }
 
-    /** Makes the next `count` thumbnails (each an image load), if not made yet. */
+    /** Makes the next `count` cards (each asks for a cached preview), if not made yet. */
     _appendThumbs(count) {
         for (const file of this._wallFiles.slice(this._wallShown, this._wallShown + count)) {
-            const thumb = new Art({size: THUMB, radius: 10});
-            thumb.setPath(file.get_path());
-            const button = new St.Button({style_class: 'isle-theme-wall', can_focus: true, child: thumb});
+            const frame = new St.Bin({style_class: 'isle-wall-frame', clip_to_allocation: true});
+            const picture = new Picture(frame);
+            frame.set_child(picture);
+            const name = label(file.get_basename().replace(/\.[^.]+$/, ''), 'isle-wall-name');
+            const column = new St.BoxLayout({...VERTICAL, style_class: 'isle-wall-column'});
+            column.add_child(frame);
+            column.add_child(name);
+            const button = new St.Button({style_class: 'isle-wall-button', can_focus: true, child: column});
             button.tooltip_text = file.get_basename();
             button.accessible_name = `Wallpaper ${file.get_basename()}`;
             button.connect('clicked', () => this._applyWallpaper(file));
             this._wallBox.add_child(button);
-            this._thumbs.set(file.get_uri(), button);
+            const uri = file.get_uri();
+            this._cards.set(uri, {button, frame, picture});
+            // The preview decoded once (or already cached): shown only if this card is still the one for it.
+            this._previews.get(file.get_path()).then(preview => {
+                if (preview && this._cards.get(uri)?.picture === picture)
+                    picture.load(preview);
+            });
             this._wallShown++;
         }
         this._syncWallHint();
@@ -180,11 +207,11 @@ class ThemePage extends Page {
             this._wallHint.text = total >= MAX_LISTED ? `Showing the first ${MAX_LISTED}` : '';
     }
 
-    /** Marks the thumbnail of the desktop's current wallpaper. */
+    /** Marks the card of the desktop's current wallpaper. */
     _syncChosen() {
         const uri = this._background.get_string('picture-uri');
-        for (const [each, button] of this._thumbs ?? [])
-            button.change_style_class_name('isle-theme-wall', each === uri ? 'isle-theme-wall chosen' : 'isle-theme-wall');
+        for (const [each, {button}] of this._cards ?? [])
+            button.change_style_class_name('isle-wall-button', each === uri ? 'isle-wall-button chosen' : 'isle-wall-button');
     }
 
     /** Sets the wallpaper (both schemes), then Matugen if wanted: its palette reaches the island live. */
@@ -212,6 +239,7 @@ class ThemePage extends Page {
     }
 
     _onDestroy() {
+        this._previews.destroy();
         this._cancellable.cancel();
         if (this._wallScrollId)
             this._wallAdjustment.disconnect(this._wallScrollId);
