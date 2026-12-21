@@ -13,10 +13,11 @@ Extension identity only — the `isled` daemon is untouched:
 - UUID: `material-isle@sakib.dev` (was `isle@zickrian.github.io`)
 - Settings schema: `org.gnome.shell.extensions.material-isle`
   (fresh settings; the original Isle's dconf values are not migrated)
-- `version-name`: `1.8.6+material.33` for the 1.8.6 base
-- "Notch top bar" (Look, off): every top bar button flat to the top
-  edge with rounded bottom corners, as the island hangs; applied by
-  the generated override and refreshed live
+- `version-name`: `1.8.6+material.34` for the 1.8.6 base
+- "Hide the top bar" (Top Bar, off): GNOME's whole panel box is hidden
+  while on (windows get the space) and given back when turned off or
+  when Isle is disabled, so the island is the only thing at the top of
+  the screen. Activities and quick settings are unreachable meanwhile.
 - Sound page (`src/pages/mixer.js`): a per-app volume mixer from the
   shell's Gvc mixer (icon, name, slider, mute per stream);
   `mixer-show-all` also lists virtual/event streams

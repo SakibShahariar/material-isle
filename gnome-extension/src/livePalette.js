@@ -109,7 +109,7 @@ export function upstreamColorMap(p) {
 
 /** Rules pinning accent surfaces to Material primary (with on_primary text) where
  * the upstream sheet uses its own blue or GNOME's `-st-accent-color`. */
-export function overridesCss(p, {notchTopBar = false} = {}) {
+export function overridesCss(p) {
     const [r, g, b] = rgbOf('#' + p.primary);
     const [orr, og, ob] = rgbOf('#' + p.outlineVariant);
     const [shr, shg, shb] = rgbOf('#' + p.surfaceHigh);
@@ -268,19 +268,6 @@ ${mirror('.isle-peek-subtitle', `color: #${p.onSurfaceVariant};`)}
 #isleIsland .isle-start-pill:hover, #isleIsland.isle-translucent .isle-start-pill:hover,
 #isleIsland.isle-glass-mid .isle-start-pill:hover { background-color: #${p.primaryHover}; }
 #isleIsland .isle-empty-icon, #isleIsland.isle-translucent .isle-empty-icon { color: #${p.primary}; }
-${notchTopBar ? `
-/* Every top bar capsule as a notch (Settings → Look → Notch top bar): flat to
- * the top edge, rounded below, as the island hangs. !important because the
- * theme's own panel rules are. */
-#panel { margin-top: 0 !important; }
-#panel .panel-button,
-#panel .panel-button.clock-display,
-#panel .panel-button.clock-display .clock {
-  border-radius: 0 0 14px 14px !important;
-  margin-top: 0 !important;
-  border-top-width: 0 !important;
-}
-` : ''}
 `;
     return `
 /* ── Material Isle overrides ────────────────────────────────────────────────
@@ -306,7 +293,7 @@ export function boostSpecificity(css) {
 /** Upstream stylesheet recoloured to `palette`, with overrides appended and
  * specificity boosted for the custom-sheet load. Single regex pass over hex
  * colours, so a live value equal to another upstream hex is not rewritten twice. */
-export function recolorStylesheet(css, palette, {notchTopBar = false} = {}) {
+export function recolorStylesheet(css, palette) {
     const map = upstreamColorMap(palette);
     let out = css.replace(/#([0-9a-fA-F]{6})\b/g, (m, hex) => {
         const live = map.get(hex.toLowerCase());
@@ -328,6 +315,6 @@ export function recolorStylesheet(css, palette, {notchTopBar = false} = {}) {
         return alpha ? `rgba(${r}, ${g}, ${b}${alpha})` : `rgb(${r}, ${g}, ${b})`;
     });
     if (!out.includes('Material Isle overrides'))
-        out = out.replace(/\s*$/, '\n') + overridesCss(palette, {notchTopBar});
+        out = out.replace(/\s*$/, '\n') + overridesCss(palette);
     return boostSpecificity(out);
 }

@@ -30,10 +30,10 @@
       <summary>Capture button in the open island</summary>
       <description>When on, the open island's header has a screenshot button beside the assistant's sparkle: the island closes and GNOME's screenshot tool opens, the shot then shown in the island. Off, the button isn't built.</description>
     </key>
-    <key name="notch-top-bar" type="b">
+    <key name="hide-top-bar" type="b">
       <default>false</default>
-      <summary>Every top bar capsule as a notch</summary>
-      <description>On, every button in the top bar is flat to the top edge with rounded bottom corners only, as the island hangs, instead of the theme's floating capsules.</description>
+      <summary>Hide the top bar</summary>
+      <description>On, GNOME's top bar is taken away while Material Isle runs (given back when it is turned off), so the island is the only thing at the top of the screen. The Activities and quick settings menus are then unreachable until it is turned off again.</description>
     </key>
     <key name="animation-style" type="s">
       <choices>

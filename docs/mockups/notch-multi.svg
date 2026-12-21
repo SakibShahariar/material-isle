@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" font-family="Inter, sans-serif">
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0c1a1d"/>
+      <stop offset="0.55" stop-color="#123139"/>
+      <stop offset="1" stop-color="#0a1417"/>
+    </linearGradient>
+    <linearGradient id="notch" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#20231f"/>
+      <stop offset="1" stop-color="#151714"/>
+    </linearGradient>
+    <filter id="soft" x="-20%" y="-40%" width="140%" height="200%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#000" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#wall)"/>
+  <g>
+    <polygon points="0,0 460,0 210,340 0,270" fill="#1d4749" opacity="0.55"/>
+    <polygon points="1600,90 1600,560 1150,300" fill="#7c2e16" opacity="0.5"/>
+    <polygon points="1600,120 1200,330 1460,90" fill="#c4592a" opacity="0.35"/>
+    <polygon points="880,900 1330,540 1600,900" fill="#14525d" opacity="0.7"/>
+    <polygon points="0,900 320,620 700,900" fill="#0e363c"/>
+    <polygon points="640,0 1000,0 830,200" fill="#274e40" opacity="0.6"/>
+    <polygon points="1150,900 1420,680 1600,760 1600,900" fill="#1b3b45" opacity="0.8"/>
+  </g>
+
+  <!-- right cluster -->
+  <g filter="url(#soft)">
+    <path d="M 1150 0 H 1580 A 18 18 0 0 1 1580 36 H 1150 A 18 18 0 0 1 1150 0 Z" fill="url(#notch)"/>
+  </g>
+  <!-- centre: the island -->
+  <g filter="url(#soft)">
+    <path d="M 600 0 H 1000 A 22 22 0 0 1 1000 44 H 600 A 22 22 0 0 1 600 0 Z" fill="url(#notch)"/>
+  </g>
+  <!-- left cluster -->
+  <g filter="url(#soft)">
+    <path d="M 20 0 H 400 A 18 18 0 0 1 400 36 H 20 A 18 18 0 0 1 20 0 Z" fill="url(#notch)"/>
+  </g>
+  <g fill="none" stroke="#ffb59e" stroke-opacity="0.28" stroke-width="2">
+    <path d="M 1150 0 H 1580 A 18 18 0 0 1 1580 36 H 1150 A 18 18 0 0 1 1150 0 Z"/>
+    <path d="M 600 0 H 1000 A 22 22 0 0 1 1000 44 H 600 A 22 22 0 0 1 600 0 Z"/>
+    <path d="M 20 0 H 400 A 18 18 0 0 1 400 36 H 20 A 18 18 0 0 1 20 0 Z"/>
+  </g>
+
+  <!-- left cluster content: workspace pill, temperature, network -->
+  <g stroke="#d9d4cd" stroke-opacity="0.8" fill="none" stroke-width="2" stroke-linecap="round">
+    <rect x="40" y="9" width="16" height="16" rx="8"/>
+    <circle cx="48" cy="17" r="4" fill="#d9d4cd" stroke="none"/>
+    <path d="M 76 10 v 12 M 76 10 a 4 4 0 0 0 0 8" opacity="0.85"/>
+    <text x="88" y="23" font-size="12" fill="#d9d4cd" stroke="none" opacity="0.9">43°C</text>
+    <path d="M 140 12 h 10 v 10 h -10 z M 143 12 v 10 M 150 12 v 10" opacity="0.8"/>
+    <text x="158" y="23" font-size="12" fill="#d9d4cd" stroke="none" opacity="0.9">21%</text>
+    <path d="M 210 23 l 6 0 M 216 23 l -3 -4 M 216 23 l -3 4" opacity="0.8"/>
+    <text x="226" y="23" font-size="12" fill="#d9d4cd" stroke="none" opacity="0.9">1.2 M/s</text>
+  </g>
+
+  <!-- centre content -->
+  <text x="668" y="27" font-size="13" fill="#e8e0da" opacity="0.72">Mon 21 Dec</text>
+  <text x="754" y="28" font-size="16" font-weight="700" fill="#b4d087">12:22</text>
+  <text x="802" y="27" font-size="11" font-weight="600" fill="#b4d087" opacity="0.8">PM</text>
+
+  <!-- right cluster content -->
+  <g transform="translate(1180,8)" stroke="#d9d4cd" stroke-opacity="0.85" fill="none" stroke-width="2" stroke-linecap="round">
+    <path d="M 0 4 h 5 l 5 -5 v 18 l -5 -5 h -5 z" fill="#d9d4cd" stroke="none"/>
+    <path d="M 13 5 a 7 7 0 0 1 0 10" opacity="0.8"/>
+    <path d="M 17 2 a 12 12 0 0 1 0 16" opacity="0.5"/>
+    <path d="M 46 12 a 12 12 0 0 1 18 0" opacity="0.6"/>
+    <path d="M 51 16 a 6 6 0 0 1 8 0" opacity="0.8"/>
+    <circle cx="55" cy="19.5" r="1.6" fill="#d9d4cd" stroke="none"/>
+    <rect x="80" y="5" width="20" height="12" rx="3"/>
+    <rect x="101" y="9" width="3" height="4" rx="1" fill="#d9d4cd" stroke="none"/>
+    <rect x="83" y="8" width="12" height="6" rx="1.5" fill="#b4d087" stroke="none"/>
+    <path d="M 128 6 a 7 7 0 1 0 8 0 M 132 4 v 9"/>
+  </g>
+</svg>

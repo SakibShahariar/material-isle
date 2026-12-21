@@ -69,6 +69,13 @@ export class TopBar extends Signals.EventEmitter {
         // shown where it put it, and the island's room in the centre is kept by a spacer of Isle's instead.
         this._clockParentSet = this._dateMenu.container.connect('parent-set', () => this._onClockMoved());
 
+        // Settings → Top Bar → Hide the top bar: the panel box taken away while on, given back as it goes off
+        // (and when Isle is turned off, in destroy).
+        this._panelHidden = false;
+        this._hidePanel(settings.get_boolean('hide-top-bar'));
+        this._hideId = settings.connect('changed::hide-top-bar', () =>
+            this._hidePanel(this._settings.get_boolean('hide-top-bar')));
+
         this._settingsChanged = [
             ...['top-bar-style', 'top-bar-opacity', 'top-bar-color', 'island-theme'].map(key => settings.connect(`changed::${key}`, () => {
                 this._yielded = false;
@@ -558,6 +565,17 @@ export class TopBar extends Signals.EventEmitter {
     }
 
     /** Colour and style classes from the settings; remembers `blendsIn` to spot a change. */
+    /** Hides GNOME's top bar (the whole panel box, so windows get its space) or gives it back. */
+    _hidePanel(hide) {
+        if (hide === this._panelHidden)
+            return;
+        this._panelHidden = hide;
+        Main.layoutManager.panelBox.visible = !hide;
+        Main.panel.visible = !hide;
+        // The boxes leave and come back: measured again, and the island's place with them.
+        Main.layoutManager._updateBoxes?.();
+    }
+
     _applyStyle() {
         this._blended = this.blendsIn;
         this._syncColor();
@@ -644,6 +662,9 @@ export class TopBar extends Signals.EventEmitter {
         // Tell no one about changes made while tearing down.
         this.disconnectAll();
         this._settingsChanged.forEach(id => this._settings.disconnect(id));
+        this._settings.disconnect(this._hideId);
+        // The top bar comes back with Isle gone.
+        this._hidePanel(false);
         Main.panel.disconnect(this._heightChanged);
         Main.panel.disconnect(this._styleChanged);
         this._unwatchWindows();
