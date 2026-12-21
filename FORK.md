@@ -13,7 +13,7 @@ Extension identity only — the `isled` daemon is untouched:
 - UUID: `material-isle@sakib.dev` (was `isle@zickrian.github.io`)
 - Settings schema: `org.gnome.shell.extensions.material-isle`
   (fresh settings; the original Isle's dconf values are not migrated)
-- `version-name`: `1.8.6+material.43` for the 1.8.6 base
+- `version-name`: `1.8.6+material.44` for the 1.8.6 base
 - "Notch bar items" (Top Bar, off): each individual top bar item (the
   floating-capsule arrangement, nothing merged) as its own interactive
   notch, built on the island's own architecture — `ShapeFill` per item
@@ -28,6 +28,19 @@ Extension identity only — the `isled` daemon is untouched:
   our own — each item's capsule paint is cleared with a per-actor
   inline style (as TopBar sets the panel's colour) while it is on and
   restored when it goes off; follows the live palette
+- Notch content is separate from the notch (notchContent.js): BarNotches
+  stays the one engine and a content only reports open state and its rect.
+  NativeMenuContent is GNOME's menu untouched (the baseline);
+  IslePageContent keeps GNOME's menu as the driver (open state, grab,
+  Esc, click-outside, items' bindings) while hiding its items and hosting
+  an Isle `Page` in its box. The role decides (notchItemRules.js
+  `contentKind`): Accessibility, Dwell Click and Input Sources get Isle
+  pages (notchPages.js); Quick Settings and the clock are classified as
+  adapters (still native content); third-party and tray items stay native
+  with their own menus. Accessibility's switches bind to the same
+  GSettings keys GNOME's ATIndicator binds (both ways, Large Text resets
+  the factor), and the input source rows activate GNOME's own menu items:
+  no service is duplicated
 - The hanging island's notch has real concave ears: the ear band now
   reaches the screen edge itself (`outlineBeside`'s floor), instead of
   being cut at the body's top, which left square corners

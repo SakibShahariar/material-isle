@@ -2097,3 +2097,18 @@
 #isleIsland.isle-glass-dark .isle-call-control:checked,
 #isleIsland.isle-glass-dark .isle-cal-world-toggle:checked,
 #isleIsland.isle-glass-dark .isle-dnd-toggle:checked { box-shadow: none; }
+
+/* ── NOTCH BAR CONTENT (notchPages.js) ────────────────
+   Isle pages shown in a bar notch by the island's content architecture: the notch
+   draws the shape, these only lay their rows out inside it. */
+.isle-notch-page { padding: 10px 12px 12px; spacing: 6px; }
+.isle-notch-rows { spacing: 4px; }
+.isle-notch-row {
+  padding: 6px 10px;
+  border-radius: 10px;
+  spacing: 10px;
+  min-height: 26px;
+}
+.isle-notch-row:hover { background-color: rgba(255, 255, 255, 0.08); }
+.isle-notch-row:focus { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25); }
+.isle-notch-row-label { font-size: 12px; font-weight: 500; color: rgba(255, 255, 255, 0.85); }

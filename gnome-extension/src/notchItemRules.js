@@ -125,3 +125,73 @@ export function lerpColor(a, b, t) {
         out.push(a[3] + (b[3] - a[3]) * tt);
     return out;
 }
+
+/**
+ * What a bar item's notch holds, from the GNOME role it was registered under
+ * (Main.panel.statusArea, panel.js) and nothing else:
+ * - 'isle-page': fully custom Isle content (Accessibility, Dwell Click, Input Sources),
+ * - 'adapted': GNOME's functionality kept, presented in an Isle interface (Quick Settings,
+ *   the clock's calendar): their content is still native until its adapter lands,
+ * - 'native': anything else, third-party or GNOME's own: its popup stays untouched
+ *   (Activities has no popup; extension and tray items own theirs).
+ */
+export function contentKind(role) {
+    if (['a11y', 'dwellClick', 'keyboard'].includes(role))
+        return 'isle-page';
+    if (['quickSettings', 'dateMenu'].includes(role))
+        return 'adapted';
+    return 'native';
+}
+
+/** The accessibility toggles, exactly as GNOME's ATIndicator builds them
+ * (ui/status/accessibility.js): same schemas, same keys, same semantics. */
+export const A11Y_ITEMS = [
+    {schema: 'org.gnome.desktop.a11y.interface', key: 'high-contrast', label: 'High Contrast'},
+    {schema: 'org.gnome.desktop.a11y.applications', key: 'screen-magnifier-enabled', label: 'Zoom'},
+    {schema: 'org.gnome.desktop.interface', key: 'text-scaling-factor', label: 'Large Text', kind: 'largeText'},
+    {schema: 'org.gnome.desktop.a11y.applications', key: 'screen-reader-enabled', label: 'Screen Reader'},
+    {schema: 'org.gnome.desktop.a11y.applications', key: 'screen-keyboard-enabled', label: 'Screen Keyboard'},
+    {schema: 'org.gnome.desktop.wm.preferences', key: 'visual-bell', label: 'Visual Alerts'},
+    {schema: 'org.gnome.desktop.a11y.keyboard', key: 'stickykeys-enable', label: 'Sticky Keys'},
+    {schema: 'org.gnome.desktop.a11y.keyboard', key: 'slowkeys-enable', label: 'Slow Keys'},
+    {schema: 'org.gnome.desktop.a11y.keyboard', key: 'bouncekeys-enable', label: 'Bounce Keys'},
+    {schema: 'org.gnome.desktop.a11y.keyboard', key: 'mousekeys-enable', label: 'Mouse Keys'},
+];
+
+/** The text-scaling-factor GNOME calls Large Text (accessibility.js DPI_FACTOR_LARGE). */
+export const LARGE_TEXT_FACTOR = 1.25;
+
+/** Whether an accessibility item is on, read `get` ({bool, double, reset}) - a
+ * settings object or, in tests, a plain stand-in for one. */
+export function a11yOn(item, get) {
+    if (item.kind === 'largeText')
+        return get.double(item.key) > 1.0;
+    return get.bool(item.key);
+}
+
+/** Turns an accessibility item on or off through `set` ({bool, double, reset}): what
+ * GNOME's own switch does, including resetting the factor rather than writing 1.0. */
+export function a11ySet(item, set, on) {
+    if (item.kind === 'largeText') {
+        if (on)
+            set.double(item.key, LARGE_TEXT_FACTOR);
+        else
+            set.reset(item.key);
+        return;
+    }
+    set.bool(item.key, on);
+}
+
+/** The dwell click toggle, as GNOME's DwellClickIndicator reads it (ui/status/dwellClick.js). */
+export const DWELL_ITEM = {schema: 'org.gnome.desktop.a11y.mouse', key: 'dwell-click-enabled', label: 'Dwell Click'};
+
+/** A label for an input source (`['xkb', 'us']`, `['ibus', 'mozc-jp']`), as GNOME's
+ * input source list shows it: the layout id, the second part of an XKB source. */
+export function inputSourceLabel(source) {
+    const [type, id] = source ?? [];
+    if (!id)
+        return '';
+    if (type === 'xkb')
+        return String(id).split('+').slice(0, 2).join('').toUpperCase();
+    return String(id);
+}

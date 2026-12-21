@@ -5,7 +5,8 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 
 import {
-    bodyRadius, earFor, fillFactor, isCapsuleActor, isItemOpen, itemKind,
+    A11Y_ITEMS, LARGE_TEXT_FACTOR, a11yOn, a11ySet, bodyRadius, contentKind, earFor,
+    fillFactor, inputSourceLabel, isCapsuleActor, isItemOpen, itemKind,
     lerpColor, openRect, padRect, pulseRect, shapeBounds, unionRect,
 } from '../../gnome-extension/src/notchItemRules.js';
 
@@ -117,4 +118,70 @@ test('only capsule-carrying actors have their paint cleared, layouts untouched',
     assert.equal(isCapsuleActor('system-status-icon'), false);
     assert.equal(isCapsuleActor(''), false);
     assert.equal(isCapsuleActor(null), false);
+});
+
+// ── Notch content (notchContent.js, notchPages.js) ──────────────────────────
+
+/** A stand-in for Gio.Settings over one schema: the same four calls a11yOn/a11ySet use. */
+function fakeSettings(schema, values) {
+    const key = k => `${schema}:${k}`;
+    return {
+        values,
+        get: {
+            bool: k => Boolean(values[key(k)]),
+            double: k => values[key(k)] ?? 1.0,
+            reset: k => delete values[key(k)],
+        },
+        set: {
+            bool: (k, v) => (values[key(k)] = v),
+            double: (k, v) => (values[key(k)] = v),
+            reset: k => delete values[key(k)],
+        },
+    };
+}
+
+test('each GNOME role gets its content kind: Isle page, adapter, or native', () => {
+    // Fully custom Isle content.
+    for (const role of ['a11y', 'dwellClick', 'keyboard'])
+        assert.equal(contentKind(role), 'isle-page');
+    // Kept functionality, Isle presentation (their adapters come later).
+    for (const role of ['quickSettings', 'dateMenu'])
+        assert.equal(contentKind(role), 'adapted');
+    // Native: Activities has no menu, third-party items own theirs.
+    for (const role of ['activities', 'screenRecording', 'screenSharing', null])
+        assert.equal(contentKind(role), 'native');
+});
+
+test('accessibility content reads and writes the same keys GNOME binds', () => {
+    const highContrast = A11Y_ITEMS.find(i => i.key === 'high-contrast');
+    const largeText = A11Y_ITEMS.find(i => i.key === 'text-scaling-factor');
+    // GNOME's own schemas and keys, not copies of them.
+    assert.equal(highContrast.schema, 'org.gnome.desktop.a11y.interface');
+    assert.equal(largeText.schema, 'org.gnome.desktop.interface');
+
+    const contrast = fakeSettings(highContrast.schema, {});
+    assert.equal(a11yOn(highContrast, contrast.get), false);
+    a11ySet(highContrast, contrast.set, true);
+    assert.equal(contrast.values[`${highContrast.schema}:high-contrast`], true);
+    assert.equal(a11yOn(highContrast, contrast.get), true);
+
+    // Large Text: on writes GNOME's factor, off resets it (never 1.0), and both read back.
+    const text = fakeSettings(largeText.schema, {'org.gnome.desktop.interface:text-scaling-factor': 1.0});
+    assert.equal(a11yOn(largeText, text.get), false);
+    a11ySet(largeText, text.set, true);
+    assert.equal(text.values['org.gnome.desktop.interface:text-scaling-factor'], LARGE_TEXT_FACTOR);
+    assert.equal(a11yOn(largeText, text.get), true);
+    a11ySet(largeText, text.set, false);
+    assert.equal(a11yOn(largeText, text.get), false);
+    // GNOME's own change is seen too: the content syncs both ways.
+    text.values['org.gnome.desktop.interface:text-scaling-factor'] = 1.5;
+    assert.equal(a11yOn(largeText, text.get), true);
+});
+
+test('input sources are labelled from their ids, as GNOME lists them', () => {
+    assert.equal(inputSourceLabel(['xkb', 'us']), 'US');
+    assert.equal(inputSourceLabel(['xkb', 'us+intl']), 'USINTL');
+    assert.equal(inputSourceLabel(['ibus', 'mozc-jp']), 'mozc-jp');
+    assert.equal(inputSourceLabel(null), '');
+    assert.equal(inputSourceLabel(['xkb', '']), '');
 });

@@ -382,7 +382,7 @@ export class Controller {
         this._topBar = new TopBar(this._settings);
         // Settings → Top Bar → Notch bar items: the bar's items as shader notches, behind it. The island is
         // skipped: Isle draws it itself, and a notch round it would be a second shape over the same item.
-        this._barNotches = new BarNotches(this._settings, [this._island]);
+        this._barNotches = new BarNotches(this._settings, [this._island], this._daemon);
         // Followed from the first layout on: the bar takes Isle's height (34 px, 36 on Large) a frame after it is styled,
         // between this step and the last, and the island's open header must have it (it stayed 2 px short otherwise).
         for (const signal of ['height-changed', 'style-changed', 'moved'])

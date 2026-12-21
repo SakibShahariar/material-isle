@@ -33,10 +33,12 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {px} from './compat.js';
 import {ShapeFill} from './island.js';
 import {motionStyle} from './motionStyles.js';
+import {IslePageContent, NativeMenuContent} from './notchContent.js';
 import {
-    bodyRadius, earFor, fillFactor, isCapsuleActor, isItemOpen, itemKind,
+    bodyRadius, contentKind, earFor, fillFactor, isCapsuleActor, isItemOpen, itemKind,
     lerpColor, openRect, pulseRect, shapeBounds,
 } from './notchItemRules.js';
+import {A11yNotchPage, DwellNotchPage, KeyboardNotchPage} from './notchPages.js';
 import {live, onPaletteChanged} from './palette.js';
 import {Spring, SpringDriver} from './spring.js';
 import * as Theme from './theme.js';
@@ -56,8 +58,9 @@ const SKIP_NAMES = ['isleCentreSpacer'];
 const LEAST_WIDTH = 8;
 
 export class BarNotches {
-    constructor(settings, skip = []) {
+    constructor(settings, skip = [], daemon = null) {
         this._settings = settings;
+        this._daemon = daemon;
         /** Actors whose items are not notched: the centre island, which Isle draws itself. */
         this._skip = skip.filter(Boolean);
         this._container = new St.Widget({
@@ -194,7 +197,7 @@ export class BarNotches {
         const entry = {
             item,
             button,
-            menu: null,
+            content: null,
             kind: 'plain',
             actor,
             fill,
@@ -305,37 +308,46 @@ export class BarNotches {
     }
 
     /** (Re)binds the entry to the item's current menu, when it has been replaced. */
-    _bindMenu(entry, menu) {
-        if (entry.menu === menu)
+    /** What the entry's notch holds: GNOME's menu as it is, or an Isle page for the
+     * items the rules give custom content, replacing the menu's own presentation while
+     * the menu stays its driver (notchContent.js). Replaced only when the menu is. */
+    _bindContent(entry, menu) {
+        if (entry.content && entry.content.menu === menu)
             return;
-        if (entry._menuWatch) {
-            try {
-                entry.menu.disconnect(entry._menuWatch);
-            } catch (e) {
-                // The old menu is already gone.
-            }
-            entry._menuWatch = 0;
+        if (entry.content) {
+            entry.content.destroy();
+            entry.content = null;
         }
-        if (entry._menuAllocWatch) {
-            try {
-                entry.menu.box.disconnect(entry._menuAllocWatch);
-            } catch (e) {
-                // The old menu's box is already gone.
-            }
-            entry._menuAllocWatch = 0;
+        if (!menu)
+            return;
+        const page = contentKind(this._roleOf(entry.item)) === 'isle-page' ? this._pageFor(this._roleOf(entry.item)) : null;
+        entry.content = page
+            ? new IslePageContent(menu, page, () => this._queue())
+            : new NativeMenuContent(menu, () => this._queue());
+    }
+
+    /** The GNOME role an item is registered under (Main.panel.statusArea), or null
+     * for a third-party item: from the panel's own structure, never a name list. */
+    _roleOf(item) {
+        for (const [role, indicator] of Object.entries(Main.panel.statusArea ?? {})) {
+            const container = indicator?.container;
+            if (container && (container === item || item.contains(container)))
+                return role;
         }
-        entry.menu = menu;
-        if (menu) {
-            entry._menuWatch = menu.connect('open-state-changed', () => {
-                this._queue();
-            });
-            // An open menu that grows or shrinks (a slider page, notifications) carries
-            // its notch's target with it.
-            entry._menuAllocWatch = menu.box.connect('notify::allocation', () => {
-                if (entry.menu?.isOpen)
-                    this._queue();
-            });
-        }
+        return null;
+    }
+
+    /** The Isle page for a role, as a regular Isle Page (notchPages.js); null when
+     * that role's content is not built yet. */
+    _pageFor(role) {
+        // CSS px: tall enough for the longest list, short enough to stay on screen.
+        const height = 360;
+        const make = {
+            a11y: () => new A11yNotchPage(this._daemon, {height}),
+            dwellClick: () => new DwellNotchPage(this._daemon, {height}),
+            keyboard: () => new KeyboardNotchPage(this._daemon, {height}),
+        }[role];
+        return make ? make() : null;
     }
 
     /** Clears the capsule paint of an item's buttons, remembering each one's inline style. */
@@ -385,22 +397,12 @@ export class BarNotches {
             }
         }
         entry.watches = [];
-        if (entry._menuWatch) {
-            try {
-                entry.menu.disconnect(entry._menuWatch);
-            } catch (e) {
-                // The menu is already gone.
-            }
-            entry._menuWatch = 0;
+        try {
+            entry.content?.destroy();
+        } catch (e) {
+            console.error(`Material Isle: could not free a notch's content: ${e.message}`);
         }
-        if (entry._menuAllocWatch) {
-            try {
-                entry.menu.box.disconnect(entry._menuAllocWatch);
-            } catch (e) {
-                // The menu's box is already gone.
-            }
-            entry._menuAllocWatch = 0;
-        }
+        entry.content = null;
         // A frame already queued must find nothing to draw (entry.disposed is set above).
         try {
             entry.driver?.destroy();
@@ -447,28 +449,23 @@ export class BarNotches {
         entry.closed = {left: x, top: y, right: x + width, bottom: y + height};
         entry.kind = itemKind({
             isActivities: this._isActivities(button),
-            hasRealMenu: !!entry.menu,
+            hasRealMenu: !!entry.content?.menu,
         });
         const open = isItemOpen(entry.kind, {
-            menuOpen: !!entry.menu?.isOpen,
+            menuOpen: !!entry.content?.open,
             overviewOpen: !!entry._overviewOpen,
             pulseOpen: entry.pulse,
         });
         entry.open = open;
         let target = entry.closed;
-        if (open && entry.kind === 'menu' && entry.menu) {
-            // The menu's content box, not its `actor`: some menus (Quick Settings,
-            // quick-toggle-menu in quickSettings.js) wrap the visible popup in a
-            // zero-sized container, and the box is inside the popup in every case.
-            const menuBox = entry.menu.box;
-            // 'open-state-changed' fires before the menu shows: its place and size
-            // land a frame or two later, so it is only trusted once mapped.
-            const [mx, my] = menuBox.get_transformed_position();
-            const [mw, mh] = menuBox.get_transformed_size();
-            const placed = menuBox.mapped && (mx > 0 || my > 0);
-            if (placed && mw > 0 && mh > 0) {
-                target = openRect(entry.closed,
-                    {left: mx, top: my, right: mx + mw, bottom: my + mh}, px(OPEN_PAD));
+        if (open && entry.kind === 'menu' && entry.content) {
+            entry.content.setTop(entry.closed.top);
+            entry.content.setActive(open);
+            // The content's own rect (a menu's box, an Isle page in it): null until
+            // it is placed, a frame or two after 'open-state-changed'.
+            const rect = entry.content.rect;
+            if (rect) {
+                target = openRect(entry.closed, rect, px(OPEN_PAD));
                 entry.waitTries = 0;
             } else {
                 this._waitForMenu(entry);
@@ -575,7 +572,7 @@ export class BarNotches {
             entry.button = button;
             this._clearCapsule(item, entry);
             this._bindButton(entry, button);
-            this._bindMenu(entry, this._findMenu(item, button));
+            this._bindContent(entry, this._findMenu(item, button));
         }
         // The ears: each notch may reach sideways only into the room between it and its
         // neighbour, so two neighbours' fills never fuse into one shape (see earFor).
