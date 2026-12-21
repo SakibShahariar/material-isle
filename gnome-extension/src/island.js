@@ -194,7 +194,8 @@ cogl_color_out = color * cogl_color_in.a;
 `;
 
 /** The island's shape, drawn by the GPU as it changes (see `_syncShape`). */
-const ShapeFill = shaderEffect('ShapeFill', {frame: 4, body: 4, corner: 4, pill: 4, fill: 4, tint: 4, style: 1, edge: 4, edgeAlpha: 2, shine: 1},
+// Exported for the bar's own notches (barNotches.js): the same silhouette shader.
+export const ShapeFill = shaderEffect('ShapeFill', {frame: 4, body: 4, corner: 4, pill: 4, fill: 4, tint: 4, style: 1, edge: 4, edgeAlpha: 2, shine: 1},
     SHAPE_CODE, outline(SPLIT));
 
 // What the views draw, cut to the outline as the shape is (see SHAPE_CODE).

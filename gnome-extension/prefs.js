@@ -528,6 +528,8 @@ export default class IslePreferences extends ExtensionPreferences {
         ]));
         bar.add(switchRow(settings, 'top-bar-color', 'Colour the top bar',
             'Turn off to let your theme or another extension style the bar'));
+        bar.add(switchRow(settings, 'notch-top-bar', 'Notch bar items',
+            'Every top bar item drawn as its own notch with the island’s shader, its ears at the screen edge'));
         bar.add(switchRow(settings, 'hide-top-bar', 'Hide the top bar',
             'The island is then the only thing at the top; Activities and quick settings are unreachable until this is turned off'));
         bar.add(topBarRow(settings, window));
