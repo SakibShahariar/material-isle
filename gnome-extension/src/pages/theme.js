@@ -134,9 +134,17 @@ class ThemePage extends Page {
         const dir = Gio.File.new_for_path(folder);
         let enumerator;
         try {
-            enumerator = await dir.enumerate_children_async(
-                'standard::name,standard::type,standard::content-type',
-                Gio.FileQueryInfoFlags.NONE, GLib.PRIORITY_DEFAULT, io);
+            // With an explicit callback: GJS does not promisify every GIO async call on its own.
+            enumerator = await new Promise((resolve, reject) => {
+                dir.enumerate_children_async('standard::name,standard::type,standard::content-type',
+                    Gio.FileQueryInfoFlags.NONE, GLib.PRIORITY_DEFAULT, io, (source, result) => {
+                        try {
+                            resolve(source.enumerate_children_finish(result));
+                        } catch (e) {
+                            reject(e);
+                        }
+                    });
+            });
         } catch (e) {
             if (io.is_cancelled())
                 return;
@@ -148,7 +156,15 @@ class ThemePage extends Page {
         try {
             // Batches: a folder of hundreds never holds the main loop, and a cap keeps a huge one sane.
             while (files.length < MAX_LISTED) {
-                const batch = await enumerator.next_files_async(64, GLib.PRIORITY_DEFAULT, io);
+                const batch = await new Promise((resolve, reject) => {
+                    enumerator.next_files_async(64, GLib.PRIORITY_DEFAULT, io, (source, result) => {
+                        try {
+                            resolve(source.next_files_finish(result));
+                        } catch (e) {
+                            reject(e);
+                        }
+                    });
+                });
                 if (!batch.length)
                     break;
                 for (const info of batch) {
