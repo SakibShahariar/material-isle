@@ -13,12 +13,14 @@ Extension identity only — the `isled` daemon is untouched:
 - UUID: `material-isle@sakib.dev` (was `isle@zickrian.github.io`)
 - Settings schema: `org.gnome.shell.extensions.material-isle`
   (fresh settings; the original Isle's dconf values are not migrated)
-- `version-name`: `1.8.6+material.40` for the 1.8.6 base
+- `version-name`: `1.8.6+material.41` for the 1.8.6 base
 - "Notch bar items" (Top Bar, off): each top bar item as a notch drawn
   by the island's own silhouette shader (`ShapeFill`, exported from
   island.js and instantiated per item in `src/barNotches.js`, behind
-  the panel); `notch-bar.css` makes the theme's capsules transparent
-  while it is on; follows the live palette
+  the panel); no stylesheet of our own — each item's capsule paint is
+  cleared with a per-actor inline style (as TopBar sets the panel's
+  colour) while it is on and restored when it goes off, so the theme
+  paints no capsules under the notches; follows the live palette
 - The hanging island's notch has real concave ears: the ear band now
   reaches the screen edge itself (`outlineBeside`'s floor), instead of
   being cut at the body's top, which left square corners

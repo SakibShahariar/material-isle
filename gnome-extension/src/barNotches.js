@@ -3,10 +3,14 @@
 
 // Material Isle fork: every top bar item as a notch of its own, drawn with
 // the island's own silhouette shader (ShapeFill, from island.js) on a layer
-// behind the panel. Each item gets an actor as wide as itself plus an ear on
-// each side; the shader's ears meet the screen edge exactly as the island's
-// do. notch-bar.css makes the theme's capsules transparent while this is on
-// (they would show under the notch otherwise).
+// behind the panel — the island's architecture, per item, with no stylesheet
+// of our own. Each item gets an actor as wide as itself plus an ear on each
+// side; the shader's ears meet the screen edge exactly as the island's do.
+// While this is on, each item's own capsule paint is cleared with a per-actor
+// inline style (the way TopBar sets the panel's colour in shell.js): the
+// theme's background, border and shadow go, its layout (padding, the sizes
+// it gives Activities' dots) stays, and the item's previous inline style is
+// put back when this goes off.
 
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
@@ -23,21 +27,24 @@ import * as Theme from './theme.js';
  * deep on purpose: a shallow one disappears against a dark wallpaper. */
 const EAR = 14;
 const BOTTOM = 16;
+/** The actors whose capsule paint is cleared while notches are on: the panel buttons
+ * themselves, and the clock's inner face, which some themes paint instead. */
+const CAPSULE_CLASSES = ['panel-button', 'clock-display', 'clock'];
+/** No capsule paint, nothing else touched: layout and colours stay the theme's. */
+const CLEARED_STYLE = 'background-color: transparent; border: none; box-shadow: none;';
 /** A spacer keeps the island's room and draws nothing; items narrower than this are not drawn. */
 const SKIP_NAMES = ['isleCentreSpacer'];
 const LEAST_WIDTH = 8;
 
 export class BarNotches {
-    /** `extension` gives the directory of notch-bar.css. */
-    constructor(settings, extension) {
+    constructor(settings) {
         this._settings = settings;
-        this._extension = extension;
         this._container = new St.Widget({
             reactive: false,
             layout_manager: new Clutter.FixedLayout(),
         });
         Main.layoutManager.uiGroup.insert_child_below(this._container, Main.layoutManager.panelBox);
-        /** item -> {actor, fill, itemId} */
+        /** item -> {actor, fill, cleared: Map(actor -> its inline style before clearing)} */
         this._entries = new Map();
         /** [source, id] pairs to disconnect on destroy. */
         this._signals = [];
@@ -53,10 +60,9 @@ export class BarNotches {
         watch(Main.panel, 'notify::height', () => this._queue());
         watch(Main.layoutManager.panelBox, 'notify::mapped', () => this._queue());
         this._offPalette = onPaletteChanged(() => this._queue());
-        watch(settings, 'changed::notch-top-bar', () => this._syncStyle());
+        watch(settings, 'changed::notch-top-bar', () => this._queue());
         this._laterId = 0;
-        this._styleLoaded = false;
-        this._syncStyle();
+        this._queue();
     }
 
     /** Watches an item for moves, and asks for a redraw. */
@@ -73,24 +79,6 @@ export class BarNotches {
         if (id) {
             child.disconnect(id);
             this._itemSignals.delete(child);
-        }
-        this._queue();
-    }
-
-    /** Loads or drops the static style that makes the panel's capsules transparent. */
-    _syncStyle() {
-        const on = this._settings.get_boolean('notch-top-bar');
-        const theme = St.ThemeContext.get_for_stage(global.stage)?.get_theme();
-        const css = this._extension.dir.get_child('notch-bar.css');
-        if (on && !this._styleLoaded && theme) {
-            try {
-                this._styleLoaded = theme.load_stylesheet(css);
-            } catch (e) {
-                console.warn(`Material Isle: could not load the notch bar style: ${e.message}`);
-            }
-        } else if (!on && this._styleLoaded && theme) {
-            theme.unload_stylesheet(css);
-            this._styleLoaded = false;
         }
         this._queue();
     }
@@ -121,6 +109,34 @@ export class BarNotches {
         return items;
     }
 
+    /** Clears the capsule paint of an item's buttons, remembering each one's inline style. */
+    _strip(item, entry) {
+        const visit = actor => {
+            const capsule = CAPSULE_CLASSES.some(name => actor.has_style_class_name?.(name));
+            if (capsule && !entry.cleared.has(actor)) {
+                const before = actor.get_style?.() ?? null;
+                entry.cleared.set(actor, before);
+                // Ours last, so the clearing wins over any style already there.
+                actor.set_style(before ? `${before} ${CLEARED_STYLE}` : CLEARED_STYLE);
+            }
+            for (const child of actor.get_children?.() ?? [])
+                visit(child);
+        };
+        visit(item);
+    }
+
+    /** Puts each cleared actor's own inline style back, as it was before. */
+    _restore(entry) {
+        for (const [actor, before] of entry.cleared) {
+            try {
+                actor.set_style(before);
+            } catch (e) {
+                // The actor is gone (its item was removed): nothing to give back.
+            }
+        }
+        entry.cleared.clear();
+    }
+
     _sync() {
         const on = this._settings.get_boolean('notch-top-bar') && Main.layoutManager.panelBox.mapped;
         this._container.visible = on;
@@ -128,6 +144,7 @@ export class BarNotches {
         for (const [item, entry] of [...this._entries]) {
             if (shown.has(item))
                 continue;
+            this._restore(entry);
             entry.actor.destroy();
             this._entries.delete(item);
         }
@@ -142,9 +159,10 @@ export class BarNotches {
                 const fill = new ShapeFill();
                 actor.add_effect(fill);
                 this._container.add_child(actor);
-                entry = {actor, fill};
+                entry = {actor, fill, cleared: new Map()};
                 this._entries.set(item, entry);
             }
+            this._strip(item, entry);
             const [x, y] = item.get_transformed_position();
             const [width, height] = item.get_transformed_size();
             if (width < LEAST_WIDTH || height < 2)
@@ -182,14 +200,11 @@ export class BarNotches {
         this._itemSignals?.clear();
         this._offPalette?.();
         this._offPalette = null;
-        for (const {actor} of this._entries.values())
-            actor.destroy();
-        this._entries.clear();
-        const theme = St.ThemeContext.get_for_stage(global.stage)?.get_theme();
-        if (this._styleLoaded && theme) {
-            theme.unload_stylesheet(this._extension.dir.get_child('notch-bar.css'));
-            this._styleLoaded = false;
+        for (const entry of this._entries.values()) {
+            this._restore(entry);
+            entry.actor.destroy();
         }
+        this._entries.clear();
         Main.layoutManager.uiGroup.remove_child(this._container);
         this._container.destroy();
         this._container = null;
