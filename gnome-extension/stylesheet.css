@@ -867,7 +867,7 @@
 .isle-mixer-empty { font-size: 13px; color: rgba(255, 255, 255, 0.5); }
 
 /* Material Isle fork: the Wallpaper page (16:9 cards with names, after Caelestia's launcher strip). */
-.isle-theme-body { spacing: 10px; padding: 14px 20px 18px; }
+.isle-theme-body { spacing: 10px; padding: 0 20px; }
 .isle-theme-header { spacing: 8px; }
 .isle-theme-title { font-size: 14px; font-weight: 700; letter-spacing: -0.1px; }
 .isle-theme-folder { font-size: 11px; color: rgba(255, 255, 255, 0.45); }

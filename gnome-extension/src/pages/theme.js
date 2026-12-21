@@ -51,15 +51,11 @@ class ThemePage extends Page {
 
         const body = new St.BoxLayout({...VERTICAL, style_class: 'isle-theme-body', x_expand: true});
         body.add_child(this._buildWallpapers());
-        const scroll = new St.ScrollView({
-            style_class: 'isle-theme-scroll',
-            hscrollbar_policy: St.PolicyType.NEVER,
-            vscrollbar_policy: St.PolicyType.EXTERNAL,
-            x_expand: true,
-            y_expand: true,
-        });
-        scroll.set_child(body);
-        this.add_child(scroll);
+        // Centred between two spacers: the block is short, and the strip scrolls itself, so the page
+        // needs no scroll of its own and the cards sit in the middle rather than at the top.
+        this.add_child(new St.Widget({y_expand: true}));
+        this.add_child(body);
+        this.add_child(new St.Widget({y_expand: true}));
 
         this._settingsIds = ['wallpaper-folder', 'wallpaper-run-matugen'].map(key =>
             settings.connect(`changed::${key}`, () => {
@@ -75,6 +71,9 @@ class ThemePage extends Page {
         const box = new St.BoxLayout({...VERTICAL, style_class: 'isle-theme-wallpapers'});
         const header = new St.BoxLayout({style_class: 'isle-theme-header'});
         header.add_child(label('Wallpaper', 'isle-theme-title', {x_expand: true}));
+        // How much of the folder is listed, beside where it looks: one line, not a line under the strip.
+        this._wallHint = label('', 'isle-theme-hint');
+        header.add_child(this._wallHint);
         this._folderLabel = label('', 'isle-theme-folder');
         header.add_child(this._folderLabel);
         box.add_child(header);
@@ -93,8 +92,6 @@ class ThemePage extends Page {
                 this._appendThumbs(THUMB_BATCH);
         });
         box.add_child(scroll);
-        this._wallHint = label('', 'isle-theme-hint');
-        box.add_child(this._wallHint);
         return box;
     }
 
