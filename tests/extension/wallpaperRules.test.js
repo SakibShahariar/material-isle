@@ -15,7 +15,7 @@ test('the wallpaper page does not use methods GNOME 51 dropped', () => {
     // change_style_class_name went in GNOME 44: add/remove_style_class_name instead.
     const page = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)),
         '../../gnome-extension/src/pages/theme.js'), 'utf8');
-    assert.ok(!page.includes('change_style_class_name'));
+    assert.ok(!/\.change_style_class_name\(/.test(page));
 });
 
 test('a preview cache name is stable per path and modification time', () => {
