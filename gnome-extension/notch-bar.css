@@ -13,8 +13,9 @@
   box-shadow: none !important;
 }
 
+/* The margins hold the 14 px ears of neighbouring items apart (see barNotches.js). */
 #panel .panel-button.panel-button {
-  margin: 0 10px !important;
+  margin: 0 14px !important;
 }
 
 #panel .panel-button.panel-button:hover,

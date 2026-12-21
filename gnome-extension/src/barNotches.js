@@ -19,8 +19,9 @@ import {ShapeFill} from './island.js';
 import {onPaletteChanged} from './palette.js';
 import * as Theme from './theme.js';
 
-/** Ear radius and bottom corner radius, in CSS px (the island's usual 16 px corner). */
-const EAR = 10;
+/** Ear radius and bottom corner radius, in CSS px (the island's usual 16 px corner). The ear is
+ * deep on purpose: a shallow one disappears against a dark wallpaper. */
+const EAR = 14;
 const BOTTOM = 16;
 /** A spacer keeps the island's room and draws nothing; items narrower than this are not drawn. */
 const SKIP_NAMES = ['isleCentreSpacer'];
@@ -163,7 +164,7 @@ export class BarNotches {
                 tint: [0, 0, 0, 0],
                 style: 0,
                 edge: [er, eg, eb, 1],
-                edgeAlpha: edge ? [edge.top, edge.bottom] : [0.3, 0.2],
+                edgeAlpha: edge ? [Math.max(edge.top, 0.45), Math.max(edge.bottom, 0.35)] : [0.45, 0.35],
                 shine: -1,
             });
         }
