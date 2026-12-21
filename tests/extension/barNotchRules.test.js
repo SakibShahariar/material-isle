@@ -5,9 +5,24 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 
 import {
-    bodyRadius, fillFactor, isCapsuleActor, isItemOpen, itemKind,
+    bodyRadius, earFor, fillFactor, isCapsuleActor, isItemOpen, itemKind,
     lerpColor, openRect, padRect, pulseRect, shapeBounds, unionRect,
 } from '../../gnome-extension/src/notchItemRules.js';
+
+test('neighbouring notches never fuse: the ear fits in the room between items', () => {
+    // The floating-capsule bar: 4 px margins each side, 8 px between items. Two 14 px
+    // ears met there and the fills merged into one shape (seen in a real screenshot).
+    assert.equal(earFor(8, 14), 3);
+    // Plenty of room (or the screen's edge): the full ear.
+    assert.equal(earFor(Infinity, 14), 14);
+    assert.equal(earFor(100, 14), 14);
+    // Exactly enough room for the two ears and a hair between them.
+    assert.equal(earFor(30, 14), 14);
+    // Touching items: no ear at all, never a negative one.
+    assert.equal(earFor(2, 14), 0);
+    assert.equal(earFor(0, 14), 0);
+    assert.equal(earFor(8, 0), 0);
+});
 
 // Floating-capsule individual items, as GNOME panel actors present them:
 // a menu button (Quick Settings, clock), Activities, a plain button.

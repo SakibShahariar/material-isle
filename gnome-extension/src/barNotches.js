@@ -34,7 +34,7 @@ import {px} from './compat.js';
 import {ShapeFill} from './island.js';
 import {motionStyle} from './motionStyles.js';
 import {
-    bodyRadius, fillFactor, isCapsuleActor, isItemOpen, itemKind,
+    bodyRadius, earFor, fillFactor, isCapsuleActor, isItemOpen, itemKind,
     lerpColor, openRect, pulseRect, shapeBounds,
 } from './notchItemRules.js';
 import {live, onPaletteChanged} from './palette.js';
@@ -96,21 +96,27 @@ export class BarNotches {
         this._queue();
     }
 
-    /** Watches an item for moves, and asks for a redraw. */
+    /** Watches an item for moves, and asks for a redraw. It also watches the properties
+     * that take an item in and out of the bar without moving it (an indicator shown or
+     * hidden by its own state): those change whether it is drawn at all. */
     _watch(child) {
         if (this._itemSignals?.has(child))
             return;
         this._itemSignals ??= new Map();
-        this._itemSignals.set(child, child.connect('notify::allocation', () => this._queue()));
+        this._itemSignals.set(child, ['notify::allocation', 'notify::visible', 'notify::mapped', 'notify::opacity']
+            .map(signal => [signal, child.connect(signal, () => this._queue())]));
         this._queue();
     }
 
     _unwatch(child) {
-        const id = this._itemSignals?.get(child);
-        if (id) {
-            child.disconnect(id);
-            this._itemSignals.delete(child);
+        for (const [, id] of this._itemSignals?.get(child) ?? []) {
+            try {
+                child.disconnect(id);
+            } catch (e) {
+                // The item is already gone.
+            }
         }
+        this._itemSignals?.delete(child);
         this._queue();
     }
 
@@ -501,7 +507,8 @@ export class BarNotches {
         if (entry.disposed || !entry.closed)
             return;
         const topY = entry.topY ?? 0;
-        const ear = Math.round(px(EAR));
+        // The shader's shoulder is one value for both sides: the narrower side decides.
+        const ear = entry.ear ?? Math.round(px(EAR));
         const current = {left: entry.left.value, right: entry.right.value, bottom: entry.bottom.value};
         const target = {left: entry.left.target, right: entry.right.target, bottom: entry.bottom.target};
         if (![current.left, current.right, current.bottom, target.left, target.right, target.bottom].every(Number.isFinite))
@@ -535,7 +542,7 @@ export class BarNotches {
             frame: [width, height, entry.actor.get_resource_scale() || 1, 0],
             body: [current.left - x, current.right - x, entry.closed.top - y, current.bottom - y],
             corner: [bodyRadius(current.right - current.left, current.bottom - entry.closed.top,
-                Math.round(px(BOTTOM))), Math.round(px(EAR)), 0, Math.round(px(4))],
+                Math.round(px(BOTTOM))), entry.ear ?? Math.round(px(EAR)), 0, Math.round(px(4))],
             pill: [0, 0, 0, 0],
             fill,
             tint: [0, 0, 0, 0],
@@ -569,8 +576,33 @@ export class BarNotches {
             this._clearCapsule(item, entry);
             this._bindButton(entry, button);
             this._bindMenu(entry, this._findMenu(item, button));
-            this._retarget(entry);
         }
+        // The ears: each notch may reach sideways only into the room between it and its
+        // neighbour, so two neighbours' fills never fuse into one shape (see earFor).
+        const wanted = Math.round(px(EAR));
+        const spans = [...shown]
+            .map(item => ({item, rect: this._spanOf(this._entries.get(item))}))
+            .filter(({rect}) => rect)
+            .sort((a, b) => a.rect.left - b.rect.left);
+        for (let i = 0; i < spans.length; i++) {
+            const {item, rect} = spans[i];
+            const before = spans[i - 1]?.rect;
+            const after = spans[i + 1]?.rect;
+            const leftRoom = before ? rect.left - before.right : Infinity;
+            const rightRoom = after ? after.left - rect.right : Infinity;
+            // The shader's shoulder is one value for both sides: the narrower side decides.
+            const entry = this._entries.get(item);
+            entry.ear = Math.round(Math.min(earFor(leftRoom, wanted), earFor(rightRoom, wanted)));
+        }
+        for (const item of shown)
+            this._retarget(this._entries.get(item));
+    }
+
+    /** An entry's item's place in the bar ({left, right}), or null before it is laid out. */
+    _spanOf(entry) {
+        const [x] = entry?.button?.get_transformed_position() ?? [];
+        const [width] = entry?.button?.get_transformed_size() ?? [];
+        return Number.isFinite(x) && Number.isFinite(width) && width > 0 ? {left: x, right: x + width} : null;
     }
 
     destroy() {
@@ -580,8 +612,8 @@ export class BarNotches {
         for (const [source, id] of this._signals)
             source.disconnect(id);
         this._signals = [];
-        for (const [item, id] of this._itemSignals ?? [])
-            item.disconnect(id);
+        for (const [item] of this._itemSignals ?? [])
+            this._unwatch(item);
         this._itemSignals?.clear();
         this._offPalette?.();
         this._offPalette = null;

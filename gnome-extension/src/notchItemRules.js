@@ -85,6 +85,16 @@ export function pulseRect(rect) {
     };
 }
 
+/** The ear a notch may show on a side, from the room between it and its neighbour
+ * (`room` CSS px, `Infinity` at the screen's edge): at most `wanted`, at most half the
+ * room less a hair, and never so deep that two neighbours' ears meet and their fills
+ * fuse into one shape (what an unclamped 14 px ear did in an 8 px gap). */
+export function earFor(room, wanted) {
+    if (!(room > 0) || !(wanted > 0))
+        return 0;
+    return Math.max(0, Math.min(wanted, (room - 2) / 2));
+}
+
 /** The bounds an item's shader actor needs while its springs travel from `current` to
  * `target` ({left, right, bottom}): both, plus an ear of room each side and `slack`
  * extra while moving (the island's room, see island.js `_roomFor`), so a spring's
