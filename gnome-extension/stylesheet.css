@@ -879,9 +879,8 @@
 .isle-wall-button.chosen { background-color: rgba(255, 255, 255, 0.1); }
 .isle-wall-column { spacing: 5px; }
 .isle-wall-frame { width: 150px; height: 84px; border-radius: 14px; background-color: rgba(255, 255, 255, 0.07); }
-.isle-wall-button:hover .isle-wall-frame { box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.45); }
-.isle-wall-button.chosen .isle-wall-frame { box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.85); }
-.isle-wall-button:focus .isle-wall-frame { box-shadow: inset 0 0 0 2px #ffffff; }
+/* The cards' hover/chosen/key rings are drawn by the picture itself (widgets.js Picture.ring): an
+ * outline on the frame would be painted under the picture and never show (verified in a VM). */
 .isle-wall-name { width: 150px; font-size: 12px; color: rgba(255, 255, 255, 0.7); }
 .isle-wall-button:hover .isle-wall-name, .isle-wall-button.chosen .isle-wall-name { color: #ffffff; }
 .isle-theme-hint { font-size: 11px; color: rgba(255, 255, 255, 0.5); }

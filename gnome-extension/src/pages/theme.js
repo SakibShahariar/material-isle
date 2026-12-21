@@ -191,6 +191,8 @@ class ThemePage extends Page {
     /** Makes the next `count` cards (each asks for a cached preview), if not made yet. */
     _appendThumbs(count) {
         for (const file of this._wallFiles.slice(this._wallShown, this._wallShown + count)) {
+            // The ring is drawn by the picture itself, after the image: anything on the frame
+            // (background, border, shadow) is painted under the picture and never shows.
             const frame = new St.Bin({style_class: 'isle-wall-frame', clip_to_allocation: true});
             const picture = new Picture(frame);
             frame.set_child(picture);
@@ -209,10 +211,17 @@ class ThemePage extends Page {
             });
             this._wallBox.add_child(button);
             const uri = file.get_uri();
-            this._cards.set(uri, {button, frame, picture});
+            // The ring's strength by state: keyboard focus, then the chosen wallpaper, then hover.
+            const syncRing = () => {
+                const alpha = button.has_style_class_name('kbd') ? 1
+                    : button.has_style_class_name('chosen') ? 0.85 : button.hover ? 0.45 : 0;
+                picture.ring = alpha ? [1, 1, 1, alpha] : null;
+            };
+            this._cards.set(uri, {button, frame, picture, syncRing});
             this._animateIn(button);
             // Hover lifts the card a little (as Caelestia's items scale up in its strip).
             button.connect('notify::hover', () => {
+                syncRing();
                 if (!St.Settings.get().enable_animations)
                     return;
                 button.ease({
@@ -296,6 +305,13 @@ class ThemePage extends Page {
                     grab();
             });
         }
+        // The ring is a class, not :focus: St does not turn key focus into that pseudo-class
+        // here (verified in a VM GNOME session: has_key_focus() true, no :focus style).
+        this._focusedCard?.remove_style_class_name('kbd');
+        this._focusedCard = entry.button;
+        entry.button.add_style_class_name('kbd');
+        for (const card of this._cards.values())
+            card.syncRing();
         this._focusedUri = this._wallFiles[index].get_uri();
         // Into view: the card centred in the strip where it can be. A card just made is not
         // allocated yet, so its place comes from the pitch of the ones that are (all alike).
@@ -351,6 +367,7 @@ class ThemePage extends Page {
                 button.add_style_class_name('chosen');
             else if (!chosen && was)
                 button.remove_style_class_name('chosen');
+            this._cards.get(each)?.syncRing();
             if (!chosen || was || !St.Settings.get().enable_animations)
                 continue;
             button.set_pivot_point(0.5, 0.5);

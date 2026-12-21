@@ -1133,6 +1133,8 @@ class Picture extends St.DrawingArea {
         super._init();
         this._frame = frame;
         this._surface = null;
+        /** The outline drawn over the picture, RGBA 0..1, or null (Material Isle fork). */
+        this._ring = null;
         this._size = 'cover';
         this._styleChanged = frame.connect('style-changed', () => this.queue_repaint());
         this.connect('destroy', () => {
@@ -1186,6 +1188,9 @@ class Picture extends St.DrawingArea {
             const radii = [St.Corner.TOPLEFT, St.Corner.TOPRIGHT, St.Corner.BOTTOMRIGHT, St.Corner.BOTTOMLEFT]
                 .map(corner => node.get_border_radius(corner));
             roundedBox(cr, width, height, radii);
+            // Material Isle fork: the image's transform is restored after it, so the ring
+            // below is drawn in the widget's own coordinates.
+            cr.save();
             cr.translate(x, y);
             cr.scale(scaleX, scaleY);
             cr.setSourceSurface(surface, 0, 0);
@@ -1195,8 +1200,26 @@ class Picture extends St.DrawingArea {
                 cr.getSource().setExtend(Cairo.Extend.PAD);
             }
             cr.fill();
+            cr.restore();
+            // Material Isle fork: an outline over the picture (wallpaper cards' hover/chosen/key
+            // rings): drawn here, after it, as anything on the frame itself is painted under it.
+            if (this._ring) {
+                cr.setSourceRGBA(...this._ring);
+                cr.setLineWidth(px(2));
+                // Inset by half the stroke so the outline sits whole inside the picture.
+                cr.translate(px(1), px(1));
+                roundedBox(cr, width - 2 * px(1), height - 2 * px(1),
+                    radii.map(radius => Math.max(0, radius - px(1))));
+                cr.stroke();
+            }
         }
         cr.$dispose();
+    }
+
+    /** An outline over the picture as RGBA 0..1 (see the fork's ring drawing), or null for none. */
+    set ring(rgba) {
+        this._ring = rgba;
+        this.queue_repaint();
     }
 });
 
