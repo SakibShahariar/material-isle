@@ -211,15 +211,10 @@ class ThemePage extends Page {
             });
             this._wallBox.add_child(button);
             const uri = file.get_uri();
-            // The rings read differently: the card with the keys gets a bright thin one, the chosen
-            // wallpaper a wider dimmer one. Hover only lifts the card (below).
+            // Only the card with the keys is ringed: a ring on the current wallpaper too would never
+            // move (the desktop already shows it) and reads as stuck. Hover only lifts the card.
             const syncRing = () => {
-                if (button.has_style_class_name('kbd'))
-                    picture.ring = [1, 1, 1, 1, 2];
-                else if (button.has_style_class_name('chosen'))
-                    picture.ring = [1, 1, 1, 0.55, 3];
-                else
-                    picture.ring = null;
+                picture.ring = button.has_style_class_name('kbd') ? [1, 1, 1, 1, 2] : null;
             };
             this._cards.set(uri, {button, frame, picture, syncRing});
             this._animateIn(button);
