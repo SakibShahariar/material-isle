@@ -33,7 +33,7 @@
     <key name="notch-top-bar" type="b">
       <default>false</default>
       <summary>Notch bar items</summary>
-      <description>On, every top bar item is drawn as a notch of its own with the island's own silhouette shader, its ears at the screen edge (the bar's theme capsules give way to it). Off, the theme's capsules stay.</description>
+      <description>On, every individual top bar item is a notch of its own, drawn with the island's own silhouette shader and springs: shut at its bar size, it springs open round the item's menu (or the overview for Activities, a pulse for an item with no menu) as that opens, and closes with it; GNOME still opens and closes the menus. Off, the theme's capsules stay.</description>
     </key>
     <key name="hide-top-bar" type="b">
       <default>false</default>

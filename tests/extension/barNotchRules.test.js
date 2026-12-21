@@ -1,0 +1,105 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Sakib Shahariar
+
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+
+import {
+    bodyRadius, fillFactor, isCapsuleActor, isItemOpen, itemKind,
+    lerpColor, openRect, padRect, pulseRect, shapeBounds, unionRect,
+} from '../../gnome-extension/src/notchItemRules.js';
+
+// Floating-capsule individual items, as GNOME panel actors present them:
+// a menu button (Quick Settings, clock), Activities, a plain button.
+const clockButton = {name: 'clock', classes: ['panel-button', 'clock-display'], hasRealMenu: true};
+const activities = {name: 'panelActivities', classes: ['panel-button'], hasRealMenu: false, isActivities: true};
+const plainButton = {name: 'extension-toggle', classes: ['panel-button'], hasRealMenu: false};
+
+const button = {left: 100, top: 6, right: 180, bottom: 34};
+const menu = {left: 70, top: 40, right: 330, bottom: 300};
+
+test('each panel item is classified by what GNOME gives it, with nothing hardcoded', () => {
+    assert.equal(itemKind(clockButton), 'menu');
+    assert.equal(itemKind(activities), 'overview');
+    // A dummy menu (Activities' own) is not a real menu: no actor of its own.
+    assert.equal(itemKind({isActivities: true, hasRealMenu: false}), 'overview');
+    assert.equal(itemKind(plainButton), 'plain');
+    assert.equal(itemKind({}), 'plain');
+});
+
+test('a notch is open exactly while its own source is, independently of the others', () => {
+    // Menu items follow their menu only.
+    assert.equal(isItemOpen('menu', {menuOpen: true}), true);
+    assert.equal(isItemOpen('menu', {menuOpen: false, overviewOpen: true, pulseOpen: true}), false);
+    // Activities follows the overview only.
+    assert.equal(isItemOpen('overview', {overviewOpen: true, menuOpen: true}), true);
+    assert.equal(isItemOpen('overview', {menuOpen: true}), false);
+    // Plain items pulse only.
+    assert.equal(isItemOpen('plain', {pulseOpen: true}), true);
+    assert.equal(isItemOpen('plain', {menuOpen: true, overviewOpen: true}), false);
+    // One menu at a time is GNOME menu-manager's doing: when another item's menu
+    // opens, this item's menuOpen goes false and its notch follows it shut.
+    assert.equal(isItemOpen('menu', {menuOpen: false}), false);
+});
+
+test('the fill travels surface -> primary: open fully, hover part-way, rest not at all', () => {
+    assert.equal(fillFactor({open: true, hover: true}), 1);
+    assert.equal(fillFactor({open: true}), 1);
+    assert.equal(fillFactor({hover: true}), 0.35);
+    assert.equal(fillFactor({}), 0);
+    assert.deepEqual(lerpColor([0, 0, 0, 1], [1, 1, 1, 1], 0), [0, 0, 0, 1]);
+    assert.deepEqual(lerpColor([0, 0, 0, 1], [1, 0.5, 0, 0.5], 0.5), [0.5, 0.25, 0, 0.75]);
+    assert.deepEqual(lerpColor([0, 0, 0], [1, 1, 1], 2), [1, 1, 1]);
+});
+
+test('an open menu item cradles its button and its menu, padded; items never merge', () => {
+    assert.deepEqual(openRect(button, menu, 10),
+        {left: 60, top: 6, right: 340, bottom: 310});
+    // Before the menu has an allocation, the open rect is the item alone.
+    assert.deepEqual(openRect(button, null, 10), button);
+    // A neighbouring item keeps its own rectangle where it sits in the bar:
+    // the two items' own spans never meet, however far their menus reach below.
+    const neighbour = {left: 200, top: 6, right: 260, bottom: 34};
+    const mine = openRect(button, menu, 10);
+    assert.equal(mine.top, button.top);
+    assert.ok(button.right < neighbour.left);
+    assert.equal(neighbour.top, button.top);
+    assert.deepEqual(padRect(button, 4), {left: 96, top: 2, right: 184, bottom: 38});
+    assert.deepEqual(unionRect(button, menu), {left: 70, top: 6, right: 330, bottom: 300});
+});
+
+test('a plain item pulses down and out a little, never up into the edge', () => {
+    const rect = pulseRect(button);
+    assert.ok(rect.left < button.left && rect.right > button.right);
+    assert.ok(rect.bottom > button.bottom);
+    assert.equal(rect.top, button.top);
+});
+
+test('while springs travel, the actor bounds cover both ends plus ears and slack', () => {
+    const current = {left: 100, right: 180, bottom: 34};
+    const target = {left: 60, right: 340, bottom: 310};
+    assert.deepEqual(shapeBounds(current, target, 14, 16),
+        {left: 60 - 30, right: 340 + 30, bottom: 310 + 16});
+    // Closing again covers the same ground in reverse.
+    assert.deepEqual(shapeBounds(target, current, 14, 16),
+        {left: 60 - 30, right: 340 + 30, bottom: 310 + 16});
+    // At rest there is no slack, only the ears.
+    assert.deepEqual(shapeBounds(current, current, 14, 16),
+        {left: 100 - 14, right: 180 + 14, bottom: 34});
+});
+
+test('the bottom radius is capped by the part below the bar and by half the width', () => {
+    assert.equal(bodyRadius(80, 28, 16), 14);
+    assert.equal(bodyRadius(20, 100, 16), 10);
+    assert.equal(bodyRadius(200, 100, 16), 16);
+    assert.equal(bodyRadius(200, 0, 16), 0);
+});
+
+test('only capsule-carrying actors have their paint cleared, layouts untouched', () => {
+    assert.equal(isCapsuleActor('panel-button clock-display'), true);
+    assert.equal(isCapsuleActor(['clock']), true);
+    assert.equal(isCapsuleActor('workspace-dot'), false);
+    assert.equal(isCapsuleActor('system-status-icon'), false);
+    assert.equal(isCapsuleActor(''), false);
+    assert.equal(isCapsuleActor(null), false);
+});

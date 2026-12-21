@@ -1,50 +1,71 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Sakib Shahariar
 
-// Material Isle fork: every top bar item as a notch of its own, drawn with
-// the island's own silhouette shader (ShapeFill, from island.js) on a layer
-// behind the panel — the island's architecture, per item, with no stylesheet
-// of our own. Each item gets an actor as wide as itself plus an ear on each
-// side; the shader's ears meet the screen edge exactly as the island's do.
-// While this is on, each item's own capsule paint is cleared with a per-actor
-// inline style (the way TopBar sets the panel's colour in shell.js): the
-// theme's background, border and shadow go, its layout (padding, the sizes
-// it gives Activities' dots) stays, and the item's previous inline style is
-// put back when this goes off.
+// Material Isle fork: every individual top bar item (the floating-capsule
+// arrangement: each item separate, in its own place) as a notch of its own,
+// built on the island's own architecture — the ShapeFill silhouette shader
+// from island.js, the Spring/SpringDriver pair from spring.js retuned by
+// motionStyles.js, and Theme's fill/edge, exactly as Island.morph() and
+// Island._syncShape() drive the centre island. This file is only the adapter
+// between GNOME's panel actors and that architecture; the decisions (which
+// items, what opens them, the rectangles) live in notchItemRules.js.
+//
+// Interaction is derived, never invented: a panel button already opens its
+// menu on click (PanelMenu.Button's gesture), Activities toggles the
+// overview, a plain button does its own action. barNotches adds no click
+// handling of its own and stops no event — it watches each item's own open
+// state (menu 'open-state-changed', overview 'showing'/'hiding', a plain
+// button's 'clicked' pulse) and springs the notch between the closed and
+// open rectangles. GNOME's menu manager keeps one menu open at a time, so
+// opening another item collapses the previous notch through GNOME itself.
+//
+// The theme's capsule paint is cleared per actor with an inline style (the
+// way TopBar sets the panel's colour in shell.js) while this is on and the
+// actor's previous inline style restored when it goes off; no stylesheet.
 
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
+import Meta from 'gi://Meta';
 import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
-import {uiScale} from './compat.js';
+import {px} from './compat.js';
 import {ShapeFill} from './island.js';
-import {onPaletteChanged} from './palette.js';
+import {motionStyle} from './motionStyles.js';
+import {
+    bodyRadius, fillFactor, isCapsuleActor, isItemOpen, itemKind,
+    lerpColor, openRect, pulseRect, shapeBounds,
+} from './notchItemRules.js';
+import {live, onPaletteChanged} from './palette.js';
+import {Spring, SpringDriver} from './spring.js';
 import * as Theme from './theme.js';
 
 /** Ear radius and bottom corner radius, in CSS px (the island's usual 16 px corner). The ear is
  * deep on purpose: a shallow one disappears against a dark wallpaper. */
 const EAR = 14;
 const BOTTOM = 16;
-/** The actors whose capsule paint is cleared while notches are on: the panel buttons
- * themselves, and the clock's inner face, which some themes paint instead. */
-const CAPSULE_CLASSES = ['panel-button', 'clock-display', 'clock'];
-/** No capsule paint, nothing else touched: layout and colours stay the theme's. */
-const CLEARED_STYLE = 'background-color: transparent; border: none; box-shadow: none;';
+/** Room round an open menu, in CSS px, so the notch cradles its content. */
+const OPEN_PAD = 10;
+/** While a notch springs, its actor keeps this much room past both ends (island.js's slack). */
+const ROOM_SLACK = 16;
+/** How long a content-less item's pulse holds before settling closed, in ms. */
+const PULSE_MS = 500;
 /** A spacer keeps the island's room and draws nothing; items narrower than this are not drawn. */
 const SKIP_NAMES = ['isleCentreSpacer'];
 const LEAST_WIDTH = 8;
 
 export class BarNotches {
-    constructor(settings) {
+    constructor(settings, skip = []) {
         this._settings = settings;
+        /** Actors whose items are not notched: the centre island, which Isle draws itself. */
+        this._skip = skip.filter(Boolean);
         this._container = new St.Widget({
             reactive: false,
             layout_manager: new Clutter.FixedLayout(),
         });
         Main.layoutManager.uiGroup.insert_child_below(this._container, Main.layoutManager.panelBox);
-        /** item -> {actor, fill, cleared: Map(actor -> its inline style before clearing)} */
+        /** item -> entry (see `_makeEntry`) */
         this._entries = new Map();
         /** [source, id] pairs to disconnect on destroy. */
         this._signals = [];
@@ -61,6 +82,16 @@ export class BarNotches {
         watch(Main.layoutManager.panelBox, 'notify::mapped', () => this._queue());
         this._offPalette = onPaletteChanged(() => this._queue());
         watch(settings, 'changed::notch-top-bar', () => this._queue());
+        // The island retunes its springs live when the animation style changes; so do these.
+        watch(settings, 'changed::animation-style', () => {
+            const style = motionStyle(this._settings);
+            for (const entry of this._entries.values()) {
+                entry.left.config = style.size;
+                entry.right.config = style.size;
+                entry.bottom.config = style.size;
+                entry.glow.config = style.gentle;
+            }
+        });
         this._laterId = 0;
         this._queue();
     }
@@ -83,14 +114,20 @@ export class BarNotches {
         this._queue();
     }
 
-    /** One update per idle, however many items moved. */
+    /** One update before the next redraw, however many items moved or opened: the
+     * island's own way of deferring work to a frame (island.js `_queueGlow`), rather
+     * than a GLib idle, which this shell's frame-driven loop may never reach. */
     _queue() {
         if (this._laterId)
             return;
-        this._laterId = GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
+        this._laterId = global.compositor.get_laters().add(Meta.LaterType.BEFORE_REDRAW, () => {
             this._laterId = 0;
-            this._sync();
-            return GLib.SOURCE_REMOVE;
+            try {
+                this._sync();
+            } catch (e) {
+                console.error(`Material Isle: notch bar update failed: ${e.message}\n${e.stack}`);
+            }
+            return false;
         });
     }
 
@@ -101,6 +138,8 @@ export class BarNotches {
             for (const child of container.get_children()) {
                 if (!child.visible || child.opacity === 0 || SKIP_NAMES.includes(child.name))
                     continue;
+                if (this._skip.some(actor => child === actor || child.contains(actor)))
+                    continue;
                 const [, width] = child.get_transformed_size();
                 if (width >= LEAST_WIDTH)
                     items.push(child);
@@ -109,15 +148,199 @@ export class BarNotches {
         return items;
     }
 
+    /** An item's panel button: itself when it is one, else its first panel-button descendant
+     * (a ButtonBox's container wraps the button, third-party items wrap theirs alike). */
+    _findButton(item) {
+        const queue = [item];
+        while (queue.length) {
+            const actor = queue.shift();
+            if (actor.has_style_class_name?.('panel-button'))
+                return actor;
+            queue.push(...(actor.get_children?.() ?? []));
+        }
+        return item;
+    }
+
+    /** An item's real menu, if it has one: a PopupDummyMenu's actor is the button itself and
+     * it never opens, so only a menu with an actor of its own counts. */
+    _findMenu(item, button) {
+        for (const actor of [button, item]) {
+            const menu = actor?.menu;
+            if (menu?.actor && menu.actor !== button)
+                return menu;
+        }
+        return null;
+    }
+
+    _isActivities(button) {
+        return button === Main.panel.statusArea?.activities || button.name === 'panelActivities';
+    }
+
+    _makeEntry(item, button) {
+        const actor = new St.Widget({reactive: false});
+        const fill = new ShapeFill();
+        actor.add_effect(fill);
+        this._container.add_child(actor);
+        const style = motionStyle(this._settings);
+        const [x, y] = button.get_transformed_position();
+        const [width, height] = button.get_transformed_size();
+        const bottom = y + height;
+        const entry = {
+            item,
+            button,
+            menu: null,
+            kind: 'plain',
+            actor,
+            fill,
+            /** actor -> its inline style before the capsule paint was cleared. */
+            cleared: new Map(),
+            /** [source, id] watches this entry alone owns (menu, overview, hover, click). */
+            watches: [],
+            left: new Spring(x, style.size),
+            right: new Spring(x + width, style.size),
+            bottom: new Spring(bottom, style.size),
+            glow: new Spring(0, style.gentle),
+            closed: null,
+            open: false,
+            hover: false,
+            pulse: false,
+            pulseId: 0,
+            waitTries: 0,
+            waitLater: 0,
+            driver: null,
+            boundButton: null,
+        };
+        entry.driver = new SpringDriver(actor, [entry.left, entry.right, entry.bottom, entry.glow],
+            () => this._syncShape(entry));
+        this._bindButton(entry, button);
+        this._place(entry);
+        this._syncShape(entry);
+        this._entries.set(item, entry);
+        return entry;
+    }
+
+    /** Watches the signals that report this button's own state: its menu being replaced
+     * ('menu-set'), the overview for Activities, and hover/click for the fill and pulse.
+     * Observation only: nothing is stopped, and no click is handled here. */
+    _bindButton(entry, button) {
+        if (entry.boundButton === button)
+            return;
+        if (entry.boundButton) {
+            entry.watches = entry.watches.filter(([source, id]) => {
+                if (source !== entry.boundButton)
+                    return true;
+                try {
+                    source.disconnect(id);
+                } catch (e) {
+                    // The old button is already gone.
+                }
+                return false;
+            });
+        }
+        entry.boundButton = button;
+        entry.button = button;
+        const watch = (source, signal, callback) => {
+            try {
+                entry.watches.push([source, source.connect(signal, callback)]);
+            } catch (e) {
+                // This actor has no such signal (a plain widget with no 'clicked'): skip it.
+            }
+        };
+        watch(button, 'menu-set', () => this._queue());
+        watch(button, 'enter-event', () => {
+            entry.hover = true;
+            entry.glow.setTarget(fillFactor({open: entry.open, hover: true}),
+                motionStyle(this._settings).gentle);
+            entry.driver.start();
+            return Clutter.EVENT_PROPAGATE;
+        });
+        watch(button, 'leave-event', () => {
+            entry.hover = false;
+            entry.glow.setTarget(fillFactor({open: entry.open, hover: false}),
+                motionStyle(this._settings).gentle);
+            entry.driver.start();
+            return Clutter.EVENT_PROPAGATE;
+        });
+        watch(button, 'clicked', () => this._pulse(entry));
+        if (this._isActivities(button)) {
+            entry._overviewOpen = !!Main.overview.visible;
+            watch(Main.overview, 'showing', () => {
+                entry._overviewOpen = true;
+                this._queue();
+            });
+            watch(Main.overview, 'hiding', () => {
+                entry._overviewOpen = false;
+                this._queue();
+            });
+        }
+    }
+
+    /** A content-less item was clicked and did its own action: pulse its notch open, then
+     * settle it closed. One pulse at a time, like one menu at a time. */
+    _pulse(entry) {
+        for (const other of this._entries.values()) {
+            if (other !== entry && other.pulse) {
+                other.pulse = false;
+                if (other.pulseId)
+                    GLib.source_remove(other.pulseId);
+                other.pulseId = 0;
+            }
+        }
+        entry.pulse = true;
+        if (entry.pulseId)
+            GLib.source_remove(entry.pulseId);
+        entry.pulseId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, PULSE_MS, () => {
+            entry.pulseId = 0;
+            entry.pulse = false;
+            this._queue();
+            return GLib.SOURCE_REMOVE;
+        });
+        this._queue();
+    }
+
+    /** (Re)binds the entry to the item's current menu, when it has been replaced. */
+    _bindMenu(entry, menu) {
+        if (entry.menu === menu)
+            return;
+        if (entry._menuWatch) {
+            try {
+                entry.menu.disconnect(entry._menuWatch);
+            } catch (e) {
+                // The old menu is already gone.
+            }
+            entry._menuWatch = 0;
+        }
+        if (entry._menuAllocWatch) {
+            try {
+                entry.menu.box.disconnect(entry._menuAllocWatch);
+            } catch (e) {
+                // The old menu's box is already gone.
+            }
+            entry._menuAllocWatch = 0;
+        }
+        entry.menu = menu;
+        if (menu) {
+            entry._menuWatch = menu.connect('open-state-changed', () => {
+                this._queue();
+            });
+            // An open menu that grows or shrinks (a slider page, notifications) carries
+            // its notch's target with it.
+            entry._menuAllocWatch = menu.box.connect('notify::allocation', () => {
+                if (entry.menu?.isOpen)
+                    this._queue();
+            });
+        }
+    }
+
     /** Clears the capsule paint of an item's buttons, remembering each one's inline style. */
-    _strip(item, entry) {
+    _clearCapsule(item, entry) {
         const visit = actor => {
-            const capsule = CAPSULE_CLASSES.some(name => actor.has_style_class_name?.(name));
-            if (capsule && !entry.cleared.has(actor)) {
+            if (isCapsuleActor(actor.get_style_class_name?.() ?? '') && !entry.cleared.has(actor)) {
                 const before = actor.get_style?.() ?? null;
                 entry.cleared.set(actor, before);
-                // Ours last, so the clearing wins over any style already there.
-                actor.set_style(before ? `${before} ${CLEARED_STYLE}` : CLEARED_STYLE);
+                actor.set_style(before
+                    ? `${before} background-color: transparent; border: none; box-shadow: none;`
+                    : 'background-color: transparent; border: none; box-shadow: none;');
             }
             for (const child of actor.get_children?.() ?? [])
                 visit(child);
@@ -137,6 +360,192 @@ export class BarNotches {
         entry.cleared.clear();
     }
 
+    _disposeEntry(item, entry) {
+        // First, so nothing can reach it again even if a step below fails.
+        this._entries.delete(item);
+        entry.disposed = true;
+        if (entry.waitLater)
+            global.compositor.get_laters().remove(entry.waitLater);
+        entry.waitLater = 0;
+        this._restore(entry);
+        if (entry.pulseId)
+            GLib.source_remove(entry.pulseId);
+        entry.pulseId = 0;
+        for (const [source, id] of entry.watches) {
+            try {
+                source.disconnect(id);
+            } catch (e) {
+                // The source is already gone.
+            }
+        }
+        entry.watches = [];
+        if (entry._menuWatch) {
+            try {
+                entry.menu.disconnect(entry._menuWatch);
+            } catch (e) {
+                // The menu is already gone.
+            }
+            entry._menuWatch = 0;
+        }
+        if (entry._menuAllocWatch) {
+            try {
+                entry.menu.box.disconnect(entry._menuAllocWatch);
+            } catch (e) {
+                // The menu's box is already gone.
+            }
+            entry._menuAllocWatch = 0;
+        }
+        // A frame already queued must find nothing to draw (entry.disposed is set above).
+        try {
+            entry.driver?.destroy();
+            entry.actor.destroy();
+        } catch (e) {
+            console.error(`Material Isle: could not free a notch: ${e.message}`);
+        }
+        entry.driver = null;
+    }
+
+    /** The live primary as the open fill, or null before a palette arrives. */
+    _primaryFill() {
+        const hex = live?.primary;
+        if (!hex)
+            return null;
+        const v = hex.startsWith('#') ? hex.slice(1) : hex;
+        return [0, 2, 4].map(i => parseInt(v.slice(i, i + 2), 16) / 255).concat(0.97);
+    }
+
+    /** Asks for another sync just before the next frame, while a just-opened menu's
+     * geometry is not there yet: the island's own way of waiting on a frame (see
+     * island.js `_queueGlow`), capped so an opening that never resolves costs little. */
+    _waitForMenu(entry) {
+        if (entry.waitLater || entry.waitTries >= 30)
+            return;
+        entry.waitTries++;
+        entry.waitLater = global.compositor.get_laters().add(Meta.LaterType.BEFORE_REDRAW, () => {
+            entry.waitLater = 0;
+            this._queue();
+            return false;
+        });
+    }
+
+    /** Retargets an entry's springs to where its item's state says it belongs: the item
+     * alone shut, its item and content open. */
+    _retarget(entry) {
+        const button = entry.button;
+        const [x, y] = button.get_transformed_position();
+        const [width, height] = button.get_transformed_size();
+        // An item not laid out (hidden inside its box) has nothing to draw; its
+        // place may also be missing then, and a spring fed NaN never recovers.
+        if (![x, y, width, height].every(Number.isFinite) || width <= 0 || height <= 0)
+            return;
+        entry.closed = {left: x, top: y, right: x + width, bottom: y + height};
+        entry.kind = itemKind({
+            isActivities: this._isActivities(button),
+            hasRealMenu: !!entry.menu,
+        });
+        const open = isItemOpen(entry.kind, {
+            menuOpen: !!entry.menu?.isOpen,
+            overviewOpen: !!entry._overviewOpen,
+            pulseOpen: entry.pulse,
+        });
+        entry.open = open;
+        let target = entry.closed;
+        if (open && entry.kind === 'menu' && entry.menu) {
+            // The menu's content box, not its `actor`: some menus (Quick Settings,
+            // quick-toggle-menu in quickSettings.js) wrap the visible popup in a
+            // zero-sized container, and the box is inside the popup in every case.
+            const menuBox = entry.menu.box;
+            // 'open-state-changed' fires before the menu shows: its place and size
+            // land a frame or two later, so it is only trusted once mapped.
+            const [mx, my] = menuBox.get_transformed_position();
+            const [mw, mh] = menuBox.get_transformed_size();
+            const placed = menuBox.mapped && (mx > 0 || my > 0);
+            if (placed && mw > 0 && mh > 0) {
+                target = openRect(entry.closed,
+                    {left: mx, top: my, right: mx + mw, bottom: my + mh}, px(OPEN_PAD));
+                entry.waitTries = 0;
+            } else {
+                this._waitForMenu(entry);
+            }
+        } else if (open && entry.kind === 'plain') {
+            target = pulseRect(entry.closed);
+        }
+        entry.left.setTarget(Math.round(target.left));
+        entry.right.setTarget(Math.round(target.right));
+        entry.bottom.setTarget(Math.round(target.bottom));
+        entry.glow.setTarget(fillFactor({open, hover: entry.hover}),
+            motionStyle(this._settings).gentle);
+        // A spring once fed a bad value stays NaN: put it back on its target.
+        for (const spring of [entry.left, entry.right, entry.bottom, entry.glow]) {
+            if (!Number.isFinite(spring.value) || !Number.isFinite(spring.velocity))
+                spring.reset(spring.target);
+        }
+        if (!St.Settings.get().enable_animations) {
+            for (const spring of [entry.left, entry.right, entry.bottom, entry.glow])
+                spring.reset(spring.target);
+        }
+        // The actor covers the whole travel of this change, placed before it starts.
+        this._place(entry);
+        const moving = [entry.left, entry.right, entry.bottom, entry.glow].some(s => !s.settled);
+        if (moving)
+            entry.driver.start();
+        else
+            this._syncShape(entry);
+    }
+
+    /** Sizes the entry's shader actor once per target change, to cover the whole travel:
+     * from where the springs are to where they go, with an ear each side and some slack
+     * (island.js's room while moving). Every frame of the travel stays inside it, so the
+     * actor's size never churns while it animates. */
+    _place(entry) {
+        if (entry.disposed || !entry.closed)
+            return;
+        const topY = entry.topY ?? 0;
+        const ear = Math.round(px(EAR));
+        const current = {left: entry.left.value, right: entry.right.value, bottom: entry.bottom.value};
+        const target = {left: entry.left.target, right: entry.right.target, bottom: entry.bottom.target};
+        if (![current.left, current.right, current.bottom, target.left, target.right, target.bottom].every(Number.isFinite))
+            return;
+        const bounds = shapeBounds(current, target, ear, Math.round(px(ROOM_SLACK)));
+        const x = Math.floor(bounds.left);
+        const width = Math.max(2, Math.ceil(bounds.right) - x);
+        const height = Math.max(2, Math.ceil(bounds.bottom) - topY);
+        entry.frame = {x, y: topY, width, height};
+        entry.actor.set_position(x, topY);
+        entry.actor.set_size(width, height);
+        entry.actor.visible = true;
+    }
+
+    /** Draws the entry's notch for its springs as they are now, in the frame `_place`
+     * gave it: only the shader's uniforms change from frame to frame, and each change
+     * repaints it (shader.js). */
+    _syncShape(entry) {
+        if (entry.disposed || !entry.frame || !entry.closed)
+            return;
+        const {x, y, width, height} = entry.frame;
+        const current = {left: entry.left.value, right: entry.right.value, bottom: entry.bottom.value};
+        // Never hand the shader a value it cannot draw (see `_retarget`).
+        if (![current.left, current.right, current.bottom].every(Number.isFinite))
+            return;
+        const edge = Theme.edge();
+        const [er, eg, eb] = edge ? edge.color : [1, 1, 1];
+        const primary = this._primaryFill();
+        const fill = primary ? lerpColor(Theme.fill(), primary, entry.glow.value) : Theme.fill();
+        entry.fill.setUniforms({
+            frame: [width, height, entry.actor.get_resource_scale() || 1, 0],
+            body: [current.left - x, current.right - x, entry.closed.top - y, current.bottom - y],
+            corner: [bodyRadius(current.right - current.left, current.bottom - entry.closed.top,
+                Math.round(px(BOTTOM))), Math.round(px(EAR)), 0, Math.round(px(4))],
+            pill: [0, 0, 0, 0],
+            fill,
+            tint: [0, 0, 0, 0],
+            style: 0,
+            edge: [er, eg, eb, 1],
+            edgeAlpha: edge ? [Math.max(edge.top, 0.45), Math.max(edge.bottom, 0.35)] : [0.45, 0.35],
+            shine: -1,
+        });
+    }
+
     _sync() {
         const on = this._settings.get_boolean('notch-top-bar') && Main.layoutManager.panelBox.mapped;
         this._container.visible = on;
@@ -144,53 +553,29 @@ export class BarNotches {
         for (const [item, entry] of [...this._entries]) {
             if (shown.has(item))
                 continue;
-            this._restore(entry);
-            entry.actor.destroy();
-            this._entries.delete(item);
+            this._disposeEntry(item, entry);
         }
         if (!on)
             return;
-        const scale = uiScale();
-        const ear = Math.round(EAR * scale);
+        // The shape hangs from the panel box's top (the monitor's top edge), as the island does.
+        const topY = Math.round(Main.layoutManager.panelBox.get_transformed_position()[1]);
         for (const item of shown) {
+            const button = this._findButton(item);
             let entry = this._entries.get(item);
-            if (!entry) {
-                const actor = new St.Widget({reactive: false});
-                const fill = new ShapeFill();
-                actor.add_effect(fill);
-                this._container.add_child(actor);
-                entry = {actor, fill, cleared: new Map()};
-                this._entries.set(item, entry);
-            }
-            this._strip(item, entry);
-            const [x, y] = item.get_transformed_position();
-            const [width, height] = item.get_transformed_size();
-            if (width < LEAST_WIDTH || height < 2)
-                continue;
-            const actorWidth = Math.round(width) + 2 * ear;
-            const actorHeight = Math.round(height);
-            entry.actor.set_position(Math.round(x) - ear, Math.round(y));
-            entry.actor.set_size(actorWidth, actorHeight);
-            const edge = Theme.edge();
-            const [er, eg, eb] = edge ? edge.color : [1, 1, 1];
-            entry.fill.setUniforms({
-                frame: [actorWidth, actorHeight, entry.actor.get_resource_scale() || 1, 0],
-                body: [ear, ear + Math.round(width), 0, actorHeight],
-                corner: [Math.min(BOTTOM * scale, actorHeight / 2), ear, 0, Math.round(4 * scale)],
-                pill: [0, 0, 0, 0],
-                fill: Theme.fill(),
-                tint: [0, 0, 0, 0],
-                style: 0,
-                edge: [er, eg, eb, 1],
-                edgeAlpha: edge ? [Math.max(edge.top, 0.45), Math.max(edge.bottom, 0.35)] : [0.45, 0.35],
-                shine: -1,
-            });
+            if (!entry)
+                entry = this._makeEntry(item, button);
+            entry.topY = topY;
+            entry.button = button;
+            this._clearCapsule(item, entry);
+            this._bindButton(entry, button);
+            this._bindMenu(entry, this._findMenu(item, button));
+            this._retarget(entry);
         }
     }
 
     destroy() {
         if (this._laterId)
-            GLib.source_remove(this._laterId);
+            global.compositor.get_laters().remove(this._laterId);
         this._laterId = 0;
         for (const [source, id] of this._signals)
             source.disconnect(id);
@@ -200,10 +585,8 @@ export class BarNotches {
         this._itemSignals?.clear();
         this._offPalette?.();
         this._offPalette = null;
-        for (const entry of this._entries.values()) {
-            this._restore(entry);
-            entry.actor.destroy();
-        }
+        for (const [item, entry] of [...this._entries])
+            this._disposeEntry(item, entry);
         this._entries.clear();
         Main.layoutManager.uiGroup.remove_child(this._container);
         this._container.destroy();

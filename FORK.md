@@ -13,14 +13,21 @@ Extension identity only — the `isled` daemon is untouched:
 - UUID: `material-isle@sakib.dev` (was `isle@zickrian.github.io`)
 - Settings schema: `org.gnome.shell.extensions.material-isle`
   (fresh settings; the original Isle's dconf values are not migrated)
-- `version-name`: `1.8.6+material.41` for the 1.8.6 base
-- "Notch bar items" (Top Bar, off): each top bar item as a notch drawn
-  by the island's own silhouette shader (`ShapeFill`, exported from
-  island.js and instantiated per item in `src/barNotches.js`, behind
-  the panel); no stylesheet of our own — each item's capsule paint is
-  cleared with a per-actor inline style (as TopBar sets the panel's
-  colour) while it is on and restored when it goes off, so the theme
-  paints no capsules under the notches; follows the live palette
+- `version-name`: `1.8.6+material.42` for the 1.8.6 base
+- "Notch bar items" (Top Bar, off): each individual top bar item (the
+  floating-capsule arrangement, nothing merged) as its own interactive
+  notch, built on the island's own architecture — `ShapeFill` per item
+  (exported from island.js), `Spring`/`SpringDriver` from spring.js
+  retuned by the animation-style preset, the live palette fill/rim —
+  in `src/barNotches.js` (adapter) over `src/notchItemRules.js` (pure
+  classification/geometry decisions, node-tested). Opening is derived
+  from the item's own state, never a second click system: a menu item's
+  notch springs open round its menu on `open-state-changed` and closes
+  with it (GNOME's menu manager keeps one open), Activities follows the
+  overview, a menu-less item pulses on its own click; no stylesheet of
+  our own — each item's capsule paint is cleared with a per-actor
+  inline style (as TopBar sets the panel's colour) while it is on and
+  restored when it goes off; follows the live palette
 - The hanging island's notch has real concave ears: the ear band now
   reaches the screen edge itself (`outlineBeside`'s floor), instead of
   being cut at the body's top, which left square corners
