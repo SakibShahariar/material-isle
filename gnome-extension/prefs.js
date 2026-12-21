@@ -551,7 +551,14 @@ export default class IslePreferences extends ExtensionPreferences {
         });
         look.add(wallpaperFolder);
         look.add(switchRow(settings, 'wallpaper-run-matugen', 'Regenerate the palette when a wallpaper is picked',
-            'The Theme page sets the wallpaper; with this on it also runs matugen, and the island follows the new colours live'));
+            'The Wallpaper page sets the wallpaper; with this on it also runs matugen, and the island follows the new colours live'));
+        const afterCommand = new Adw.EntryRow({title: 'Command after picking (optional)'});
+        afterCommand.text = settings.get_string('wallpaper-after-command');
+        afterCommand.connect('notify::text', () => {
+            if (settings.get_string('wallpaper-after-command') !== afterCommand.text)
+                settings.set_string('wallpaper-after-command', afterCommand.text);
+        });
+        look.add(afterCommand);
         look.add(switchRow(settings, 'island-in-top-bar', 'Island inside the top bar',
             'Like a notch: the closed island never covers windows'));
         // One of the two, as the notch sits: below the bar, or inside it. A pill sizes itself.

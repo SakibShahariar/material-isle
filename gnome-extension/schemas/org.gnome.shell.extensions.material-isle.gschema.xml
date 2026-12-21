@@ -64,6 +64,11 @@
       <summary>Wallpaper folder</summary>
       <description>Where the Theme page looks for wallpapers. Empty: your Pictures folder.</description>
     </key>
+    <key name="wallpaper-after-command" type="s">
+      <default>''</default>
+      <summary>Command run after a wallpaper is picked</summary>
+      <description>Optional. Run after the wallpaper is set, with the first {} replaced by its path; e.g. a full theme pipeline such as "fish ~/dotfiles/Scripts/Scripts/matugen.fish {}". When set, it runs instead of the plain matugen call below (the pipeline usually runs matugen itself).</description>
+    </key>
     <key name="wallpaper-run-matugen" type="b">
       <default>true</default>
       <summary>Regenerate the palette when a wallpaper is picked</summary>

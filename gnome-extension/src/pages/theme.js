@@ -253,27 +253,42 @@ class ThemePage extends Page {
         }
     }
 
-    /** Sets the wallpaper (both schemes), then Matugen if wanted: its palette reaches the island live. */
+    /** Sets the wallpaper (both schemes), then runs the configured after-command, or Matugen: either way the
+     * palette reaches the island live. */
     _applyWallpaper(file) {
         const uri = file.get_uri();
         this._background.set_string('picture-uri', uri);
         this._background.set_string('picture-uri-dark', uri);
         this._syncChosen();
+        const after = this._settings.get_string('wallpaper-after-command').trim();
+        if (after) {
+            // The user's own pipeline (matugen.fish, reload scripts...): {} is the path, shell-quoted.
+            const command = after.includes('{}')
+                ? after.replace('{}', GLib.shell_quote(file.get_path()))
+                : `${after} ${GLib.shell_quote(file.get_path())}`;
+            this._run(['bash', '-c', command], 'Running your theme pipeline…');
+            return;
+        }
         if (!this._settings.get_boolean('wallpaper-run-matugen'))
             return;
         if (!GLib.find_program_in_path('matugen')) {
             this._wallHint.text = 'matugen is not installed: the palette stays as it is';
             return;
         }
+        this._run(['matugen', 'image', file.get_path()], 'Regenerating the palette…');
+    }
+
+    /** Runs `argv` quietly in the background, the hint saying `what` until it ends. */
+    _run(argv, what) {
         try {
-            const process = Gio.Subprocess.new(['matugen', 'image', file.get_path()],
+            const process = Gio.Subprocess.new(argv,
                 Gio.SubprocessFlags.STDOUT_SILENCE | Gio.SubprocessFlags.STDERR_SILENCE);
-            this._wallHint.text = 'Regenerating the palette…';
+            this._wallHint.text = what;
             process.wait_async(null, () => {
                 this._wallHint.text = '';
             });
         } catch (e) {
-            this._wallHint.text = `Could not run matugen: ${e.message}`;
+            this._wallHint.text = `Could not run it: ${e.message}`;
         }
     }
 
