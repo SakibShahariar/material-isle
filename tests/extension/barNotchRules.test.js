@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 
 import {
-    A11Y_ITEMS, LARGE_TEXT_FACTOR, a11yOn, a11ySet, bodyRadius, canQueue, contentKind, earFor,
+    A11Y_ITEMS, LARGE_TEXT_FACTOR, a11yOn, a11ySet, activeSource, activeSourceLabel, bodyRadius, canQueue, contentKind, earFor,
     fillFactor, inputSourceLabel, isCapsuleActor, isItemOpen, itemKind,
     lerpColor, openRect, padRect, pulseRect, shapeBounds, unionRect,
 } from '../../gnome-extension/src/notchItemRules.js';
@@ -193,4 +193,15 @@ test('no notch update is queued while one waits, nor after destroy', () => {
     assert.equal(canQueue({laterId: 0, destroyed: true}), false);
     assert.equal(canQueue({laterId: 12, destroyed: true}), false);
     assert.equal(canQueue(), true);
+});
+
+test('the input source in use is GNOME\'s most recent one, shown not switched', () => {
+    const sources = [['xkb', 'us'], ['xkb', 'de']];
+    // GNOME's own record: the first of mru-sources is current.
+    assert.deepEqual(activeSource(sources, [['xkb', 'de'], ['xkb', 'us']]), ['xkb', 'de']);
+    assert.equal(activeSourceLabel(sources, [['xkb', 'de']]), 'DE');
+    // Before any use, the first listed one.
+    assert.equal(activeSourceLabel(sources, []), 'US');
+    assert.deepEqual(activeSource(sources, null), ['xkb', 'us']);
+    assert.equal(activeSourceLabel([], []), '');
 });

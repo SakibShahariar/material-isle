@@ -17,7 +17,7 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {VERTICAL, px} from './compat.js';
-import {A11Y_ITEMS, DWELL_ITEM, a11yOn, a11ySet, inputSourceLabel} from './notchItemRules.js';
+import {A11Y_ITEMS, DWELL_ITEM, a11yOn, a11ySet, activeSourceLabel, inputSourceLabel} from './notchItemRules.js';
 import {live, onPaletteChanged} from './palette.js';
 import {Page} from './pages/page.js';
 import {label} from './widgets.js';
@@ -134,6 +134,23 @@ class NotchPage extends Page {
         this._rows.add_child(row);
         return row;
     }
+
+    /** GNOME's own menu items as Isle action rows, each activating its item:
+     * the action stays GNOME's, only the look is Isle's. Returns how many.
+     */
+    _mirrorMenuItems(menu, box) {
+        let count = 0;
+        for (const item of menu?.box?.get_children?.() ?? []) {
+            const text = item.label?.text;
+            if (!text || typeof item.activate !== 'function')
+                continue;
+            const row = new SwitchRow(text, {switch: false});
+            row.connect('clicked', () => item.activate(Clutter.get_current_event()));
+            box.add_child(row);
+            count++;
+        }
+        return count;
+    }
 });
 
 /** Settings → Accessibility content: the same keys GNOME's ATIndicator binds
@@ -201,15 +218,7 @@ class DwellNotchPage extends NotchPage {
     onActivate() {
         for (const row of this._mirror.get_children())
             row.destroy();
-        const menu = Main.panel.statusArea.dwellClick?.menu;
-        for (const item of menu?.box?.get_children?.() ?? []) {
-            const text = item.label?.text;
-            if (!text || typeof item.activate !== 'function')
-                continue;
-            const row = new SwitchRow(text, {switch: false});
-            row.connect('clicked', () => item.activate(Clutter.get_current_event()));
-            this._mirror.add_child(row);
-        }
+        this._mirrorMenuItems(Main.panel.statusArea.dwellClick?.menu, this._mirror);
     }
 });
 
@@ -224,21 +233,19 @@ class KeyboardNotchPage extends NotchPage {
 
     onActivate() {
         this._clearRows();
+        // Which source is in use, as GNOME records it (most recently used first).
+        // Only shown: switching stays GNOME's, through its own items below.
+        const settings = new Gio.Settings({schema_id: 'org.gnome.desktop.input-sources'});
+        const current = activeSourceLabel(settings.get_value('sources').deepUnpack(),
+            settings.get_value('mru-sources').deepUnpack());
+        if (current)
+            this._addRow(label(`In use: ${current}`, 'isle-notch-caption'));
         const menu = Main.panel.statusArea.keyboard?.menu;
-        for (const item of menu?.box?.get_children?.() ?? []) {
-            const text = item.label?.text;
-            if (!text || typeof item.activate !== 'function')
-                continue;
-            // An action row, pressed to switch to that source through GNOME's item.
-            const row = this._addRow(new SwitchRow(text, {switch: false}));
-            row.connect('clicked', () => item.activate(Clutter.get_current_event()));
-        }
-        if (!this._rows.get_n_children()) {
-            const settings = new Gio.Settings({schema_id: 'org.gnome.desktop.input-sources'});
+        if (!this._mirrorMenuItems(menu, this._rows)) {
             for (const source of settings.get_value('sources').deepUnpack()) {
                 const text = inputSourceLabel(source);
                 if (text)
-                    this._addRow(new SwitchRow(text));
+                    this._addRow(new SwitchRow(text, {switch: false}));
             }
         }
     }

@@ -202,3 +202,14 @@ export function inputSourceLabel(source) {
 export function canQueue({laterId = 0, destroyed = false} = {}) {
     return !laterId && !destroyed;
 }
+
+/** The input source in use: the first of GNOME's most-recently-used sources
+ * (`mru-sources`), else the first listed one, else null. */
+export function activeSource(sources, mru) {
+    return mru?.[0] ?? sources?.[0] ?? null;
+}
+
+/** Its label (see inputSourceLabel), or '' when there is no source. */
+export function activeSourceLabel(sources, mru) {
+    return inputSourceLabel(activeSource(sources, mru));
+}
