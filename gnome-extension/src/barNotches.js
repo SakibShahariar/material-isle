@@ -33,6 +33,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {px} from './compat.js';
 import {ShapeFill} from './island.js';
 import {motionStyle} from './motionStyles.js';
+import {MenuGlass} from './menuGlass.js';
 import {IslePageContent, NativeMenuContent} from './notchContent.js';
 import {
     bodyRadius, contentKind, earFor, fillFactor, isCapsuleActor, isItemOpen, itemKind,
@@ -318,12 +319,17 @@ export class BarNotches {
             entry.content.destroy();
             entry.content = null;
         }
+        entry.glass?.destroy();
+        entry.glass = null;
         if (!menu)
             return;
         const page = contentKind(this._roleOf(entry.item)) === 'isle-page' ? this._pageFor(this._roleOf(entry.item)) : null;
         entry.content = page
             ? new IslePageContent(menu, page, () => this._queue())
             : new NativeMenuContent(menu, () => this._queue());
+        // The popup's Isle glass under it, while it is open (upstream 1.9.0's
+        // MenuGlass, adapted): only what is behind changes, the menu stays GNOME's.
+        entry.glass = new MenuGlass(menu, this._settings);
     }
 
     /** The GNOME role an item is registered under (Main.panel.statusArea), or null
@@ -399,10 +405,12 @@ export class BarNotches {
         entry.watches = [];
         try {
             entry.content?.destroy();
+            entry.glass?.destroy();
         } catch (e) {
             console.error(`Material Isle: could not free a notch's content: ${e.message}`);
         }
         entry.content = null;
+        entry.glass = null;
         // A frame already queued must find nothing to draw (entry.disposed is set above).
         try {
             entry.driver?.destroy();
@@ -457,6 +465,10 @@ export class BarNotches {
             pulseOpen: entry.pulse,
         });
         entry.open = open;
+        if (open)
+            entry.glass?.show();
+        else
+            entry.glass?.hide();
         let target = entry.closed;
         if (open && entry.kind === 'menu' && entry.content) {
             entry.content.setTop(entry.closed.top);

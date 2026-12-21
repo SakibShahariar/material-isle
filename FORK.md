@@ -13,7 +13,7 @@ Extension identity only — the `isled` daemon is untouched:
 - UUID: `material-isle@sakib.dev` (was `isle@zickrian.github.io`)
 - Settings schema: `org.gnome.shell.extensions.material-isle`
   (fresh settings; the original Isle's dconf values are not migrated)
-- `version-name`: `1.8.6+material.44` for the 1.8.6 base
+- `version-name`: `1.8.6+material.45` for the 1.8.6 base
 - "Notch bar items" (Top Bar, off): each individual top bar item (the
   floating-capsule arrangement, nothing merged) as its own interactive
   notch, built on the island's own architecture — `ShapeFill` per item
