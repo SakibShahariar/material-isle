@@ -13,7 +13,7 @@ Extension identity only — the `isled` daemon is untouched:
 - UUID: `material-isle@sakib.dev` (was `isle@zickrian.github.io`)
 - Settings schema: `org.gnome.shell.extensions.material-isle`
   (fresh settings; the original Isle's dconf values are not migrated)
-- `version-name`: `1.8.6+material.31` for the 1.8.6 base
+- `version-name`: `1.8.6+material.32` for the 1.8.6 base
 - Sound page (`src/pages/mixer.js`): a per-app volume mixer from the
   shell's Gvc mixer (icon, name, slider, mute per stream);
   `mixer-show-all` also lists virtual/event streams
@@ -108,6 +108,21 @@ adds colours to its stylesheet, add their hexes to
 `upstreamColorMap` in `livePalette.js` — `livePalette.test.js`
 fails until every shipped hex has a mapping.
 `scripts/material-recolour.py` now only assigns GTypeNames.
+
+## Colours that deliberately do not follow the palette
+
+The live theming covers every hex in the stylesheet (a test fails on any
+unmapped one), rgb()/rgba() forms with a mapped base colour, and the
+JS-drawn fills and signal colours (`theme.js`, `palette.js`). These keep
+their own colours on purpose:
+
+- AI provider brand marks (`palette.js` AI, the provider SVGs).
+- The assistant bot's identity colours (`bot.js`) and mascots.
+- Colours taken from a picture, e.g. an album cover (`colors.js`).
+- The AI chat's selection blue and shell-syntax highlighting
+  (`chat.js`), and calendar event-source colours (`SYSTEM_COLOR`,
+  `OWN_COLOR` in `pages/calendar.js`).
+- Shadows and scrims, which stay black.
 
 ## What deliberately did not change
 

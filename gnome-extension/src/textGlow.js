@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 zickrian
 
+import * as Palette from './palette.js';
+
 /** This many characters behind the newest still carry colour, less the further back. */
 export const GLOW_BAND = 26;
 /** One turn through the glow's colours takes this many characters. */
@@ -15,7 +17,8 @@ const LIFT = 0.25;
 const FOLLOW = 2;
 const MIN_SPEED = 18;
 
-const WHITE = [1, 1, 1];
+// The theme's brightest text colour (live: the array follows the palette): the glow's dim end.
+const WHITE = Palette.WHITE;
 const mix = (a, b, t) => a.map((value, i) => value + (b[i] - value) * t);
 const hex = rgb => `#${rgb.map(value => Math.round(Math.min(1, Math.max(0, value)) * 255).toString(16).padStart(2, '0')).join('')}`;
 

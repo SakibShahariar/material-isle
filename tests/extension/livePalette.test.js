@@ -79,7 +79,8 @@ test('recolorStylesheet recolours, boosts specificity and appends overrides once
     const palette = derivePalette(parseTokens(COLORS));
     const css = '#isleIsland .isle-x { background-color: #1c1c1e; color: #ffffff; }\n' +
         '.isle-pill-accent { background-color: #0a84ff; }\n' +
-        '.isle-y { color: rgba(255, 255, 255, 0.5); background-color: rgba(0, 0, 0, 0.4); }\n';
+        '.isle-y { color: rgba(255, 255, 255, 0.5); background-color: rgba(0, 0, 0, 0.4); }\n' +
+        '.isle-z { color: rgba(10, 132, 255, 0.5); background-color: rgb(100, 220, 130); }\n';
     const out = recolorStylesheet(css, palette);
     assert.ok(out.includes('#12140e')); // surface
     assert.ok(out.includes('#e2e3d8')); // on_surface
@@ -107,6 +108,10 @@ test('recolorStylesheet recolours, boosts specificity and appends overrides once
     assert.ok(out.includes('rgba(226, 227, 216, 0.5)'));
     assert.ok(out.includes('rgba(0, 0, 0, 0.4)'));
     assert.ok(!out.includes('rgba(255, 255, 255,'));
+    // rgb()/rgba() forms map their base colour and keep the alpha.
+    assert.ok(out.includes('rgba(180, 208, 135, 0.5)'));
+    assert.ok(!out.includes('rgba(10, 132, 255,'));
+    assert.ok(!out.includes('rgb(100, 220, 130)'));
     // Material components: primary sliders/switch, secondary-container segments.
     assert.ok(out.includes('.isle-slider-fill.isle-slider-fill { background-color: #b4d087; }'));
     assert.ok(out.includes('#isleIsland#isleIsland .isle-segment.isle-segment:checked'));

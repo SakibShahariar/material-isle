@@ -299,11 +299,21 @@ export function recolorStylesheet(css, palette) {
         const live = map.get(hex.toLowerCase());
         return live ? '#' + live : m;
     });
-    // Alpha whites (dimmed text, hovers, tracks, hairlines, card fills) become
-    // on-surface at the same alpha, so they tint with the palette instead of
-    // staying neutral white. Black alphas (shadows/scrims) stay black.
-    const [wr, wg, wb] = rgbOf('#' + palette.onSurface);
-    out = out.replace(/rgba\(255, 255, 255, ([0-9.]+)\)/g, `rgba(${wr}, ${wg}, ${wb}, $1)`);
+    // Colours written as rgb()/rgba() rather than hex are mapped the same way,
+    // keeping their alpha: alpha whites (dimmed text, hovers, tracks, hairlines,
+    // card fills) become on-surface, the accent and signal colours their live
+    // ones. Black alphas (shadows/scrims) stay black.
+    out = out.replace(/rgba?\((\d+),\s*(\d+),\s*(\d+)(,\s*[0-9.]+)?\)/g, (whole, red, green, blue, alpha) => {
+        const hex = [red, green, blue].map(channel =>
+            Number(channel).toString(16).padStart(2, '0')).join('');
+        if (hex === '000000')
+            return whole;
+        const mapped = map.get(hex);
+        if (!mapped)
+            return whole;
+        const [r, g, b] = rgbOf('#' + mapped);
+        return alpha ? `rgba(${r}, ${g}, ${b}${alpha})` : `rgb(${r}, ${g}, ${b})`;
+    });
     if (!out.includes('Material Isle overrides'))
         out = out.replace(/\s*$/, '\n') + overridesCss(palette);
     return boostSpecificity(out);
