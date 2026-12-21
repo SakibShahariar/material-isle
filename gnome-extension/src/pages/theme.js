@@ -15,8 +15,8 @@ import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 import St from 'gi://St';
 
-import {VERTICAL} from '../compat.js';
-import {isWallpaperImage} from '../wallpaperRules.js';
+import {VERTICAL, px} from '../compat.js';
+import {isWallpaperImage, stepIndex} from '../wallpaperRules.js';
 import {WallpaperThumbs} from '../wallpaperThumbs.js';
 import {Picture, label} from '../widgets.js';
 import {Page} from './page.js';
@@ -48,6 +48,8 @@ class ThemePage extends Page {
         this._listedFolder = null;
         /** uri -> {button, frame, picture}, to mark the current one and drop stale previews. */
         this._cards = new Map();
+        /** The card with the keys now, kept as the page opens again. */
+        this._focusedUri = null;
 
         const body = new St.BoxLayout({...VERTICAL, style_class: 'isle-theme-body', x_expand: true});
         body.add_child(this._buildWallpapers());
@@ -105,8 +107,10 @@ class ThemePage extends Page {
 
     onActivate() {
         // Already listed: the cards are there (its previews load from the cache in a moment).
-        if (this._listedFolder === this._folder())
+        if (this._listedFolder === this._folder()) {
+            this._focusCard(this._focusedUri);
             return;
+        }
         this._loadWallpapers();
     }
 
@@ -164,6 +168,8 @@ class ThemePage extends Page {
         this._listedFolder = folder;
         this._appendThumbs(THUMB_BATCH);
         this._syncChosen();
+        // The keys land on the current wallpaper if it is listed, else the first card.
+        this._focusCard(this._focusedUri ?? this._background.get_string('picture-uri'));
     }
 
     /** Makes the next `count` cards (each asks for a cached preview), if not made yet. */
@@ -180,6 +186,11 @@ class ThemePage extends Page {
             button.tooltip_text = file.get_basename();
             button.accessible_name = `Wallpaper ${file.get_basename()}`;
             button.connect('clicked', () => this._applyWallpaper(file));
+            button.connect('key-press-event', (_card, event) => this._onCardKey(uri, event));
+            button.connect('notify::key-focus', () => {
+                if (button.has_key_focus())
+                    this._focusedUri = uri;
+            });
             this._wallBox.add_child(button);
             const uri = file.get_uri();
             this._cards.set(uri, {button, frame, picture});
@@ -208,6 +219,71 @@ class ThemePage extends Page {
             this._wallShown++;
         }
         this._syncWallHint();
+    }
+
+    /** The keys a card takes: the arrows and Home/End move to another card (making more cards and scrolling
+     * it into view as needed); Return and Space are the button's own; Esc goes on to close the island. */
+    _onCardKey(uri, event) {
+        const files = this._wallFiles;
+        const index = files.findIndex(file => file.get_uri() === uri);
+        if (index < 0)
+            return Clutter.EVENT_PROPAGATE;
+        const move = step => {
+            this._focusCard(files[stepIndex(index, step, files.length)].get_uri());
+            return Clutter.EVENT_STOP;
+        };
+        switch (event.get_key_symbol()) {
+        case Clutter.KEY_Left:
+        case Clutter.KEY_KP_Left:
+        case Clutter.KEY_Up:
+        case Clutter.KEY_KP_Up:
+            return move(-1);
+        case Clutter.KEY_Right:
+        case Clutter.KEY_KP_Right:
+        case Clutter.KEY_Down:
+        case Clutter.KEY_KP_Down:
+            return move(1);
+        case Clutter.KEY_Home:
+            this._focusCard(files[0]?.get_uri());
+            return Clutter.EVENT_STOP;
+        case Clutter.KEY_End:
+            this._focusCard(files.at(-1)?.get_uri());
+            return Clutter.EVENT_STOP;
+        default:
+            return Clutter.EVENT_PROPAGATE;
+        }
+    }
+
+    /** Puts the keys on the card for `uri` (the first, or last focused, when unknown), making and scrolling
+     * cards as needed. */
+    _focusCard(uri) {
+        if (!this._wallFiles.length)
+            return;
+        let index = this._wallFiles.findIndex(file => file.get_uri() === uri);
+        if (index < 0)
+            index = 0;
+        if (index >= this._wallShown)
+            this._appendThumbs(index - this._wallShown + 1);
+        const entry = this._cards.get(this._wallFiles[index].get_uri());
+        if (!entry)
+            return;
+        entry.button.grab_key_focus();
+        this._focusedUri = this._wallFiles[index].get_uri();
+        // Into view: the card centred in the strip where it can be. A card just made is not
+        // allocated yet, so its place comes from the pitch of the ones that are (all alike).
+        const adjustment = this._wallAdjustment;
+        const box = entry.button.get_allocation_box();
+        const allocated = box.get_width() > 0;
+        const width = allocated ? box.get_width() : px(CARD_WIDTH + 8);
+        let spacing = px(12);
+        try {
+            spacing = this._wallBox.get_theme_node().get_length('spacing') || spacing;
+        } catch {
+            // Not styled yet: the class's own spacing.
+        }
+        const x = allocated ? box.x1 : index * (width + spacing);
+        const target = x - (adjustment.page_size - width) / 2;
+        adjustment.value = Math.min(Math.max(0, target), Math.max(0, adjustment.upper - adjustment.page_size));
     }
 
     /** A card comes in as the batch after it: a small pop, each a little after the one before. */

@@ -13,7 +13,7 @@ Extension identity only — the `isled` daemon is untouched:
 - UUID: `material-isle@sakib.dev` (was `isle@zickrian.github.io`)
 - Settings schema: `org.gnome.shell.extensions.material-isle`
   (fresh settings; the original Isle's dconf values are not migrated)
-- `version-name`: `1.8.6+material.23` for the 1.8.6 base
+- `version-name`: `1.8.6+material.24` for the 1.8.6 base
 - Sound page (`src/pages/mixer.js`): a per-app volume mixer from the
   shell's Gvc mixer (icon, name, slider, mute per stream);
   `mixer-show-all` also lists virtual/event streams

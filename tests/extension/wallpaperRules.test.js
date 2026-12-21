@@ -9,7 +9,7 @@ import {dirname, resolve} from 'node:path';
 import {test} from 'node:test';
 import {fileURLToPath} from 'node:url';
 
-import {isWallpaperImage, thumbKey} from '../../gnome-extension/src/wallpaperRules.js';
+import {isWallpaperImage, stepIndex, thumbKey} from '../../gnome-extension/src/wallpaperRules.js';
 
 test('the wallpaper page does not use methods GNOME 51 dropped', () => {
     // change_style_class_name went in GNOME 44: add/remove_style_class_name instead.
@@ -23,6 +23,14 @@ test('a preview cache name is stable per path and modification time', () => {
     assert.notEqual(thumbKey('/a/b.png', 1700), thumbKey('/a/b.png', 1701));
     assert.notEqual(thumbKey('/a/b.png', 1700), thumbKey('/a/c.png', 1700));
     assert.match(thumbKey('/a/b.png', 0), /^[0-9a-f]+-[0-9a-f]+$/);
+});
+
+test('keyboard steps wrap round the cards', () => {
+    assert.equal(stepIndex(0, 1, 5), 1);
+    assert.equal(stepIndex(4, 1, 5), 0);
+    assert.equal(stepIndex(0, -1, 5), 4);
+    assert.equal(stepIndex(2, -3, 5), 4);
+    assert.equal(stepIndex(0, 1, 0), 0);
 });
 
 test('only still image types are listed', () => {

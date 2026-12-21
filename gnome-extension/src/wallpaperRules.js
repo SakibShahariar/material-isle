@@ -14,6 +14,13 @@ export function thumbKey(path, mtime) {
     return `${hash.toString(16).padStart(8, '0')}-${text.length.toString(16)}`;
 }
 
+/** `index` moved by `step` among `count` cards, wrapping round; 0 when there are none. */
+export function stepIndex(index, step, count) {
+    if (count <= 0)
+        return 0;
+    return ((index + step) % count + count) % count;
+}
+
 /** Whether a file's content type is a still image the preview can decode. */
 export function isWallpaperImage(contentType) {
     return /^image\/(png|jpeg|webp|gif|bmp|tiff)$/.test(contentType ?? '');
