@@ -30,11 +30,6 @@
       <summary>Capture button in the open island</summary>
       <description>When on, the open island's header has a screenshot button beside the assistant's sparkle: the island closes and GNOME's screenshot tool opens, the shot then shown in the island. Off, the button isn't built.</description>
     </key>
-    <key name="notch-top-bar" type="b">
-      <default>false</default>
-      <summary>Notch bar items</summary>
-      <description>On, every top bar item is drawn as a notch of its own, with ears at the screen edge, as the island's notch is (the bar's own capsules give way to it). Off, the theme's capsules stay.</description>
-    </key>
     <key name="hide-top-bar" type="b">
       <default>false</default>
       <summary>Hide the top bar</summary>
