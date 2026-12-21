@@ -211,10 +211,11 @@ class ThemePage extends Page {
             });
             this._wallBox.add_child(button);
             const uri = file.get_uri();
-            // The ring's strength by state: keyboard focus, then the chosen wallpaper, then hover.
+            // One ring per card, by state: the card with the keys, or the chosen wallpaper. Hover only
+            // lifts the card (below), so several rings never show at once.
             const syncRing = () => {
                 const alpha = button.has_style_class_name('kbd') ? 1
-                    : button.has_style_class_name('chosen') ? 0.85 : button.hover ? 0.45 : 0;
+                    : button.has_style_class_name('chosen') ? 0.85 : 0;
                 picture.ring = alpha ? [1, 1, 1, alpha] : null;
             };
             this._cards.set(uri, {button, frame, picture, syncRing});
