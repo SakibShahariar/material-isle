@@ -267,7 +267,19 @@ class ThemePage extends Page {
         const entry = this._cards.get(this._wallFiles[index].get_uri());
         if (!entry)
             return;
-        entry.button.grab_key_focus();
+        // A card just made is not mapped yet, and an unmapped actor cannot take the keys
+        // (grab_key_focus() then does nothing): wait for it to map instead.
+        const grab = () => entry.button.grab_key_focus();
+        if (entry.button.mapped) {
+            grab();
+        } else if (!entry.focusWait) {
+            entry.focusWait = entry.button.connect('notify::mapped', () => {
+                entry.button.disconnect(entry.focusWait);
+                entry.focusWait = 0;
+                if (entry.button.mapped && this._focusedUri === this._wallFiles[index]?.get_uri())
+                    grab();
+            });
+        }
         this._focusedUri = this._wallFiles[index].get_uri();
         // Into view: the card centred in the strip where it can be. A card just made is not
         // allocated yet, so its place comes from the pitch of the ones that are (all alike).
