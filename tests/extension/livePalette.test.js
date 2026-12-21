@@ -142,6 +142,8 @@ test('setPalette recolours the signal arrays in place', () => {
     assert.deepEqual(Palette.WHITE, expect('#' + palette.onSurface));
     assert.deepEqual(Palette.GREEN, expect('#' + palette.success));
     assert.deepEqual(Palette.INDIGO, expect('#' + palette.primary));
+    // The whole palette is readable by pages that draw their own colours (the wallpaper ring).
+    assert.equal(Palette.live.primary, palette.primary);
     // Restore upstream Isle's colours for later tests in this process.
     Palette.setPalette({
         onSurface: 'ffffff', success: '30d158', danger: 'ff453a',

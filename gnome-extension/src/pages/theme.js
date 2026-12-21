@@ -16,6 +16,7 @@ import GObject from 'gi://GObject';
 import St from 'gi://St';
 
 import {VERTICAL, px} from '../compat.js';
+import {live} from '../palette.js';
 import {isWallpaperImage, stepIndex} from '../wallpaperRules.js';
 import {WallpaperThumbs} from '../wallpaperThumbs.js';
 import {Picture, label} from '../widgets.js';
@@ -213,8 +214,15 @@ class ThemePage extends Page {
             const uri = file.get_uri();
             // Only the card with the keys is ringed: a ring on the current wallpaper too would never
             // move (the desktop already shows it) and reads as stuck. Hover only lifts the card.
+            // The ring takes the live palette's primary (white before one, as in a fresh session).
             const syncRing = () => {
-                picture.ring = button.has_style_class_name('kbd') ? [1, 1, 1, 1, 2] : null;
+                if (!button.has_style_class_name('kbd')) {
+                    picture.ring = null;
+                    return;
+                }
+                const hex = live?.primary;
+                const rgb = hex ? [0, 2, 4].map(i => parseInt(hex.slice(i, i + 2), 16) / 255) : [1, 1, 1];
+                picture.ring = [...rgb, 1, 2];
             };
             this._cards.set(uri, {button, frame, picture, syncRing});
             this._animateIn(button);
