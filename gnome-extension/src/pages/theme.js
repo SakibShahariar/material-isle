@@ -183,14 +183,46 @@ class ThemePage extends Page {
             this._wallBox.add_child(button);
             const uri = file.get_uri();
             this._cards.set(uri, {button, frame, picture});
-            // The preview decoded once (or already cached): shown only if this card is still the one for it.
+            this._animateIn(button);
+            // Hover lifts the card a little (as Caelestia's items scale up in its strip).
+            button.connect('notify::hover', () => {
+                if (!St.Settings.get().enable_animations)
+                    return;
+                button.ease({
+                    scale_x: button.hover ? 1.05 : 1, scale_y: button.hover ? 1.05 : 1,
+                    duration: button.hover ? 140 : 180,
+                    mode: button.hover ? Clutter.AnimationMode.EASE_OUT_QUAD : Clutter.AnimationMode.EASE_OUT_BACK,
+                });
+            });
+            // The preview decoded once (or already cached): shown only if this card is still the one for it,
+            // fading in rather than popping.
             this._previews.get(file.get_path()).then(preview => {
-                if (preview && this._cards.get(uri)?.picture === picture)
-                    picture.load(preview);
+                if (!preview || this._cards.get(uri)?.picture !== picture)
+                    return;
+                picture.load(preview);
+                if (St.Settings.get().enable_animations) {
+                    picture.opacity = 0;
+                    picture.ease({opacity: 255, duration: 220, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
+                }
             });
             this._wallShown++;
         }
         this._syncWallHint();
+    }
+
+    /** A card comes in as the batch after it: a small pop, each a little after the one before. */
+    _animateIn(button) {
+        if (!St.Settings.get().enable_animations)
+            return;
+        const order = this._wallShown % THUMB_BATCH;
+        button.set_pivot_point(0.5, 0.5);
+        button.scale_x = button.scale_y = 0.94;
+        button.opacity = 0;
+        button.ease({
+            scale_x: 1, scale_y: 1, opacity: 255,
+            duration: 280, delay: Math.min(order * 22, 200),
+            mode: Clutter.AnimationMode.EASE_OUT_BACK,
+        });
     }
 
     /** Says how much of the folder is listed, or nothing when it all is. */
@@ -204,11 +236,21 @@ class ThemePage extends Page {
             this._wallHint.text = total >= MAX_LISTED ? `Showing the first ${MAX_LISTED}` : '';
     }
 
-    /** Marks the card of the desktop's current wallpaper. */
+    /** Marks the card of the desktop's current wallpaper, a new one pulsing once as it takes the mark. */
     _syncChosen() {
         const uri = this._background.get_string('picture-uri');
-        for (const [each, {button}] of this._cards ?? [])
-            button.change_style_class_name('isle-wall-button', each === uri ? 'isle-wall-button chosen' : 'isle-wall-button');
+        for (const [each, {button}] of this._cards ?? []) {
+            const chosen = each === uri;
+            const was = button.has_style_class_name('chosen');
+            button.change_style_class_name('isle-wall-button', chosen ? 'isle-wall-button chosen' : 'isle-wall-button');
+            if (!chosen || was || !St.Settings.get().enable_animations)
+                continue;
+            button.set_pivot_point(0.5, 0.5);
+            button.ease({
+                scale_x: 1.08, scale_y: 1.08, duration: 120, mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+                onComplete: () => button.ease({scale_x: 1, scale_y: 1, duration: 220, mode: Clutter.AnimationMode.EASE_OUT_BACK}),
+            });
+        }
     }
 
     /** Sets the wallpaper (both schemes), then Matugen if wanted: its palette reaches the island live. */

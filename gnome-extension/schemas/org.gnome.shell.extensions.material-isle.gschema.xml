@@ -39,6 +39,7 @@
         <choice value="bouncy"/>
         <choice value="snappy"/>
         <choice value="smooth"/>
+        <choice value="caelestia"/>
       </choices>
       <default>'isle'</default>
       <summary>Animation style</summary>

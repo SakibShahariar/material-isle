@@ -16,6 +16,8 @@ export const MOTION_STYLES = {
     bouncy: {size: {stiffness: 185, damping: 11}, gentle: {stiffness: 170, damping: 20}, shine: false},
     snappy: {size: {stiffness: 230, damping: 30}, gentle: {stiffness: 230, damping: 34}, shine: false},
     smooth: {size: {stiffness: 150, damping: 25}, gentle: {stiffness: 150, damping: 28}, shine: false},
+    // A lively spring with a touch of overshoot and the shine sweep, as Caelestia's morphs feel.
+    caelestia: {size: {stiffness: 190, damping: 22}, gentle: {stiffness: 170, damping: 26}, shine: true},
 };
 
 /** The preset for the `animation-style` setting (Isle's own for anything unknown or unset). */

@@ -538,6 +538,7 @@ export default class IslePreferences extends ExtensionPreferences {
             ['bouncy', 'Bouncy'],
             ['snappy', 'Snappy'],
             ['smooth', 'Smooth'],
+            ['caelestia', 'Caelestia'],
         ]));
         look.add(choiceRow(settings, 'open-size', 'Size', 'The island, closed and open: larger type and signs, a taller bar round it', [
             ['standard', 'Standard'],
