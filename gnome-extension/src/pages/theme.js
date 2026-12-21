@@ -242,7 +242,11 @@ class ThemePage extends Page {
         for (const [each, {button}] of this._cards ?? []) {
             const chosen = each === uri;
             const was = button.has_style_class_name('chosen');
-            button.change_style_class_name('isle-wall-button', chosen ? 'isle-wall-button chosen' : 'isle-wall-button');
+            // GNOME 51 has no change_style_class_name: add and remove instead.
+            if (chosen && !was)
+                button.add_style_class_name('chosen');
+            else if (!chosen && was)
+                button.remove_style_class_name('chosen');
             if (!chosen || was || !St.Settings.get().enable_animations)
                 continue;
             button.set_pivot_point(0.5, 0.5);

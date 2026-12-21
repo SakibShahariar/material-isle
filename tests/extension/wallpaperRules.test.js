@@ -4,9 +4,19 @@
 // Material Isle fork: wallpaper page rules (wallpaperRules.js).
 
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {dirname, resolve} from 'node:path';
 import {test} from 'node:test';
+import {fileURLToPath} from 'node:url';
 
 import {isWallpaperImage, thumbKey} from '../../gnome-extension/src/wallpaperRules.js';
+
+test('the wallpaper page does not use methods GNOME 51 dropped', () => {
+    // change_style_class_name went in GNOME 44: add/remove_style_class_name instead.
+    const page = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)),
+        '../../gnome-extension/src/pages/theme.js'), 'utf8');
+    assert.ok(!page.includes('change_style_class_name'));
+});
 
 test('a preview cache name is stable per path and modification time', () => {
     assert.equal(thumbKey('/a/b.png', 1700), thumbKey('/a/b.png', 1700));
