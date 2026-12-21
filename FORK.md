@@ -13,7 +13,7 @@ Extension identity only — the `isled` daemon is untouched:
 - UUID: `material-isle@sakib.dev` (was `isle@zickrian.github.io`)
 - Settings schema: `org.gnome.shell.extensions.material-isle`
   (fresh settings; the original Isle's dconf values are not migrated)
-- `version-name`: `1.8.6+material.46` for the 1.8.6 base
+- `version-name`: `1.8.6+material.47` for the 1.8.6 base
 - "Notch bar items" (Top Bar, off): each individual top bar item (the
   floating-capsule arrangement, nothing merged) as its own interactive
   notch, built on the island's own architecture — `ShapeFill` per item
@@ -41,6 +41,18 @@ Extension identity only — the `isled` daemon is untouched:
   GSettings keys GNOME's ATIndicator binds (both ways, Large Text resets
   the factor), and the input source rows activate GNOME's own menu items:
   no service is duplicated
+- Notch lifecycle, as verified in a VM GNOME session (material.47), or
+  not: verified: per-item notches at rest; QS notch opening round its
+  menu and closing; a QS toggle (Dark Style) acting and restoring;
+  Accessibility content writing and following GSettings; hiding and
+  re-showing an indicator (a11y) with clean notches; disabling with the
+  notch present, then re-enabling (State ACTIVE, no errors); session
+  restarts on every reinstall. Not verified in the VM: Wi-Fi,
+  Bluetooth, volume, brightness or a QS submenu opening (a click on
+  the Wired tile opened none; the VM has no audio device), AppIndicator
+  tray items, Blur My Shell on/off (not installed there), and
+  duplicate-actor counts (the shell's Eval is disabled, so restoration
+  is evidenced by the bar and the journal only)
 - The hanging island's notch has real concave ears: the ear band now
   reaches the screen edge itself (`outlineBeside`'s floor), instead of
   being cut at the body's top, which left square corners

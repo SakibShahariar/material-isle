@@ -36,7 +36,7 @@ import {motionStyle} from './motionStyles.js';
 import {MenuGlass} from './menuGlass.js';
 import {IslePageContent, NativeMenuContent} from './notchContent.js';
 import {
-    bodyRadius, contentKind, earFor, fillFactor, isCapsuleActor, isItemOpen, itemKind,
+    bodyRadius, canQueue, contentKind, earFor, fillFactor, isCapsuleActor, isItemOpen, itemKind,
     lerpColor, openRect, pulseRect, shapeBounds,
 } from './notchItemRules.js';
 import {A11yNotchPage, DwellNotchPage, KeyboardNotchPage} from './notchPages.js';
@@ -128,7 +128,7 @@ export class BarNotches {
      * island's own way of deferring work to a frame (island.js `_queueGlow`), rather
      * than a GLib idle, which this shell's frame-driven loop may never reach. */
     _queue() {
-        if (this._laterId || this._destroyed)
+        if (!canQueue({laterId: this._laterId, destroyed: this._destroyed}))
             return;
         this._laterId = global.compositor.get_laters().add(Meta.LaterType.BEFORE_REDRAW, () => {
             this._laterId = 0;

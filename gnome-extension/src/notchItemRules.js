@@ -195,3 +195,10 @@ export function inputSourceLabel(source) {
         return String(id).split('+').slice(0, 2).join('').toUpperCase();
     return String(id);
 }
+
+/** Whether a notch update may be queued: not while one waits, and never after the
+ * engine was destroyed (a signal fired while tearing down can ask for one more;
+ * it must not run against the freed actors). Used by barNotches.js `_queue`. */
+export function canQueue({laterId = 0, destroyed = false} = {}) {
+    return !laterId && !destroyed;
+}

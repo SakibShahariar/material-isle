@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 
 import {
-    A11Y_ITEMS, LARGE_TEXT_FACTOR, a11yOn, a11ySet, bodyRadius, contentKind, earFor,
+    A11Y_ITEMS, LARGE_TEXT_FACTOR, a11yOn, a11ySet, bodyRadius, canQueue, contentKind, earFor,
     fillFactor, inputSourceLabel, isCapsuleActor, isItemOpen, itemKind,
     lerpColor, openRect, padRect, pulseRect, shapeBounds, unionRect,
 } from '../../gnome-extension/src/notchItemRules.js';
@@ -184,4 +184,13 @@ test('input sources are labelled from their ids, as GNOME lists them', () => {
     assert.equal(inputSourceLabel(['ibus', 'mozc-jp']), 'mozc-jp');
     assert.equal(inputSourceLabel(null), '');
     assert.equal(inputSourceLabel(['xkb', '']), '');
+});
+
+test('no notch update is queued while one waits, nor after destroy', () => {
+    // The disable test in the VM queued one during teardown: it must not run.
+    assert.equal(canQueue({laterId: 0, destroyed: false}), true);
+    assert.equal(canQueue({laterId: 12, destroyed: false}), false);
+    assert.equal(canQueue({laterId: 0, destroyed: true}), false);
+    assert.equal(canQueue({laterId: 12, destroyed: true}), false);
+    assert.equal(canQueue(), true);
 });
