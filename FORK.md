@@ -13,7 +13,10 @@ Extension identity only — the `isled` daemon is untouched:
 - UUID: `material-isle@sakib.dev` (was `isle@zickrian.github.io`)
 - Settings schema: `org.gnome.shell.extensions.material-isle`
   (fresh settings; the original Isle's dconf values are not migrated)
-- `version-name`: `1.8.6+material.34` for the 1.8.6 base
+- `version-name`: `1.8.6+material.35` for the 1.8.6 base
+- The hanging island's notch has real concave ears: the ear band now
+  reaches the screen edge itself (`outlineBeside`'s floor), instead of
+  being cut at the body's top, which left square corners
 - "Hide the top bar" (Top Bar, off): GNOME's whole panel box is hidden
   while on (windows get the space) and given back when turned off or
   when Isle is disabled, so the island is the only thing at the top of

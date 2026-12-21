@@ -121,8 +121,11 @@ vec3 outlineFlare(vec2 q, float x, float side) {
 }
 vec3 outlineBeside(vec2 q) {
     float sh = corner.y;
+    // Hanging from the screen's top edge (no band, no pill gap): the ears meet the edge itself,
+    // so the band reaches down to their depth instead of stopping at the body's top (0).
+    float floorY = pill.y <= 0.0 && body.z <= 0.0 ? sh : body.z;
     vec3 band = edgeMin(edgeMin(vec3(q.x - body.x + sh, 1.0, 0.0), vec3(body.y + sh - q.x, 1.0, 0.0)),
-        vec3(body.z - q.y, 0.0, 1.0));
+        vec3(floorY - q.y, 0.0, 1.0));
     if (sh <= 0.0)
         return band;
     return edgeMax(band, edgeMax(outlineFlare(q, body.x, 1.0), outlineFlare(q, body.y, -1.0)));
