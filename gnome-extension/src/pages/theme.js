@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Sakib Shahariar
 
-// Material Isle fork, from unixporn rice conventions (palette viewers and
-// wallpaper pickers): the live Matugen palette as copyable swatches, and a
-// wallpaper strip that sets the desktop wallpaper and, if wanted, re-runs
+// Material Isle fork, from unixporn rice wallpaper pickers: a strip of the
+// wallpaper folder that sets the desktop wallpaper and, if wanted, re-runs
 // Matugen -- whose output the island follows at runtime (liveTheme.js).
-// Colours are read from the same colors.css the fork follows.
+// Thumbnail names are listed in full; thumbnails themselves (each an image
+// load) are made a batch at a time as the strip is scrolled.
 
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
@@ -14,23 +14,14 @@ import GObject from 'gi://GObject';
 import St from 'gi://St';
 
 import {VERTICAL} from '../compat.js';
-import {readTextAsync} from '../systemMonitor.js';
 import {Art, label} from '../widgets.js';
 import {Page} from './page.js';
 
-/** Thumbnail size, and how many wallpapers are listed at most (CSS px / count). */
+/** Thumbnail size in CSS px. */
 const THUMB = 56;
 // Thumbnails made at once (each loads an image), and the most image names listed from one folder.
 const THUMB_BATCH = 18;
 const MAX_LISTED = 1000;
-const COPIED_MS = 1200;
-/** The swatch rows, by Material role: the tokens shown in each. */
-const SWATCHES = [
-    ['Primary', ['primary', 'on_primary', 'primary_container', 'on_primary_container']],
-    ['Secondary', ['secondary', 'secondary_container', 'tertiary', 'tertiary_container']],
-    ['Surface', ['surface', 'surface_container_low', 'surface_container', 'surface_container_high', 'surface_container_highest']],
-    ['Error', ['error', 'error_container', 'on_surface', 'on_surface_variant', 'outline_variant']],
-];
 
 export const ThemePage = GObject.registerClass({GTypeName: 'MaterialIsleSrcPagesThemeThemePage'},
 class ThemePage extends Page {
@@ -44,19 +35,13 @@ class ThemePage extends Page {
         this.name = 'theme';
         this._settings = settings;
         this._cancellable = new Gio.Cancellable();
-        this._colorsFile = Gio.File.new_for_path(
-            GLib.build_filenamev([GLib.get_user_config_dir(), 'gtk-4.0', 'colors.css']));
         this._background = new Gio.Settings({schema_id: 'org.gnome.desktop.background'});
-        this._clipboard = St.Clipboard.get_default();
-        this._copied = 0;
-        this._chips = new Map();
         /** Every image in the folder, and how many thumbnails of them are made (see `_appendThumbs`). */
         this._wallFiles = [];
         this._wallShown = 0;
         this._thumbs = new Map();
 
         const body = new St.BoxLayout({...VERTICAL, style_class: 'isle-theme-body', x_expand: true});
-        body.add_child(this._buildPalette());
         body.add_child(this._buildWallpapers());
         const scroll = new St.ScrollView({
             style_class: 'isle-theme-scroll',
@@ -68,39 +53,13 @@ class ThemePage extends Page {
         scroll.set_child(body);
         this.add_child(scroll);
 
-        this._monitor = this._colorsFile.monitor_file(Gio.FileMonitorFlags.NONE, null);
-        // Only while the page shows: a hidden page need not restyle its swatches on every palette change.
-        this._monitorId = this._monitor.connect('changed', () => this.active && this._loadPalette());
         this._settingsIds = ['wallpaper-folder', 'wallpaper-run-matugen'].map(key =>
             settings.connect(`changed::${key}`, () => this._loadWallpapers()));
         this._backgroundId = this._background.connect('changed::picture-uri', () => this._syncChosen());
         this.connect('destroy', () => this._onDestroy());
     }
 
-    /** The palette block: a header with a short "copied" note, then a row of swatches per Material role. */
-    _buildPalette() {
-        const box = new St.BoxLayout({...VERTICAL, style_class: 'isle-theme-palette'});
-        const header = new St.BoxLayout({style_class: 'isle-theme-header'});
-        header.add_child(label('Palette', 'isle-theme-title', {x_expand: true}));
-        this._copiedLabel = label('', 'isle-theme-copied');
-        header.add_child(this._copiedLabel);
-        box.add_child(header);
-        for (const [role, names] of SWATCHES) {
-            const row = new St.BoxLayout({style_class: 'isle-theme-row'});
-            row.add_child(label(role, 'isle-theme-role'));
-            for (const name of names) {
-                const chip = new St.Button({style_class: 'isle-theme-chip', can_focus: true});
-                chip.set_child(new St.Widget({style_class: 'isle-theme-swatch', x_expand: true, y_expand: true}));
-                chip.connect('clicked', () => this._copy(name));
-                row.add_child(chip);
-                this._chips.set(name.replace(/_/g, '-'), {chip, swatch: chip.get_first_child()});
-            }
-            box.add_child(row);
-        }
-        return box;
-    }
-
-    /** The wallpaper block: where it looks, a strip of thumbnails, and a hint when there is nothing to show. */
+    /** The wallpaper block: where it looks, a strip of thumbnails, and a hint about what is listed. */
     _buildWallpapers() {
         const box = new St.BoxLayout({...VERTICAL, style_class: 'isle-theme-wallpapers'});
         const header = new St.BoxLayout({style_class: 'isle-theme-header'});
@@ -137,47 +96,12 @@ class ThemePage extends Page {
     }
 
     onActivate() {
-        this._loadPalette();
         this._loadWallpapers();
     }
 
     onDeactivate() {
         this._cancellable.cancel();
         this._cancellable = new Gio.Cancellable();
-    }
-
-    /** Reads colors.css and tints each swatch, its tooltip naming the token and its hex. */
-    async _loadPalette() {
-        const io = this._cancellable;
-        const text = await readTextAsync(this._colorsFile.get_path(), io);
-        if (!text || io.is_cancelled())
-            return;
-        const tokens = {};
-        for (const m of text.matchAll(/--([\w-]+)\s*:\s*(#[0-9a-fA-F]{6})\s*;/g))
-            tokens[m[1].replace(/_/g, '-')] = m[2].toLowerCase();
-        for (const [name, {chip, swatch}] of this._chips) {
-            const hex = tokens[name];
-            swatch.style = hex ? `background-color: ${hex};` : null;
-            chip.reactive = Boolean(hex);
-            chip.accessible_name = hex ? `${name.replace(/-/g, ' ')}: ${hex}, click to copy` : name;
-            chip.tooltip_text = hex ? `${name.replace(/-/g, ' ')} · ${hex}` : name;
-        }
-    }
-
-    /** Copies the token's hex to the clipboard, saying so briefly. */
-    _copy(name) {
-        const hex = this._chips.get(name)?.chip.tooltip_text?.split(' · ')[1];
-        if (!hex)
-            return;
-        this._clipboard.set_text(St.ClipboardType.CLIPBOARD, hex);
-        this._copiedLabel.text = `Copied ${hex}`;
-        if (this._copied)
-            GLib.source_remove(this._copied);
-        this._copied = GLib.timeout_add(GLib.PRIORITY_DEFAULT, COPIED_MS, () => {
-            this._copied = 0;
-            this._copiedLabel.text = '';
-            return GLib.SOURCE_REMOVE;
-        });
     }
 
     /** Lists the folder's images: every name is collected (cheap), while thumbnails (each loads an
@@ -289,10 +213,6 @@ class ThemePage extends Page {
 
     _onDestroy() {
         this._cancellable.cancel();
-        if (this._copied)
-            GLib.source_remove(this._copied);
-        this._monitor.disconnect(this._monitorId);
-        this._monitor.cancel();
         if (this._wallScrollId)
             this._wallAdjustment.disconnect(this._wallScrollId);
         this._settingsIds.forEach(id => this._settings.disconnect(id));

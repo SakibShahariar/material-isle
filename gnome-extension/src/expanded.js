@@ -47,7 +47,7 @@ export const TABS = {
     devices: {icon: 'isle-headphones', label: 'Devices'},
     usage: {icon: 'isle-gauge', label: 'Usage'},
     system: {icon: 'computer-symbolic', filled: 'computer-symbolic', label: 'System'},
-    theme: {icon: 'applications-graphics-symbolic', filled: 'applications-graphics-symbolic', label: 'Theme'},
+    theme: {icon: 'applications-graphics-symbolic', filled: 'applications-graphics-symbolic', label: 'Wallpaper'},
     mixer: {icon: 'multimedia-volume-control-symbolic', filled: 'multimedia-volume-control-symbolic', label: 'Sound'},
 };
 /** How bright a tab's icon is: open, under the pointer, otherwise. */

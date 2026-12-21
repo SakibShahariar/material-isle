@@ -1073,7 +1073,7 @@ const PAGES = [
     ['reminders', 'Reminders', 'object-select-symbolic', 'Your to-do list'],
     ['shelf', 'Shelf', 'edit-paste-symbolic', 'Clipboard history (Super+V), the files tray and sharing with a phone'],
     ['calendar', 'Calendar', 'x-office-calendar-symbolic', 'The month, its events and world clocks'],
-    ['theme', 'Theme', 'applications-graphics-symbolic', 'The live palette as copyable swatches, and a wallpaper picker'],
+    ['theme', 'Wallpaper', 'applications-graphics-symbolic', 'A picker for your wallpaper folder, with the palette regenerated from the pick'],
     ['mixer', 'Sound', 'multimedia-volume-control-symbolic', 'A volume slider and mute for each app playing sound'],
 ];
 
