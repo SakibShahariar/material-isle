@@ -12,14 +12,26 @@ export const ORANGE = rgb('ff9f0a');
 export const INDIGO = rgb('5e5ce6');
 
 /** The live palette last set (livePalette.js's derivation), or null before one: for pages that
- * draw their own colours in it (the wallpaper cards' ring). */
+ * draw their own colours in it (the wallpaper cards' ring, the bar's notches). */
 export let live = null;
+
+const listeners = new Set();
+
+/** Calls `callback` on every palette change; returns a function that stops it. */
+export function onPaletteChanged(callback) {
+    if (!callback)
+        return () => {};
+    listeners.add(callback);
+    return () => listeners.delete(callback);
+}
 
 /** Material Isle fork: recolours the signal colours in place from a derived
  * live palette (livePalette.js), so holders of these arrays — including
  * destructured imports — see the new values on their next paint. */
 export function setPalette(p) {
     live = p;
+    for (const listener of [...listeners])
+        listener();
     const put = (target, hex) => {
         const v = hex.startsWith('#') ? hex.slice(1) : hex;
         for (let i = 0; i < 3; i++)

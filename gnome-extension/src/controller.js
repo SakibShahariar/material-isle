@@ -15,6 +15,7 @@ import * as MessageTray from 'resource:///org/gnome/shell/ui/messageTray.js';
 import {namesProject} from './actionRules.js';
 import * as Alerts from './alerts.js';
 import {AppUsage} from './appUsage.js';
+import {BarNotch} from './barNotch.js';
 import {paletteFor} from './bot.js';
 import {ClipboardHistory} from './clipboard.js';
 import {CompactView} from './compact.js';
@@ -379,6 +380,8 @@ export class Controller {
     // The bar and the island appear together: the clock gives way to it in the same frame.
     _buildIsland() {
         this._topBar = new TopBar(this._settings);
+        // Settings → Top Bar → Notch bar items: the bar's items as notches, drawn behind it.
+        this._barNotch = new BarNotch(this._settings, this._extension);
         // Followed from the first layout on: the bar takes Isle's height (34 px, 36 on Large) a frame after it is styled,
         // between this step and the last, and the island's open header must have it (it stayed 2 px short otherwise).
         for (const signal of ['height-changed', 'style-changed', 'moved'])
@@ -4032,6 +4035,8 @@ export class Controller {
         this._audio.destroy();
         this._notifications.destroy();
         this._topBar.destroy();
+        this._barNotch?.destroy();
+        this._barNotch = null;
         this._daemon.destroy();
         this._settings = null;
         Format.release();
@@ -4113,6 +4118,8 @@ export class Controller {
         }
         this._destroyMirrors();
         this._island?.destroy();
+        this._barNotch?.destroy();
+        this._barNotch = null;
         for (const service of [this._topBar, this._writer, this._appUsage, this._clipboard, this._focusMode, this._call,
             this._privacy, this._audio, this._notifications, this._daemon])
             service?.destroy();

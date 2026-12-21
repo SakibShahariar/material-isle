@@ -149,6 +149,14 @@ test('setPalette recolours the signal arrays in place', () => {
     assert.deepEqual(Palette.INDIGO, expect('#' + palette.primary));
     // The whole palette is readable by pages that draw their own colours (the wallpaper ring).
     assert.equal(Palette.live.primary, palette.primary);
+    // Listeners hear every change, and stop when unsubscribed.
+    let heard = 0;
+    const off = Palette.onPaletteChanged(() => heard++);
+    Palette.setPalette(palette);
+    assert.equal(heard, 1);
+    off();
+    Palette.setPalette(palette);
+    assert.equal(heard, 1);
     // Restore upstream Isle's colours for later tests in this process.
     Palette.setPalette({
         onSurface: 'ffffff', success: '30d158', danger: 'ff453a',
