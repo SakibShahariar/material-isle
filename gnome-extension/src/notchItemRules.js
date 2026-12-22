@@ -213,3 +213,19 @@ export function activeSource(sources, mru) {
 export function activeSourceLabel(sources, mru) {
     return inputSourceLabel(activeSource(sources, mru));
 }
+
+/** Where a scroll view should scroll to keep a focused row in sight, moving as
+ * little as it can: `row` is the row's {top, bottom} in the scrolled content,
+ * `view` the visible {top, height} and `range` the adjustment's {value, max}.
+ * A row already fully visible leaves it where it is; one above or below is
+ * brought just inside the nearer edge, within the scrollable range. */
+export function scrollTarget({rowTop, rowBottom, viewTop, viewHeight, value, max}) {
+    const top = viewTop;
+    const bottom = viewTop + viewHeight;
+    let target = value;
+    if (rowTop < top)
+        target = value - (top - rowTop);
+    else if (rowBottom > bottom)
+        target = value + (rowBottom - bottom);
+    return Math.min(max, Math.max(0, Math.round(target)));
+}

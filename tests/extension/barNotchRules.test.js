@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 
 import {
-    A11Y_ITEMS, LARGE_TEXT_FACTOR, a11yOn, a11ySet, activeSource, activeSourceLabel, bodyRadius, canQueue, contentKind, earFor,
+    A11Y_ITEMS, LARGE_TEXT_FACTOR, a11yOn, a11ySet, activeSource, activeSourceLabel, bodyRadius, canQueue, contentKind, earFor, scrollTarget,
     fillFactor, inputSourceLabel, isCapsuleActor, isItemOpen, itemKind,
     lerpColor, openRect, padRect, pulseRect, shapeBounds, unionRect,
 } from '../../gnome-extension/src/notchItemRules.js';
@@ -204,4 +204,17 @@ test('the input source in use is GNOME\'s most recent one, shown not switched', 
     assert.equal(activeSourceLabel(sources, []), 'US');
     assert.deepEqual(activeSource(sources, null), ['xkb', 'us']);
     assert.equal(activeSourceLabel([], []), '');
+});
+
+test('a focused row is scrolled into sight by the least it can move', () => {
+    const view = {viewTop: 0, viewHeight: 200, max: 400};
+    // Already visible: no move.
+    assert.equal(scrollTarget({...view, rowTop: 50, rowBottom: 90, value: 0}), 0);
+    // Below the view: its bottom to the view's bottom.
+    assert.equal(scrollTarget({...view, rowTop: 240, rowBottom: 280, value: 0}), 80);
+    // Above the view (its rows are measured from the view's top): its top to the view's top.
+    assert.equal(scrollTarget({...view, rowTop: -30, rowBottom: 10, value: 100}), 70);
+    // Never past the scrollable range, nor negative.
+    assert.equal(scrollTarget({...view, rowTop: 390, rowBottom: 430, value: 390}), 400);
+    assert.equal(scrollTarget({...view, rowTop: 0, rowBottom: 40, value: 0}), 0);
 });

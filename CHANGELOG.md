@@ -20,6 +20,8 @@ All notable changes to Isle are listed here. The format follows
 
 ### Fixed
 
+- Focusing a row in a notch page scrolls it into sight, so Tab never leaves focus
+  on a row outside the visible part of the list.
 - A queued notch redraw could run after the extension was disabled
   (`can't access property "visible", this._container is null`).
 

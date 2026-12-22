@@ -17,7 +17,7 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {VERTICAL, px} from './compat.js';
-import {A11Y_ITEMS, DWELL_ITEM, a11yOn, a11ySet, activeSourceLabel, inputSourceLabel} from './notchItemRules.js';
+import {A11Y_ITEMS, DWELL_ITEM, a11yOn, a11ySet, activeSourceLabel, inputSourceLabel, scrollTarget} from './notchItemRules.js';
 import {live, onPaletteChanged} from './palette.js';
 import {Page} from './pages/page.js';
 import {label} from './widgets.js';
@@ -132,10 +132,30 @@ class NotchPage extends Page {
             row.destroy();
     }
 
-    /** Adds `row` and returns it. */
+    /** Adds `row` and returns it; keyboard focus on it scrolls it into sight. */
     _addRow(row) {
+        row.connect('key-focus-in', () => this._reveal(row));
         this._rows.add_child(row);
         return row;
+    }
+
+    /** Scrolls `row` into the visible part of the list, as little as may be (see
+     * `scrollTarget`), so Tab never leaves focus on a row out of sight. */
+    _reveal(row) {
+        const scroll = this._rows.get_parent()?.get_parent();
+        const adjustment = scroll?.vadjustment;
+        if (!adjustment)
+            return;
+        const [, rowY] = row.get_transformed_position();
+        const [, viewY] = scroll.get_transformed_position();
+        const [, rowHeight] = row.get_transformed_size();
+        const target = scrollTarget({
+            rowTop: rowY - viewY, rowBottom: rowY - viewY + rowHeight,
+            viewTop: 0, viewHeight: scroll.height,
+            value: adjustment.value, max: adjustment.upper - adjustment.page_size,
+        });
+        if (Math.abs(target - adjustment.value) >= 1)
+            adjustment.ease(target, {duration: 180, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
     }
 
     /** GNOME's own menu items as Isle action rows, each activating its item:
