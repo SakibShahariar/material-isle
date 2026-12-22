@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 
 import {
-    A11Y_ITEMS, LARGE_TEXT_FACTOR, a11yOn, a11ySet, activeSource, activeSourceLabel, bodyRadius, canQueue, contentKind, earFor, scrollTarget,
+    A11Y_ITEMS, LARGE_TEXT_FACTOR, a11yOn, a11ySet, activeSource, activeSourceLabel, bodyRadius, canQueue, clampRect, contentKind, earFor, scrollTarget,
     fillFactor, inputSourceLabel, isCapsuleActor, isItemOpen, itemKind,
     lerpColor, openRect, padRect, pulseRect, shapeBounds, unionRect,
 } from '../../gnome-extension/src/notchItemRules.js';
@@ -217,4 +217,20 @@ test('a focused row is scrolled into sight by the least it can move', () => {
     // Never past the scrollable range, nor negative.
     assert.equal(scrollTarget({...view, rowTop: 390, rowBottom: 430, value: 390}), 400);
     assert.equal(scrollTarget({...view, rowTop: 0, rowBottom: 40, value: 0}), 0);
+});
+
+test('an open notch stays within the display sideways', () => {
+    const monitor = {x: 0, y: 0, width: 1280, height: 800};
+    const rect = {left: 862, top: 0, right: 1284, bottom: 246};
+    // Four px past the right edge: pulled back, the rest of the rect untouched.
+    assert.deepEqual(clampRect(rect, monitor), {...rect, right: 1280});
+    // Fully inside: unchanged, same object values.
+    const inside = {left: 100, top: 0, right: 900, bottom: 200};
+    assert.deepEqual(clampRect(inside, monitor), inside);
+    // A menu hanging off the left edge of a second display is pulled right to it.
+    const second = {x: 1280, y: 0, width: 1920, height: 1080};
+    assert.deepEqual(clampRect({left: 1200, top: 0, right: 1600, bottom: 300}, second),
+        {left: 1280, top: 0, right: 1600, bottom: 300});
+    // No monitor: as it was.
+    assert.deepEqual(clampRect(rect, null), rect);
 });

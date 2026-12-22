@@ -229,3 +229,13 @@ export function scrollTarget({rowTop, rowBottom, viewTop, viewHeight, value, max
         target = value + (rowBottom - bottom);
     return Math.min(max, Math.max(0, Math.round(target)));
 }
+
+/** `rect` kept within `monitor` ({x, width}) sideways: an open notch never reaches
+ * past the display's edge, where its ear would be cut. Its top stays the bar's. */
+export function clampRect(rect, monitor) {
+    if (!monitor)
+        return rect;
+    const left = Math.max(monitor.x, rect.left);
+    const right = Math.min(monitor.x + monitor.width, rect.right);
+    return {...rect, left: Math.min(left, right), right: Math.max(left, right)};
+}

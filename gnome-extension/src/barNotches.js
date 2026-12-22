@@ -36,7 +36,7 @@ import {motionStyle} from './motionStyles.js';
 import {MenuGlass} from './menuGlass.js';
 import {IslePageContent, NativeMenuContent} from './notchContent.js';
 import {
-    bodyRadius, canQueue, contentKind, earFor, fillFactor, isCapsuleActor, isItemOpen, itemKind,
+    bodyRadius, canQueue, clampRect, contentKind, earFor, fillFactor, isCapsuleActor, isItemOpen, itemKind,
     lerpColor, openRect, pulseRect, shapeBounds,
 } from './notchItemRules.js';
 import {A11yNotchPage, DwellNotchPage, KeyboardNotchPage} from './notchPages.js';
@@ -479,7 +479,9 @@ export class BarNotches {
             // it is placed, a frame or two after 'open-state-changed'.
             const rect = entry.content.rect;
             if (rect) {
-                target = openRect(entry.closed, rect, px(OPEN_PAD));
+                // Within the display: an edge popup must not cut the notch's ear.
+                target = clampRect(openRect(entry.closed, rect, px(OPEN_PAD)),
+                    Main.layoutManager.primaryMonitor);
                 entry.waitTries = 0;
             } else {
                 this._waitForMenu(entry);
