@@ -231,11 +231,16 @@ export function scrollTarget({rowTop, rowBottom, viewTop, viewHeight, value, max
 }
 
 /** `rect` kept within `monitor` ({x, width}) sideways: an open notch never reaches
- * past the display's edge, where its ear would be cut. Its top stays the bar's. */
+ * past the display's edge, where its ear would be cut. Its top stays the bar's.
+ * The monitor's span, not its work area: the notch hangs from the panel box,
+ * which spans the monitor (the island is placed against monitor.y too). Each
+ * side is clamped into the span, so a rect past an edge comes back inside
+ * instead of swapping sides; a monitor without finite geometry changes
+ * nothing. The open rect always holds its item's button, which is on the
+ * monitor, so clamping never detaches the notch from its item. */
 export function clampRect(rect, monitor) {
-    if (!monitor)
+    if (!monitor || ![monitor.x, monitor.width].every(Number.isFinite))
         return rect;
-    const left = Math.max(monitor.x, rect.left);
-    const right = Math.min(monitor.x + monitor.width, rect.right);
-    return {...rect, left: Math.min(left, right), right: Math.max(left, right)};
+    const clamp = value => Math.min(Math.max(value, monitor.x), monitor.x + monitor.width);
+    return {...rect, left: clamp(rect.left), right: clamp(rect.right)};
 }

@@ -233,4 +233,19 @@ test('an open notch stays within the display sideways', () => {
         {left: 1280, top: 0, right: 1600, bottom: 300});
     // No monitor: as it was.
     assert.deepEqual(clampRect(rect, null), rect);
+    // A monitor with no finite geometry changes nothing.
+    assert.deepEqual(clampRect(rect, {x: NaN, width: 1280}), rect);
+    // Wider than the monitor: kept at the monitor's span, not shrunk further.
+    assert.deepEqual(clampRect({left: -100, top: 0, right: 1400, bottom: 200}, monitor),
+        {left: 0, top: 0, right: 1280, bottom: 200});
+    // Entirely past an edge comes back inside (never swaps its sides out).
+    assert.deepEqual(clampRect({left: -500, top: 0, right: -100, bottom: 200}, monitor),
+        {left: 0, top: 0, right: 0, bottom: 200});
+    // A monitor with a non-zero, negative origin (left of the primary).
+    const leftOf = {x: -1920, y: -200, width: 1920, height: 1080};
+    assert.deepEqual(clampRect({left: -2000, top: 0, right: -1700, bottom: 100}, leftOf),
+        {left: -1920, top: 0, right: -1700, bottom: 100});
+    // Its top and bottom are not the clamp's business: the notch hangs from the bar.
+    const tall = {left: 100, top: 0, right: 900, bottom: 5000};
+    assert.deepEqual(clampRect(tall, monitor), tall);
 });
