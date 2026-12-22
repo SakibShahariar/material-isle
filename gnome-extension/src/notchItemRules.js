@@ -146,17 +146,31 @@ export function contentKind(role) {
 /** The accessibility toggles, exactly as GNOME's ATIndicator builds them
  * (ui/status/accessibility.js): same schemas, same keys, same semantics. */
 export const A11Y_ITEMS = [
-    {schema: 'org.gnome.desktop.a11y.interface', key: 'high-contrast', label: 'High Contrast'},
-    {schema: 'org.gnome.desktop.a11y.applications', key: 'screen-magnifier-enabled', label: 'Zoom'},
-    {schema: 'org.gnome.desktop.interface', key: 'text-scaling-factor', label: 'Large Text', kind: 'largeText'},
-    {schema: 'org.gnome.desktop.a11y.applications', key: 'screen-reader-enabled', label: 'Screen Reader'},
-    {schema: 'org.gnome.desktop.a11y.applications', key: 'screen-keyboard-enabled', label: 'Screen Keyboard'},
-    {schema: 'org.gnome.desktop.wm.preferences', key: 'visual-bell', label: 'Visual Alerts'},
-    {schema: 'org.gnome.desktop.a11y.keyboard', key: 'stickykeys-enable', label: 'Sticky Keys'},
-    {schema: 'org.gnome.desktop.a11y.keyboard', key: 'slowkeys-enable', label: 'Slow Keys'},
-    {schema: 'org.gnome.desktop.a11y.keyboard', key: 'bouncekeys-enable', label: 'Bounce Keys'},
-    {schema: 'org.gnome.desktop.a11y.keyboard', key: 'mousekeys-enable', label: 'Mouse Keys'},
+    {schema: 'org.gnome.desktop.a11y.interface', key: 'high-contrast', label: 'High Contrast', group: 'Seeing'},
+    {schema: 'org.gnome.desktop.a11y.applications', key: 'screen-magnifier-enabled', label: 'Zoom', group: 'Seeing'},
+    {schema: 'org.gnome.desktop.interface', key: 'text-scaling-factor', label: 'Large Text', kind: 'largeText', group: 'Seeing'},
+    {schema: 'org.gnome.desktop.a11y.applications', key: 'screen-reader-enabled', label: 'Screen Reader', group: 'Seeing'},
+    {schema: 'org.gnome.desktop.wm.preferences', key: 'visual-bell', label: 'Visual Alerts', group: 'Hearing'},
+    {schema: 'org.gnome.desktop.a11y.applications', key: 'screen-keyboard-enabled', label: 'Screen Keyboard', group: 'Typing'},
+    {schema: 'org.gnome.desktop.a11y.keyboard', key: 'stickykeys-enable', label: 'Sticky Keys', group: 'Typing'},
+    {schema: 'org.gnome.desktop.a11y.keyboard', key: 'slowkeys-enable', label: 'Slow Keys', group: 'Typing'},
+    {schema: 'org.gnome.desktop.a11y.keyboard', key: 'bouncekeys-enable', label: 'Bounce Keys', group: 'Typing'},
+    {schema: 'org.gnome.desktop.a11y.keyboard', key: 'mousekeys-enable', label: 'Mouse Keys', group: 'Pointing'},
 ];
+
+/** `items` in contiguous groups, in their order: [{group, items}]. A group met
+ * again later is a group again (the order is the list's, never sorted here). */
+export function groupedItems(items) {
+    const groups = [];
+    for (const item of items ?? []) {
+        const last = groups[groups.length - 1];
+        if (last && last.group === item.group)
+            last.items.push(item);
+        else
+            groups.push({group: item.group, items: [item]});
+    }
+    return groups;
+}
 
 /** The text-scaling-factor GNOME calls Large Text (accessibility.js DPI_FACTOR_LARGE). */
 export const LARGE_TEXT_FACTOR = 1.25;

@@ -17,7 +17,7 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {VERTICAL, px} from './compat.js';
-import {A11Y_ITEMS, DWELL_ITEM, a11yOn, a11ySet, activeSourceLabel, inputSourceLabel, scrollTarget} from './notchItemRules.js';
+import {A11Y_ITEMS, DWELL_ITEM, a11yOn, a11ySet, activeSourceLabel, groupedItems, inputSourceLabel, scrollTarget} from './notchItemRules.js';
 import {live, onPaletteChanged} from './palette.js';
 import {Page} from './pages/page.js';
 import {label} from './widgets.js';
@@ -187,7 +187,15 @@ class A11yNotchPage extends NotchPage {
     _init(daemon, {height}) {
         super._init(daemon, {height});
         this.name = 'a11y-notch';
-        for (const item of A11Y_ITEMS) {
+        // One heading per group (Seeing, Hearing, Typing, Pointing): a list of ten
+        // alike rows reads as nothing in particular.
+        const rows = groupedItems(A11Y_ITEMS).flatMap(({group, items}) =>
+            [label(group, 'isle-notch-caption'), ...items]);
+        for (const item of rows) {
+            if (!item.key) {
+                this._addRow(item);
+                continue;
+            }
             const settings = new Gio.Settings({schema_id: item.schema});
             const row = this._addRow(new SwitchRow(item.label));
             const get = {

@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 
 import {
-    A11Y_ITEMS, LARGE_TEXT_FACTOR, a11yOn, a11ySet, activeSource, activeSourceLabel, bodyRadius, canQueue, clampRect, contentKind, earFor, scrollTarget,
+    A11Y_ITEMS, LARGE_TEXT_FACTOR, a11yOn, a11ySet, activeSource, activeSourceLabel, bodyRadius, canQueue, clampRect, contentKind, earFor, groupedItems, scrollTarget,
     fillFactor, inputSourceLabel, isCapsuleActor, isItemOpen, itemKind,
     lerpColor, openRect, padRect, pulseRect, shapeBounds, unionRect,
 } from '../../gnome-extension/src/notchItemRules.js';
@@ -248,4 +248,18 @@ test('an open notch stays within the display sideways', () => {
     // Its top and bottom are not the clamp's business: the notch hangs from the bar.
     const tall = {left: 100, top: 0, right: 900, bottom: 5000};
     assert.deepEqual(clampRect(tall, monitor), tall);
+});
+
+test('accessibility rows keep their order and are grouped by what they affect', () => {
+    const groups = groupedItems(A11Y_ITEMS);
+    // Every item once, in the same order as the list.
+    assert.deepEqual(groups.flatMap(g => g.items), A11Y_ITEMS);
+    // Contiguous groups, named by the first item of each.
+    for (const {group, items} of groups)
+        assert.ok(items.every(item => item.group === group));
+    assert.deepEqual(groups.map(g => g.group), ['Seeing', 'Hearing', 'Typing', 'Pointing']);
+    // A group met again later is a group again: nothing is merged across the list.
+    const again = groupedItems([{group: 'A'}, {group: 'B'}, {group: 'A'}]);
+    assert.deepEqual(again.map(g => g.group), ['A', 'B', 'A']);
+    assert.deepEqual(groupedItems([]), []);
 });

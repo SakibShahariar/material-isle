@@ -15,6 +15,8 @@ All notable changes to Isle are listed here. The format follows
   hosted in it (`IslePageContent`). Accessibility, Dwell Click and Input Sources use
   Isle pages bound to GNOME's own settings and menu items; third-party items keep
   their native menus.
+- **Accessibility notch:** its toggles are grouped under Seeing, Hearing,
+  Typing and Pointing headings.
 - **MenuGlass:** Isle's glass backdrop is drawn under native popups shown by a notch
   (adapted from upstream 1.9.0).
 
